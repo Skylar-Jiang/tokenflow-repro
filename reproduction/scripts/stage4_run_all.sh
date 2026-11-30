@@ -23,6 +23,8 @@ for s in $SYSTEMS; do
   bash "$R/scripts/server_ctl.sh" start "$s" "$SD" || { echo "server $s failed"; bash "$R/scripts/server_ctl.sh" stop "$SD"; continue; }
   for wl in $WORKLOADS; do
     for rep in $REPS; do
+      avail=$(free -m | awk '/^Mem:|^内存/{print $7}')
+      if (( avail < 25000 )); then echo "host available memory ${avail} MiB < 25 GiB -> stop to protect other tenants"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 6; fi
       echo "[$(date -Is)] $wl $s r$rep"
       EXTERNAL_SERVER_DIR="$SD" bash "$R/scripts/run_experiment.sh" "$s" "$wl" "$rep" 2>&1 | tail -1
     done

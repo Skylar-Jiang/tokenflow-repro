@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Stage 5: traced runs (debug instrumentation ON; NOT used for performance numbers).
+# Workload: burst_short (60 x 512->1024, r=20 tok/s) with the tracing client.
+#   - sglang      : baseline timelines (Fig.18 left)
+#   - tokenflow   : official defaults (reschedule interval 5000 ticks)
+#   - tokenflow iv50 : interval 50 ticks (~1-2 s under load, close to the paper's 0.5-1.5 s Δt)
+set -uo pipefail
+R="$HOME/tokenflow-repro/TokenFlow/reproduction"
+export RAW_DIR=$HOME/tokenflow-repro/results/stage5 RUN_PREFIX=trace__ CLIENT=trace
+export SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG=1
+for cfg in ${CFGS:-"sglang:" "tokenflow:" "tokenflow:50"}; do
+  s=${cfg%%:*}; iv=${cfg#*:}
+  tag=""; [[ -n "$iv" ]] && tag="iv$iv"
+  RUN_ID="trace__burst_short__${s}__r0${tag:+__$tag}"
+  export SGLANG_REPRO_TRACE_FILE="$RAW_DIR/$RUN_ID/trace.jsonl"
+  TF_EXTRA_ARGS="${iv:+--kv-offload-reschedule-interval $iv}" bash "$R/scripts/run_experiment.sh" "$s" burst_short 0 "$tag" 2>&1 | grep -v Killed | tail -1
+done
