@@ -1,0 +1,32 @@
+{
+ "events": {
+  "d2h_write": {
+   "count": 401,
+   "tokens": 258324
+  },
+  "h2d_load": {
+   "count": 37,
+   "tokens": 19351
+  },
+  "gpu_evict_backuped": {
+   "count": 460,
+   "tokens": 258285
+  },
+  "gpu_evict_dropped": {
+   "count": 0,
+   "tokens": 0
+  },
+  "preempt": {
+   "count": 0,
+   "victims": 0
+  },
+  "policy": {
+   "count": 359,
+   "with_requests": 2
+  }
+ },
+ "requests": 60,
+ "preemption_points_client": 8,
+ "pauses_gt_gap": 8,
+ "preempted_requests": 8
+}

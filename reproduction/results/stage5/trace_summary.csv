@@ -1,0 +1,7 @@
+run,req,preempted_req,preemptions,max_preempt_per_req,resume_cached_mean,pauses,paused_s,policy_invocations,nonempty_policy_snapshots,prefill_cached_tokens_total,prefill_batches_with_cache_hit
+trace__burst_short__hicache_only__r0,60,6,6,1,2.0,24,137.6178302494809,0,0,3805,42
+trace__burst_short__sglang__r0,60,9,9,1,2.2222222222222223,10,70.19147174246609,0,0,396,30
+trace__burst_short__tokenflow__r0,60,10,10,1,2.6,27,179.42556224111468,342,0,5831,49
+trace__burst_short__tokenflow__r0__iv50,60,11,11,1,2.727272727272727,28,182.9243153911084,30718,49,6145,50
+trace__poisson4__sglang__r0,200,48,48,1,3.0416666666666665,48,1532.0536011541262,0,0,911,174
+trace__poisson4__tokenflow__r0,200,52,52,1,3.0576923076923075,52,1571.7173611465842,367,2,27791,242
