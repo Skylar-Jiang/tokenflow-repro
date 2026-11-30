@@ -26,6 +26,19 @@ import numpy as np
 import pandas as pd
 
 
+def read_requests(run_dir):
+    """requests.jsonl (full) or requests.compact.jsonl.gz (Git copy without generated text)."""
+    import gzip as _gz
+    run_dir = Path(run_dir)
+    p = run_dir / "requests.jsonl"
+    if p.exists():
+        lines = p.read_text(encoding="utf-8").splitlines()
+    else:
+        with _gz.open(run_dir / "requests.compact.jsonl.gz", "rt", encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    return [json.loads(l) for l in lines if l.strip()]
+
+
 def token_times(rec):
     """Absolute generation timestamps of each output token of one request."""
     if not rec.get("success") or not rec.get("ttft"):
@@ -58,11 +71,13 @@ def token_weights(g, c, total_len, tau1=0.1, tau2=0.2):
 
 def analyze_run(run_dir: Path, rate_override=None):
     meta = json.loads((run_dir / "meta.json").read_text())
-    reqs = [json.loads(l) for l in (run_dir / "requests.jsonl").read_text().splitlines() if l.strip()]
+    reqs = read_requests(run_dir)
     summary = {}
     sp = run_dir / "summary.jsonl"
-    if sp.exists() and sp.read_text().strip():
-        summary = json.loads(sp.read_text().strip().splitlines()[-1])
+    if sp.exists() and sp.read_text(encoding="utf-8").strip():
+        summary = json.loads(sp.read_text(encoding="utf-8").strip().splitlines()[-1])
+    elif (run_dir / "summary.compact.json").exists():
+        summary = json.loads((run_dir / "summary.compact.json").read_text(encoding="utf-8"))
     rate = float(rate_override or meta.get("output_speed") or summary.get("output_speed") or 20)
 
     bench_start = min(r["start_time"] - (r.get("send_time") or 0.0) for r in reqs)
@@ -142,7 +157,7 @@ def main():
     args = ap.parse_args()
     rows, reqs = [], []
     for d in sorted(Path(args.raw_dir).glob(args.glob)):
-        if not (d / "meta.json").exists() or not (d / "requests.jsonl").exists():
+        if not (d / "meta.json").exists() or not ((d / "requests.jsonl").exists() or (d / "requests.compact.jsonl.gz").exists()):
             continue
         try:
             r, df = analyze_run(d)

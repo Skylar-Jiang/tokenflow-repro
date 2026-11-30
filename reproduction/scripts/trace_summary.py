@@ -7,11 +7,14 @@ import re
 from pathlib import Path
 
 import numpy as np
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from analyze_runs import read_requests
 import pandas as pd
 
 
 def summarize(run_dir: Path, gap_s: float):
-    recs = [json.loads(l) for l in (run_dir / "requests.jsonl").read_text().splitlines() if l.strip()]
+    recs = read_requests(run_dir)
     rows = []
     for r in recs:
         ch = r.get("chunks") or []

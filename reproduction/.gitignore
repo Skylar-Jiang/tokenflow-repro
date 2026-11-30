@@ -6,3 +6,7 @@
 !*.gz
 !*.png
 !env/
+
+# full-size raw copies (kept outside Git in D:/2026fall/os/paper/data_raw, see results/RAW_DATA_LOCATION.md)
+results/*/raw/
+results/*/raw_contaminated*/

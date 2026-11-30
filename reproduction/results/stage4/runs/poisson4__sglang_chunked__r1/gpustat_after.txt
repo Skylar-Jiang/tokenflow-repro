@@ -1,0 +1,3 @@
+ubuntu-System-Product-Name  Tue Dec  1 04:33:54 2026  580.82.07
+[0] NVIDIA GeForce RTX 4090 | 56°C,   0 % | 22554 / 49140 MB | ubuntu(392M) jlj(22014M) ubuntu(82M) ubuntu(11M)
+[1] NVIDIA GeForce RTX 4090 | 33°C,   0 % |    19 / 49140 MB | ubuntu(4M)

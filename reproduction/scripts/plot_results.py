@@ -14,6 +14,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from analyze_runs import read_requests
 import pandas as pd
 
 SYS_ORDER = ["sglang_chunked", "sglang", "tokenflow"]
@@ -54,7 +57,7 @@ def compare(df, workloads, out, title):
 
 
 def load_token_times(run_dir):
-    reqs = [json.loads(l) for l in (Path(run_dir) / "requests.jsonl").read_text().splitlines() if l.strip()]
+    reqs = read_requests(run_dir)
     t0 = min(r["start_time"] - (r.get("send_time") or 0) for r in reqs)
     out = []
     for r in reqs:

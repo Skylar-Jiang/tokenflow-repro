@@ -20,11 +20,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from analyze_runs import read_requests
 
 
 def load(run):
     run = Path(run)
-    reqs = [json.loads(l) for l in (run / "requests.jsonl").read_text().splitlines() if l.strip()]
+    reqs = read_requests(run)
     ev = []
     for f in glob.glob(str(run / "trace.jsonl*")):
         ev += [json.loads(l) for l in open(f) if l.strip()]
