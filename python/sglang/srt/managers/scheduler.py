@@ -243,6 +243,8 @@ TEST_RETRACT = envs.SGLANG_TEST_RETRACT.get()
 TEST_RETRACT_INTERVAL = envs.SGLANG_TEST_RETRACT_INTERVAL.get()
 TEST_RETRACT_NO_PREFILL_BS = envs.SGLANG_TEST_RETRACT_NO_PREFILL_BS.get()
 _KV_OFFLOAD_POLICY_DEBUG_LOG = get_bool_env_var("SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG")
+# [repro variant, default off] wall-clock buffer decay + interval in ms (paper semantics of Δt)
+_REPRO_WALLCLOCK_DECAY = get_bool_env_var("SGLANG_REPRO_WALLCLOCK_DECAY")
 _ENABLE_SYNC_CACHE = get_bool_env_var("SGLANG_ENABLE_SYNC_CACHE")
 
 _is_npu = is_npu()
@@ -1005,6 +1007,12 @@ class Scheduler(
             float(self.kv_offload_reschedule_tick_interval), 1.0
         )
         elapsed = float(elapsed_ticks) * seconds_per_tick
+        if _REPRO_WALLCLOCK_DECAY:
+            # [repro variant, off by default] drain by real elapsed time (single-GPU only).
+            now = time.perf_counter()
+            last = getattr(self, "_repro_last_decay_wall", None)
+            self._repro_last_decay_wall = now
+            elapsed = 0.0 if last is None else now - last
 
         for rid, cur_buffer in list(self.offload_request_buffer_tokens.items()):
             output_speed = self.offload_request_output_speeds.get(rid, 0.0)
@@ -2413,7 +2421,13 @@ class Scheduler(
         # Tick-based gating: deterministic across TP ranks.
         self._gc_kv_offload_request_state()
         current_tick = self.schedule_tick
-        if (
+        if _REPRO_WALLCLOCK_DECAY:
+            # [repro variant] interval interpreted as milliseconds of wall-clock time
+            now = time.perf_counter()
+            if now - getattr(self, "_repro_last_resched_wall", 0.0) < self.kv_offload_reschedule_interval / 1000.0:
+                return
+            self._repro_last_resched_wall = now
+        elif (
             current_tick - self.last_kv_offload_reschedule_tick
             < self.kv_offload_reschedule_tick_interval
         ):
@@ -2441,7 +2455,8 @@ class Scheduler(
             request_buffer_tokens=dict(self.offload_request_buffer_tokens),
             request_output_speeds=dict(self.offload_request_output_speeds),
             request_rebuffer_times=dict(self.offload_request_rebuffer_times),
-            reschedule_interval_s=float(self.kv_offload_reschedule_interval),
+            reschedule_interval_s=float(self.kv_offload_reschedule_interval)
+            / (1000.0 if _REPRO_WALLCLOCK_DECAY else 1.0),
             buffer_conservativeness=float(
                 self.server_args.kv_offload_buffer_conservativeness
             ),
