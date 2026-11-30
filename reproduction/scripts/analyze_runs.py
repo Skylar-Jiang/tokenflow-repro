@@ -79,12 +79,13 @@ def analyze_run(run_dir: Path, rate_override=None):
         if L == 0:
             per_req.append(row)
             continue
-        c = consume_times(g, rate)
+        r_i = float(r.get("output_speed") or rate)  # per-request consumption rate (mixed-rate runs)
+        c = consume_times(g, r_i)
         w, buf = token_weights(g, c, L)
-        stalls = np.maximum(g[1:] - (c[:-1] + 1.0 / rate), 0.0) if L > 1 else np.array([])
+        stalls = np.maximum(g[1:] - (c[:-1] + 1.0 / r_i), 0.0) if L > 1 else np.array([])
         ttft = r["ttft"]
         itl = np.asarray(r.get("itl") or [0.0])
-        row.update(ttft_s=ttft, first_token_s=g[0] - bench_start, end_s=g[-1] - bench_start,
+        row.update(output_speed=r_i, ttft_s=ttft, first_token_s=g[0] - bench_start, end_s=g[-1] - bench_start,
                    gen_rate_tps=(L - 1) / max(g[-1] - g[0], 1e-9) if L > 1 else float("nan"),
                    mean_itl_ms=1e3 * itl.mean(), p99_itl_ms=1e3 * np.percentile(itl, 99), max_itl_ms=1e3 * itl.max(),
                    eff_tokens=w.sum(), eff_ratio=w.sum() / L, max_buffer=buf.max(),
@@ -94,11 +95,11 @@ def analyze_run(run_dir: Path, rate_override=None):
         all_end = max(all_end, g[-1])
         eff_tokens += w.sum()
         raw_tokens += L
-        gen_times.append(g)
+        gen_times.append((g, r_i))
 
     duration = all_end - bench_start
-    for g in gen_times:
-        consumed_by_end += np.sum(consume_times(g, rate) <= all_end)
+    for g, r_i in gen_times:
+        consumed_by_end += np.sum(consume_times(g, r_i) <= all_end)
     df = pd.DataFrame(per_req)
     ok = df[df.success]
     ttft = ok["ttft_s"].to_numpy()
@@ -117,7 +118,7 @@ def analyze_run(run_dir: Path, rate_override=None):
         p99_ttft_s=np.percentile(ttft, 99), max_ttft_s=ttft.max(),
         mean_itl_ms=summary.get("mean_itl_ms"), p99_itl_ms=summary.get("p99_itl_ms"),
         mean_gen_rate_tps=ok["gen_rate_tps"].mean(),
-        frac_req_below_rate=float((ok["gen_rate_tps"] < rate).mean()),
+        frac_req_below_rate=float((ok["gen_rate_tps"] < ok["output_speed"]).mean()),
         total_rebuffer_s=ok["rebuffer_s"].sum(), mean_rebuffer_s=ok["rebuffer_s"].mean(),
         req_with_stall_100ms=int((ok["stall_events_100ms"] > 0).sum()),
         bench_output_throughput=summary.get("output_throughput"),
