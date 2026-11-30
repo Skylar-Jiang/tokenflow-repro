@@ -4,7 +4,7 @@
 #   Llama-3-8B-Instruct from ModelScope (SHA256-verified), env check, and a real-24GB-4090 memory check
 #   (SGLang default mem settings -> max_total_num_tokens) to validate scripts/calibrate_24gb.py.
 set -uo pipefail
-export REPRO_ROOT=/data/home/scxn595/projects/tokenflow-repro
+export REPRO_ROOT=/data/run01/scxn595/tokenflow-repro
 cd "$REPRO_ROOT"; mkdir -p logs models data
 export PIP_INDEX_URL=https://repo.huaweicloud.com/repository/pypi/simple PIP_DEFAULT_TIMEOUT=120
 echo "== node $(hostname) $(date -Is)"; nvidia-smi; free -g | head -2; nproc

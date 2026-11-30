@@ -4,7 +4,7 @@
 # Usage (WSL): submit.sh TIME_LIMIT(HH:MM:SS) BALANCE_CNY DESCRIPTION -- COMMAND...
 set -euo pipefail
 TL="$1"; BAL="$2"; DESC="$3"; shift 4
-HPC=/mnt/d/research-competitions/hpc; P=/data/home/scxn595/projects/tokenflow-repro
+HPC=/mnt/d/research-competitions/hpc; P=/data/run01/scxn595/tokenflow-repro
 IFS=: read -r h m s <<<"$TL"; hours=$(python3 -c "print(round(int('$h')+int('$m')/60+int('$s')/3600,4))")
 cost=$(python3 -c "print(round($hours*2.52,2))")
 exec 9>"$HPC/.submission.lock"; flock -x 9

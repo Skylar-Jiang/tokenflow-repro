@@ -14,7 +14,7 @@
 set -uo pipefail
 cd "$SLURM_SUBMIT_DIR"
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-export REPRO_ROOT=/data/home/scxn595/projects/tokenflow-repro ENV_PREFIX=/data/home/scxn595/projects/tokenflow-repro/venv
+export REPRO_ROOT=/data/run01/scxn595/tokenflow-repro ENV_PREFIX=/data/run01/scxn595/tokenflow-repro/venv
 export PATH="$ENV_PREFIX/bin:$PATH" GPU_ID=${CUDA_VISIBLE_DEVICES:-0} HICACHE_SIZE_GB=${HICACHE_SIZE_GB:-32}
 printf 'job=%s node=%s start=%s cmd=%s\n' "$SLURM_JOB_ID" "$(hostname)" "$(date -Is)" "$*"
 nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv

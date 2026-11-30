@@ -3,7 +3,7 @@
 # ensurepip), download all wheels into a local wheelhouse, and fetch the model from ModelScope (SHA256-verified).
 # No compilation / no GPU work here; the offline install runs inside a Slurm job (offline_install.sh).
 set -uo pipefail
-P=/data/home/scxn595/projects/tokenflow-repro; cd "$P"; mkdir -p wheels models logs
+P=/data/run01/scxn595/tokenflow-repro; cd "$P"; mkdir -p wheels models logs
 export PIP_INDEX_URL=https://repo.huaweicloud.com/repository/pypi/simple PIP_DEFAULT_TIMEOUT=120
 if [[ ! -x venv/bin/pip ]]; then
   python3 -m venv --without-pip venv

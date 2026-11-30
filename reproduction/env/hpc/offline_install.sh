@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Slurm-side offline install + checks (no internet on compute nodes).
 set -uo pipefail
-P=/data/home/scxn595/projects/tokenflow-repro; cd "$P"
+P=/data/run01/scxn595/tokenflow-repro; cd "$P"
 PY=$P/venv/bin/python
 echo "== node $(hostname) $(date -Is) CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"; nvidia-smi; free -g | head -2; nproc
 $PY -m pip install -q --no-index --find-links wheels --upgrade pip "setuptools>=61" setuptools-scm wheel
