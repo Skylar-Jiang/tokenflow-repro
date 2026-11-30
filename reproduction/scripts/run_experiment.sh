@@ -68,6 +68,7 @@ else
 fi
 cleanup() {
   [[ -n "${MON_PID:-}" ]] && kill "$MON_PID" 2>/dev/null || true
+  [[ -n "${FG_PID:-}" ]] && kill "$FG_PID" 2>/dev/null || true
   if [[ -n "${EXTERNAL_SERVER_DIR:-}" ]]; then
     tail -c +$((LOG_OFFSET + 1)) "$EXTERNAL_SERVER_DIR/server.log" > server.log 2>/dev/null || true
     return
@@ -92,6 +93,10 @@ trap cleanup EXIT
   done
 ) > monitor.csv &
 MON_PID=$!
+# foreign-GPU-process log (every 5 s) to detect contamination by other tenants
+( while kill -0 "$SERVER_PID" 2>/dev/null && [[ ! -f "$RUN_DIR/.stop_monitor" ]]; do
+    echo "$(date +%s) $(bash "$R/scripts/gpu_guard.sh" "$(ps -o pgid= -p "$SERVER_PID" | tr -d ' ')" 2>/dev/null)"; sleep 5; done ) > gpu_foreign.log &
+FG_PID=$!
 
 # ---- wait for health ----
 for i in $(seq 1800); do

@@ -25,6 +25,8 @@ for s in $SYSTEMS; do
     for rep in $REPS; do
       avail=$(free -m | awk '/^Mem:|^内存/{print $7}')
       if (( avail < 25000 )); then echo "host available memory ${avail} MiB < 25 GiB -> stop to protect other tenants"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 6; fi
+      foreign=$(bash "$R/scripts/gpu_guard.sh" "$(cat "$SD/server.pid")" 2>>"$RAW_DIR/_gpu_guard.log")
+      if (( foreign > 0 )); then echo "foreign GPU process (${foreign} MiB) on GPU ${GPU_ID:-0} -> stop (no shared-GPU measurements)"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 7; fi
       echo "[$(date -Is)] $wl $s r$rep"
       EXTERNAL_SERVER_DIR="$SD" bash "$R/scripts/run_experiment.sh" "$s" "$wl" "$rep" 2>&1 | tail -1
     done
