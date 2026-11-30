@@ -19,12 +19,16 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from analyze_runs import read_requests
 import pandas as pd
 
-SYS_ORDER = ["sglang_chunked", "sglang", "tokenflow"]
+SYS_ORDER = ["sglang_chunked", "sglang", "tokenflow", "hicache_only", "sglang_priority", "sglang_priority_nopreempt", "hicache_priority", "tokenflow_iv50", "tokenflow_wallclock"]
 SYS_LABEL = {"sglang": "SGLang", "sglang_chunked": "SGLang (chunked)", "tokenflow": "TokenFlow",
              "tokenflow_nochunk": "TokenFlow (no chunk)", "hicache_only": "HiCache only",
-             "tokenflow_fixdecay": "TokenFlow (wall-clock decay)"}
+             "tokenflow_fixdecay": "TokenFlow (wall-clock decay)", "tokenflow_wallclock": "TokenFlow (wall-clock decay)",
+             "sglang_priority": "SGLang + priority sched.", "hicache_priority": "HiCache + priority sched.",
+             "tokenflow_iv50": "TokenFlow (interval 50)", "sglang_priority_nopreempt": "SGLang + priority (no preempt)"}
 SYS_COLOR = {"sglang": "#4C72B0", "sglang_chunked": "#8C8C8C", "tokenflow": "#C44E52",
-             "tokenflow_nochunk": "#DD8452", "hicache_only": "#55A868", "tokenflow_fixdecay": "#8172B3"}
+             "tokenflow_nochunk": "#DD8452", "hicache_only": "#55A868", "tokenflow_fixdecay": "#8172B3",
+             "tokenflow_wallclock": "#8172B3", "sglang_priority": "#937860", "hicache_priority": "#DA8BC3",
+             "tokenflow_iv50": "#8C1A1A", "sglang_priority_nopreempt": "#CCB974"}
 METRICS = [("eff_tput", "Effective thpt (tok/s)"), ("raw_tput", "Raw thpt (tok/s)"),
            ("mean_ttft_s", "Mean TTFT (s)"), ("p99_ttft_s", "P99 TTFT (s)")]
 
