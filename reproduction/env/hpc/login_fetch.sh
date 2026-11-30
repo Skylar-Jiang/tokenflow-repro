@@ -10,8 +10,8 @@ if [[ ! -x venv/bin/pip ]]; then
   curl -sL -m 120 https://bootstrap.pypa.io/get-pip.py -o get-pip.py && venv/bin/python get-pip.py -q
 fi
 echo "== wheels $(date -Is)"
-venv/bin/pip download -q -d wheels pip "setuptools>=61" setuptools-scm wheel matplotlib pandas gpustat
-SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SGLANG=0.5.10.dev0+tokenflow venv/bin/pip download -q -d wheels ./TokenFlow/python \
+venv/bin/pip download -q --resume-retries 50 -d wheels pip "setuptools>=61" setuptools-scm wheel matplotlib pandas gpustat
+SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SGLANG=0.5.10.dev0+tokenflow venv/bin/pip download -q --resume-retries 50 -d wheels ./TokenFlow/python \
   && echo WHEELS_OK; du -sh wheels; ls wheels | wc -l
 echo "== model $(date -Is)"
 bash TokenFlow/reproduction/env/download_modelscope.sh LLM-Research/Meta-Llama-3-8B-Instruct models/Meta-Llama-3-8B-Instruct | tail -2

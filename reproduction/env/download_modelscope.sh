@@ -15,8 +15,17 @@ EOF
 while read -r f sha; do
   mkdir -p "$DEST/$(dirname "$f")"
   if [[ -f "$DEST/$f" ]] && echo "$sha  $DEST/$f" | sha256sum -c --quiet 2>/dev/null; then echo "ok(cached) $f"; continue; fi
-  curl -sL -C - --retry 10 --retry-delay 5 -o "$DEST/$f" "https://www.modelscope.cn/models/$ID/resolve/master/$f" || true
-  echo "$sha  $DEST/$f" | sha256sum -c --quiet && echo "ok $f" || { echo "SHA MISMATCH $f"; exit 1; }
+  ok=0
+  for attempt in $(seq ${MS_ATTEMPTS:-30}); do
+    curl -sL -C - --retry 10 --retry-delay 5 -o "$DEST/$f" "https://www.modelscope.cn/models/$ID/resolve/master/$f" || true
+    if echo "$sha  $DEST/$f" | sha256sum -c --quiet 2>/dev/null; then ok=1; break; fi
+    # a complete-size file with a wrong hash is corrupt -> restart it; a short file is resumed next attempt
+    want=$(python3 -c "import json,sys;print([x['Size'] for x in json.load(open(sys.argv[1]))['Data']['Files'] if x['Path']==sys.argv[2]][0])" "$DEST/.ms_files.json" "$f")
+    have=$(stat -c %s "$DEST/$f" 2>/dev/null || echo 0)
+    (( have >= want )) && rm -f "$DEST/$f"
+    echo "retry $attempt $f ($have/$want)"; sleep 5
+  done
+  (( ok )) && echo "ok $f" || { echo "SHA MISMATCH $f"; exit 1; }
 done < "$DEST/.ms_manifest"
 cp "$DEST/.ms_manifest" "$DEST/SHA256_MANIFEST.txt"
 echo "done $ID"
