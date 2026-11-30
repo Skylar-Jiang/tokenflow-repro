@@ -22,6 +22,8 @@ run_block() {  # system tag "workloads" "reps" [extra env assignments...]
   done; done
   bash "$R/scripts/server_ctl.sh" stop "$SD"; gzip -f "$SD/server.log" 2>/dev/null
 }
+# 0. [priority] ablation of where the gain comes from (Stage-4 protocol, results in the Stage-4 raw dir)
+( export RAW_DIR=${REPRO_ROOT:-$HOME/tokenflow-repro}/results/raw; POISSON_N=200 SYSTEMS="sglang_priority hicache_priority tokenflow_iv50"     bash "$R/scripts/stage4_run_all.sh" )
 # A. output speed 25 / 30
 for spd in 25 30; do
   for s in sglang tokenflow; do ( export OUTPUT_SPEED=$spd; run_block "$s" "spd$spd" "burst_short" "0 1 2" ); done
