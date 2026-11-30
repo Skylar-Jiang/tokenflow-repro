@@ -63,8 +63,11 @@ def _default_request_outputs_file(args: argparse.Namespace) -> str:
     return f"{args.backend}_{args.dataset_name}_request_outputs_{ts}.pkl"
 
 
-def _serialize_request_outputs(path: Path, outputs: List["RequestFuncOutput"]) -> None:
-    suffix = path.suffix.lower()
+def _serialize_request_outputs(
+    path: Path, outputs: List["RequestFuncOutput"], suffix: Optional[str] = None
+) -> None:
+    # [repro fix] the format must follow the *final* file name, not the ".tmp" temp name.
+    suffix = (suffix if suffix is not None else path.suffix).lower()
     if suffix in ("", ".pkl", ".pickle"):
         with path.open("wb") as f:
             pickle.dump(outputs, f)
@@ -88,7 +91,7 @@ def save_request_outputs(outputs: List["RequestFuncOutput"], output_path: str) -
 
     temp_path = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     try:
-        _serialize_request_outputs(temp_path, outputs)
+        _serialize_request_outputs(temp_path, outputs, suffix=path.suffix)
         os.replace(temp_path, path)
         print(f"Saved request outputs to {path}")
     finally:
