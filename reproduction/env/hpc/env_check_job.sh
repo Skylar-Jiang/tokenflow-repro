@@ -8,6 +8,8 @@ if [[ ! -x $PY ]]; then
   echo "== extracting shipped env $(date -Is)"; tar xf tokenflow_env.tar && echo "extracted $(date -Is)"; du -sh env
 fi
 $PY -c "import sys, sglang; print(sys.prefix, sglang.__file__)"
+(cd models/Meta-Llama-3-8B-Instruct && grep -v gitattributes SHA256_MANIFEST.txt | while read -r f s; do echo "$s  $f"; done \
+  | sha256sum -c --quiet && echo MODEL_SHA256_OK)
 echo "== env check $(date -Is)"; free -g | head -2; nproc; ulimit -l
 PY=$PY CUDA_VISIBLE_DEVICES=$GPU_ID bash TokenFlow/reproduction/env/check_env.sh 2>&1 | head -40
 echo "== default memory settings on this 24 GB card $(date -Is)"
