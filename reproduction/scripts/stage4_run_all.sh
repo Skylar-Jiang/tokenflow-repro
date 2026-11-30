@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Stage 4: controlled Section 7.3 workloads on the (24 GB-equivalent) RTX 4090.
+# One persistent server per system (cold starts on the contended shared disk take 10-25 min); every
+# measured run is preceded by its own warmup + POST /flush_cache. 3 repetitions with identical request
+# sequences. Resumable: finished runs (DONE marker) are skipped.
+# Tracing (SGLANG_REPRO_TRACE_FILE) and policy debug logging are OFF for these performance runs.
+set -uo pipefail
+R="$HOME/tokenflow-repro/TokenFlow/reproduction"
+export RAW_DIR=${RAW_DIR:-$HOME/tokenflow-repro/results/raw} RUN_PREFIX=""
+unset SGLANG_REPRO_TRACE_FILE SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG
+WORKLOADS=${WORKLOADS:-"burst_short burst_long poisson2 poisson4"}
+SYSTEMS=${SYSTEMS:-"sglang tokenflow sglang_chunked hicache_only"}
+REPS=${REPS:-"0 1 2"}
+for s in $SYSTEMS; do
+  todo=0
+  for wl in $WORKLOADS; do for rep in $REPS; do
+    [[ -f "$RAW_DIR/${wl}__${s}__r${rep}/DONE" ]] || todo=1; done; done
+  (( todo )) || { echo "skip system $s (all done)"; continue; }
+  used=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.used --format=csv,noheader,nounits)
+  if (( used > 6000 )); then echo "GPU0 busy (${used} MiB used) -> abort before $s"; exit 4; fi
+  SD="$RAW_DIR/_servers/${s}_$(date +%Y%m%d_%H%M%S)"
+  echo "[$(date -Is)] start server $s -> $SD"
+  bash "$R/scripts/server_ctl.sh" start "$s" "$SD" || { echo "server $s failed"; bash "$R/scripts/server_ctl.sh" stop "$SD"; continue; }
+  for wl in $WORKLOADS; do
+    for rep in $REPS; do
+      echo "[$(date -Is)] $wl $s r$rep"
+      EXTERNAL_SERVER_DIR="$SD" bash "$R/scripts/run_experiment.sh" "$s" "$wl" "$rep" 2>&1 | tail -1
+    done
+  done
+  bash "$R/scripts/server_ctl.sh" stop "$SD"
+  gzip -f "$SD/server.log" 2>/dev/null; gzip -f "$SD/candidate_map.jsonl" 2>/dev/null
+done
+echo "[$(date -Is)] stage4 finished"

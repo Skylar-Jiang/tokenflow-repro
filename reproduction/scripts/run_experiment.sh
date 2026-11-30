@@ -51,12 +51,27 @@ EOF
 
 echo "== $RUN_ID"; gpustat --no-color > gpustat_before.txt 2>&1 || true; free -m > free_before.txt
 
-# ---- start server in its own process group ----
-setsid "$PY" -m sglang.launch_server "${SERVER_ARGS[@]}" > server.log 2>&1 < /dev/null &
-SERVER_PID=$!
-echo "$SERVER_PID" > server.pid
+# ---- start server in its own process group (or attach to a persistent one) ----
+if [[ -n "${EXTERNAL_SERVER_DIR:-}" ]]; then
+  # Persistent-server mode (scripts/server_ctl.sh): the shared disk on .34 made every cold start take 10-25 min.
+  # The server was launched with exactly SERVER_ARGS (checked below); each run still gets warmup + flush_cache.
+  SERVER_PID=$(cat "$EXTERNAL_SERVER_DIR/server.pid")
+  cmp -s <(printf '%s\n' "${SERVER_ARGS[@]}") "$EXTERNAL_SERVER_DIR/server_args.txt" || {
+    echo "server args mismatch with persistent server"; diff <(printf '%s\n' "${SERVER_ARGS[@]}") "$EXTERNAL_SERVER_DIR/server_args.txt"; exit 5; }
+  LOG_OFFSET=$(stat -c %s "$EXTERNAL_SERVER_DIR/server.log")
+  CM_OFFSET=$( [[ -f "$EXTERNAL_SERVER_DIR/candidate_map.jsonl" ]] && wc -l < "$EXTERNAL_SERVER_DIR/candidate_map.jsonl" || echo 0)
+  echo "$SERVER_PID" > server.pid; echo "$EXTERNAL_SERVER_DIR" > external_server_dir.txt
+else
+  setsid "$PY" -m sglang.launch_server "${SERVER_ARGS[@]}" > server.log 2>&1 < /dev/null &
+  SERVER_PID=$!
+  echo "$SERVER_PID" > server.pid
+fi
 cleanup() {
   [[ -n "${MON_PID:-}" ]] && kill "$MON_PID" 2>/dev/null || true
+  if [[ -n "${EXTERNAL_SERVER_DIR:-}" ]]; then
+    tail -c +$((LOG_OFFSET + 1)) "$EXTERNAL_SERVER_DIR/server.log" > server.log 2>/dev/null || true
+    return
+  fi
   if kill -0 "$SERVER_PID" 2>/dev/null; then
     kill -TERM -- -"$SERVER_PID" 2>/dev/null || true
     for _ in $(seq 30); do kill -0 "$SERVER_PID" 2>/dev/null || break; sleep 1; done
@@ -68,7 +83,7 @@ trap cleanup EXIT
 # ---- resource monitor (1 Hz) ----
 (
   echo "ts,gpu_mem_used_mib,gpu_util,host_used_mib,host_avail_mib,server_rss_mib"
-  while kill -0 "$SERVER_PID" 2>/dev/null; do
+  while kill -0 "$SERVER_PID" 2>/dev/null && [[ ! -f "$RUN_DIR/.stop_monitor" ]]; do
     g=$(nvidia-smi -i "$GPU_ID" --query-gpu=memory.used,utilization.gpu --format=csv,noheader,nounits | tr -d ' ')
     h=$(free -m | awk '/^Mem:|^内存/{print $3","$7}')
     rss=$(ps -o rss= -g "$SERVER_PID" 2>/dev/null | awk '{s+=$1} END{print int(s/1024)}')
@@ -79,7 +94,7 @@ trap cleanup EXIT
 MON_PID=$!
 
 # ---- wait for health ----
-for i in $(seq 600); do
+for i in $(seq 1800); do
   if curl -sf "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then break; fi
   kill -0 "$SERVER_PID" 2>/dev/null || { echo "server died"; tail -50 server.log; exit 3; }
   sleep 2
@@ -119,6 +134,9 @@ echo "bench end $(date -Is)"
 cleanup; trap - EXIT
 gpustat --no-color > gpustat_after.txt 2>&1 || true
 # policy debug dump written by paper_v1 into the server CWD
+if [[ -n "${EXTERNAL_SERVER_DIR:-}" && -f "$EXTERNAL_SERVER_DIR/candidate_map.jsonl" ]]; then
+  tail -n +$((CM_OFFSET + 1)) "$EXTERNAL_SERVER_DIR/candidate_map.jsonl" > candidate_map.jsonl
+fi
 [[ -f candidate_map.jsonl ]] && { ls -la candidate_map.jsonl; gzip -f candidate_map.jsonl; }
 date -Is > DONE
 echo "done $RUN_ID"

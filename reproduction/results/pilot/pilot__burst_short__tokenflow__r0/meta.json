@@ -1,0 +1,8 @@
+{"run_id": "pilot__burst_short__tokenflow__r0", "system": "tokenflow", "workload": "burst_short", "rep": 0, "extra_tag": "",
+ "gpu_host": "ubuntu-System-Product-Name", "gpu_id": "0", "gpu_name": "NVIDIA GeForce RTX 4090, 49140 MiB",
+ "model": "Meta-Llama-3-8B-Instruct", "model_path": "/home/jlj/tokenflow-repro/models/Meta-Llama-3-8B-Instruct", "dtype": "bfloat16",
+ "num_prompts": 60, "request_rate": "inf", "input_len": 512, "output_len": 1024,
+ "len_dist": "paper_normal", "range_ratio": 0.2, "output_speed": 20, "seed": 2026,
+ "mem_frac": 0.45, "max_total_tokens": 37225, "max_running": 128,
+ "server_args": "--model-path /home/jlj/tokenflow-repro/models/Meta-Llama-3-8B-Instruct --served-model-name Meta-Llama-3-8B-Instruct --host 127.0.0.1 --port 31000 --tp-size 1 --dtype bfloat16 --mem-fraction-static 0.45 --max-total-tokens 37225 --max-running-requests 128 --random-seed 2026 --log-level info --disable-piecewise-cuda-graph --cuda-graph-max-bs 24 --chunked-prefill-size 2048 --enable-hierarchical-cache --hicache-size 32 --kv-offload-policy paper_v1 --kv-offload-default-output-speed 20 ",
+ "src_commit": "79b7a4a37ed7343ddd95fb151f016f755de3a188", "started": "2026-11-30T22:52:31+08:00"}

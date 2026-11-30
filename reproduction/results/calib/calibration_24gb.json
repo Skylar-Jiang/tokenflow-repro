@@ -1,0 +1,11 @@
+{
+ "gpu_mem_mib": 24564,
+ "chunked_prefill_size": 2048,
+ "cuda_graph_max_bs": 24,
+ "mem_fraction_static": 0.833,
+ "weights_gib": 14.98,
+ "ctx_overhead_gib": 0.55,
+ "kv_bytes_per_token": 131072,
+ "kv_pool_gib": 4.544,
+ "max_total_tokens": 37225
+}
