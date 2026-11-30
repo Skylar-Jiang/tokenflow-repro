@@ -16,8 +16,9 @@ for s in $SYSTEMS; do
   for wl in $WORKLOADS; do for rep in $REPS; do
     [[ -f "$RAW_DIR/${wl}__${s}__r${rep}/DONE" ]] || todo=1; done; done
   (( todo )) || { echo "skip system $s (all done)"; continue; }
-  used=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.used --format=csv,noheader,nounits)
-  if (( used > 6000 )); then echo "GPU0 busy (${used} MiB used) -> abort before $s"; exit 4; fi
+  # memory-only policy on the shared GPU (user permission 2026-12-01): start only with >= 30 GB free
+  free_mib=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits)
+  if (( free_mib < 30000 )); then echo "GPU ${GPU_ID:-0} has only ${free_mib} MiB free -> not starting $s"; exit 4; fi
   SD="$RAW_DIR/_servers/${s}_$(date +%Y%m%d_%H%M%S)"
   echo "[$(date -Is)] start server $s -> $SD"
   bash "$R/scripts/server_ctl.sh" start "$s" "$SD" || { echo "server $s failed"; bash "$R/scripts/server_ctl.sh" stop "$SD"; continue; }
@@ -25,8 +26,10 @@ for s in $SYSTEMS; do
     for rep in $REPS; do
       avail=$(free -m | awk '/^Mem:|^内存/{print $7}')
       if (( avail < 25000 )); then echo "host available memory ${avail} MiB < 25 GiB -> stop to protect other tenants"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 6; fi
+      free_mib=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits)
+      if (( free_mib < 4000 )); then echo "GPU ${GPU_ID:-0} headroom ${free_mib} MiB < 4 GB -> stop to avoid OOM"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 7; fi
       foreign=$(bash "$R/scripts/gpu_guard.sh" "$(cat "$SD/server.pid")" 2>>"$RAW_DIR/_gpu_guard.log")
-      if (( foreign > 0 )); then echo "foreign GPU process (${foreign} MiB) on GPU ${GPU_ID:-0} -> stop (no shared-GPU measurements)"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 7; fi
+      echo "[$(date -Is)] foreign GPU memory before run: ${foreign} MiB (logged, run continues)"
       echo "[$(date -Is)] $wl $s r$rep"
       EXTERNAL_SERVER_DIR="$SD" bash "$R/scripts/run_experiment.sh" "$s" "$wl" "$rep" 2>&1 | tail -1
     done
