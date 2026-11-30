@@ -4,6 +4,10 @@
 set -uo pipefail
 cd "$REPRO_ROOT"
 PY=$ENV_PREFIX/bin/python
+if [[ ! -x $PY ]]; then
+  echo "== extracting shipped env $(date -Is)"; tar xf tokenflow_env.tar && echo "extracted $(date -Is)"; du -sh env
+fi
+$PY -c "import sys, sglang; print(sys.prefix, sglang.__file__)"
 echo "== env check $(date -Is)"; free -g | head -2; nproc; ulimit -l
 PY=$PY CUDA_VISIBLE_DEVICES=$GPU_ID bash TokenFlow/reproduction/env/check_env.sh 2>&1 | head -40
 echo "== default memory settings on this 24 GB card $(date -Is)"
