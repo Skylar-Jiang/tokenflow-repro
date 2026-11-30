@@ -1,0 +1,110 @@
+== date: 2026-11-30T22:14:45+08:00  host: ubuntu-System-Product-Name
+index, name, driver_version, memory.total [MiB], memory.used [MiB], pcie.link.gen.max, pcie.link.width.max
+0, NVIDIA GeForce RTX 4090, 580.82.07, 49140 MiB, 535 MiB, 4, 16
+1, NVIDIA GeForce RTX 4090, 580.82.07, 49140 MiB, 2501 MiB, 4, 16
+== versions
+python 3.11.18
+torch 2.9.1+cu128 cuda 12.8 cudnn 91002
+sglang 0.5.10.dev0+tokenflow /home/jlj/tokenflow-repro/TokenFlow/python/sglang/__init__.py
+flashinfer 0.6.6 /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages/flashinfer/__init__.py
+sgl_kernel 0.4.0 /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages/sgl_kernel/__init__.py
+transformers 5.3.0 /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages/transformers/__init__.py
+xgrammar ? /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages/xgrammar/__init__.py
+triton 3.5.1 /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages/triton/__init__.py
+flash_attn ? None
+sglang imported from: /home/jlj/tokenflow-repro/TokenFlow/python/sglang/__init__.py
+== CUDA minimal test (GPU visible as cuda:0)
+device NVIDIA GeForce RTX 4090 47.4 GiB sm_89
+bf16 matmul: 59.2 TFLOPS
+H2D pinned: 19.0 GB/s
+D2H pinned: 18.9 GB/s
+pinned small tensor ->cuda ok: 21
+== flashinfer / sgl_kernel smoke
+sgl_kernel.rmsnorm ok (8, 4096)
+flashinfer single_decode ok (32, 128)
+== limits
+16463380
+               total        used        free      shared  buff/cache   available
+Mem:             125          21           4           0         100         102
+/dev/sda1       7.3T  6.6T  291G  96% /home
+== server args (kv offload / hicache)
+                    [--chunked-prefill-size CHUNKED_PREFILL_SIZE]
+                    [--prefill-max-requests PREFILL_MAX_REQUESTS]
+                    [--enable-dynamic-chunking]
+--
+                    [--priority-scheduling-preemption-threshold PRIORITY_SCHEDULING_PREEMPTION_THRESHOLD]
+                    [--schedule-conservativeness SCHEDULE_CONSERVATIVENESS]
+                    [--page-size PAGE_SIZE] [--hybrid-kvcache-ratio]
+--
+                    [--enable-hierarchical-cache]
+                    [--hicache-ratio HICACHE_RATIO]
+                    [--hicache-size HICACHE_SIZE]
+                    [--hicache-write-policy {write_back,write_through,write_through_selective}]
+                    [--hicache-io-backend {direct,kernel,kernel_ascend}]
+                    [--hicache-mem-layout {layer_first,page_first,page_first_direct,page_first_kv_split,page_head}]
+--
+                    [--kv-offload-policy {default,paper_v1}]
+                    [--kv-offload-reschedule-interval KV_OFFLOAD_RESCHEDULE_INTERVAL]
+                    [--kv-offload-token-value-alpha KV_OFFLOAD_TOKEN_VALUE_ALPHA]
+                    [--kv-offload-load-cost-beta KV_OFFLOAD_LOAD_COST_BETA]
+                    [--kv-offload-evict-cost-gamma KV_OFFLOAD_EVICT_COST_GAMMA]
+                    [--kv-offload-recompute-cost-delta KV_OFFLOAD_RECOMPUTE_COST_DELTA]
+                    [--kv-offload-enable-local-search]
+                    [--kv-offload-default-output-speed KV_OFFLOAD_DEFAULT_OUTPUT_SPEED]
+                    [--kv-offload-buffer-conservativeness KV_OFFLOAD_BUFFER_CONSERVATIVENESS]
+                    [--kv-offload-enable-emergency-eviction]
+                    [--kv-offload-emergency-min-evict-tokens KV_OFFLOAD_EMERGENCY_MIN_EVICT_TOKENS]
+                    [--kv-offload-emergency-decode-retry KV_OFFLOAD_EMERGENCY_DECODE_RETRY]
+                    [--kv-offload-emergency-prefill-retry KV_OFFLOAD_EMERGENCY_PREFILL_RETRY]
+                    [--kv-offload-emergency-trigger-ratio KV_OFFLOAD_EMERGENCY_TRIGGER_RATIO]
+                    [--enable-hisparse] [--hisparse-config HISPARSE_CONFIG]
+                    [--enable-lmcache] [--kt-weight-path KT_WEIGHT_PATH]
+--
+  --chunked-prefill-size CHUNKED_PREFILL_SIZE
+                        The maximum number of tokens in a chunk for the
+                        chunked prefill. Setting this to -1 means disabling
+--
+  --priority-scheduling-preemption-threshold PRIORITY_SCHEDULING_PREEMPTION_THRESHOLD
+                        Minimum difference in priorities for an incoming
+                        request to have to preempt running request(s).
+--
+  --enable-hierarchical-cache
+                        Enable hierarchical cache
+  --hicache-ratio HICACHE_RATIO
+--
+  --hicache-size HICACHE_SIZE
+                        The size of host KV cache memory pool in gigabytes,
+                        which will override the hicache_ratio if set.
+  --hicache-write-policy {write_back,write_through,write_through_selective}
+                        The write policy of hierarchical cache.
+  --hicache-io-backend {direct,kernel,kernel_ascend}
+--
+  --kv-offload-policy {default,paper_v1}
+                        KV offload scheduling strategy. 'default' keeps
+                        current behavior; 'paper_v1' enables the staged paper
+--
+  --kv-offload-reschedule-interval KV_OFFLOAD_RESCHEDULE_INTERVAL
+                        Reschedule interval (in seconds) for
+                        kv_offload_policy=paper_v1.
+  --kv-offload-token-value-alpha KV_OFFLOAD_TOKEN_VALUE_ALPHA
+                        Token-value objective weight alpha for
+                        kv_offload_policy=paper_v1.
+  --kv-offload-load-cost-beta KV_OFFLOAD_LOAD_COST_BETA
+                        Load-cost objective weight beta for
+                        kv_offload_policy=paper_v1.
+  --kv-offload-evict-cost-gamma KV_OFFLOAD_EVICT_COST_GAMMA
+                        Evict-cost objective weight gamma for
+                        kv_offload_policy=paper_v1.
+  --kv-offload-recompute-cost-delta KV_OFFLOAD_RECOMPUTE_COST_DELTA
+                        Recompute-cost objective weight delta for
+                        kv_offload_policy=paper_v1.
+  --kv-offload-enable-local-search
+                        Enable local-search refinement for
+                        kv_offload_policy=paper_v1.
+  --kv-offload-default-output-speed KV_OFFLOAD_DEFAULT_OUTPUT_SPEED
+                        Fallback playback/consumption speed (tokens/s) used by
+                        request-buffer scheduling when request-level speed is
+--
+  --kv-offload-buffer-conservativeness KV_OFFLOAD_BUFFER_CONSERVATIVENESS
+                        IBT safety multiplier for swapping out running
+                        requests in request-buffer scheduling.

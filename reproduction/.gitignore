@@ -1,0 +1,8 @@
+# Re-include reproduction artefacts hidden by upstream .gitignore rules (*.log, *.csv, env/, ...)
+!*.log
+!*.csv
+!*.json
+!*.jsonl
+!*.gz
+!*.png
+!env/

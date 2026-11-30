@@ -1,0 +1,56 @@
+[bench_paper] length sampler = official uniform
+benchmark_args=Namespace(backend='sglang', base_url=None, host='127.0.0.1', port=31000, ready_check_timeout_sec=60, dataset_name='random', dataset_path='/home/jlj/tokenflow-repro/data/ShareGPT_V3_unfiltered_cleaned_split.json', model='Qwen2.5-0.5B-Instruct', served_model_name=None, tokenizer='/home/jlj/tokenflow-repro/models/Qwen2.5-0.5B-Instruct', num_prompts=4, sharegpt_output_len=None, sharegpt_context_len=None, random_input_len=256, random_output_len=64, random_range_ratio=0.2, image_count=1, image_resolution='1080p', random_image_count=False, image_format='jpeg', image_content='random', request_rate=inf, output_speed=20.0, use_trace_timestamps=False, max_concurrency=4, output_file='warmup_summary.jsonl', save_request_outputs=True, request_outputs_file='warmup_requests.jsonl', output_details=True, print_requests=False, disable_tqdm=False, disable_stream=False, return_logprob=False, top_logprobs_num=0, token_ids_logprob=None, logprob_start_len=-1, return_routed_experts=False, seed=3026, disable_ignore_eos=False, extra_request_body=None, apply_chat_template=False, profile=False, plot_throughput=False, profile_activities=['CPU', 'GPU'], profile_start_step=None, profile_steps=None, profile_num_steps=None, profile_by_stage=False, profile_stages=None, profile_output_dir=None, profile_prefix=None, lora_name=None, lora_request_distribution='uniform', lora_zipf_alpha=1.5, prompt_suffix='', pd_separated=False, profile_prefill_url=None, profile_decode_url=None, flush_cache=False, warmup_requests=1, tokenize_prompt=False, gsp_num_groups=64, gsp_prompts_per_group=16, gsp_system_prompt_len=2048, gsp_question_len=128, gsp_output_len=256, gsp_range_ratio=1.0, gsp_fast_prepare=False, gsp_send_routing_key=False, gsp_num_turns=1, gsp_ordered=False, mooncake_slowdown_factor=1.0, mooncake_num_rounds=1, mooncake_workload='conversation', tag='stage2__mini_pressure__tokenflow__r0__iv100__warmup', header=None)
+Waiting up to 60s for http://127.0.0.1:31000/v1/models to become ready...
+Server ready in 0.0s.
+Fail to load tokenizer config with error=Qwen2.5-0.5B-Instruct is not a local folder and is not a valid model identifier listed on 'https://huggingface.co/models'
+If this is a private repository, make sure to pass a token having permission to this repo either by logging in with `hf auth login` or by passing `token=<your_token>`
+
+WARNING It is recommended to use the `Chat` or `Instruct` model for benchmarking.
+Because when the tokenizer counts the output tokens, if there is gibberish, it might count incorrectly.
+
+Namespace(backend='sglang', base_url=None, host='127.0.0.1', port=31000, ready_check_timeout_sec=60, dataset_name='random', dataset_path='/home/jlj/tokenflow-repro/data/ShareGPT_V3_unfiltered_cleaned_split.json', model='Qwen2.5-0.5B-Instruct', served_model_name=None, tokenizer='/home/jlj/tokenflow-repro/models/Qwen2.5-0.5B-Instruct', num_prompts=4, sharegpt_output_len=None, sharegpt_context_len=None, random_input_len=256, random_output_len=64, random_range_ratio=0.2, image_count=1, image_resolution='1080p', random_image_count=False, image_format='jpeg', image_content='random', request_rate=inf, output_speed=20.0, use_trace_timestamps=False, max_concurrency=4, output_file='warmup_summary.jsonl', save_request_outputs=True, request_outputs_file='warmup_requests.jsonl', output_details=True, print_requests=False, disable_tqdm=False, disable_stream=False, return_logprob=False, top_logprobs_num=0, token_ids_logprob=None, logprob_start_len=-1, return_routed_experts=False, seed=3026, disable_ignore_eos=False, extra_request_body=None, apply_chat_template=False, profile=False, plot_throughput=False, profile_activities=['CPU', 'GPU'], profile_start_step=None, profile_steps=None, profile_num_steps=None, profile_by_stage=False, profile_stages=None, profile_output_dir=None, profile_prefix=None, lora_name=None, lora_request_distribution='uniform', lora_zipf_alpha=1.5, prompt_suffix='', pd_separated=False, profile_prefill_url=None, profile_decode_url=None, flush_cache=False, warmup_requests=1, tokenize_prompt=False, gsp_num_groups=64, gsp_prompts_per_group=16, gsp_system_prompt_len=2048, gsp_question_len=128, gsp_output_len=256, gsp_range_ratio=1.0, gsp_fast_prepare=False, gsp_send_routing_key=False, gsp_num_turns=1, gsp_ordered=False, mooncake_slowdown_factor=1.0, mooncake_num_rounds=1, mooncake_workload='conversation', tag='stage2__mini_pressure__tokenflow__r0__iv100__warmup', header=None)
+
+#Input tokens: 882
+#Output tokens: 124
+Starting warmup with 1 sequences...
+Warmup completed with 1 sequences. Starting main benchmark run...
+  0%|          | 0/4 [00:00<?, ?it/s]100%|██████████| 4/4 [00:00<00:00, 40.61it/s]
+Saved request outputs to warmup_requests.jsonl
+
+============ Serving Benchmark Result ============
+Backend:                                 sglang    
+Traffic request rate:                    inf       
+Max request concurrency:                 4         
+Successful requests:                     4         
+Benchmark duration (s):                  0.10      
+Total input tokens:                      882       
+Total input text tokens:                 882       
+Total generated tokens:                  124       
+Total generated tokens (retokenized):    124       
+Request throughput (req/s):              39.22     
+Input token throughput (tok/s):          8649.00   
+Output token throughput (tok/s):         1215.96   
+Peak output token throughput (tok/s):    124.00    
+Peak concurrent requests:                4         
+Total token throughput (tok/s):          9864.96   
+Concurrency:                             3.03      
+----------------End-to-End Latency----------------
+Mean E2E Latency (ms):                   77.16     
+Median E2E Latency (ms):                 82.73     
+P90 E2E Latency (ms):                    97.69     
+P99 E2E Latency (ms):                    97.74     
+---------------Time to First Token----------------
+Mean TTFT (ms):                          21.19     
+Median TTFT (ms):                        21.48     
+P99 TTFT (ms):                           21.66     
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          1.86      
+Median TPOT (ms):                        1.85      
+P99 TPOT (ms):                           1.89      
+---------------Inter-Token Latency----------------
+Mean ITL (ms):                           1.87      
+Median ITL (ms):                         1.84      
+P95 ITL (ms):                            2.19      
+P99 ITL (ms):                            2.32      
+Max ITL (ms):                            3.55      
+==================================================

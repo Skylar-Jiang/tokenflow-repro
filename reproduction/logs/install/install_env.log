@@ -1,0 +1,686 @@
+[2026-11-30T21:59:30+08:00] repo=/home/jlj/tokenflow-repro/TokenFlow env=tokenflow
+python: /home/jlj/miniconda3/envs/tokenflow/bin/python
+Looking in indexes: https://repo.huaweicloud.com/repository/pypi/simple
+Requirement already satisfied: pip in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (26.3)
+Requirement already satisfied: setuptools>=61 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (84.2.1)
+Requirement already satisfied: setuptools-scm in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (10.3.4)
+Requirement already satisfied: wheel in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (0.48.0)
+Requirement already satisfied: vcs-versioning<3,>=2.5.0.dev0 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from setuptools-scm) (2.6.0)
+Requirement already satisfied: packaging>=20 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from setuptools-scm) (26.4)
+Looking in indexes: https://repo.huaweicloud.com/repository/pypi/simple
+Obtaining file:///home/jlj/tokenflow-repro/TokenFlow/python
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/expand.py:126: BuildBackendWarning: File '/home/jlj/tokenflow-repro/TokenFlow/python/README.md' cannot be found
+    return '\n'.join(
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/expand.py:126: BuildBackendWarning: File '/home/jlj/tokenflow-repro/TokenFlow/python/LICENSE' cannot be found
+    return '\n'.join(
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: Apache Software License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: Apache Software License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/expand.py:126: BuildBackendWarning: File '/home/jlj/tokenflow-repro/TokenFlow/python/README.md' cannot be found
+    return '\n'.join(
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/expand.py:126: BuildBackendWarning: File '/home/jlj/tokenflow-repro/TokenFlow/python/LICENSE' cannot be found
+    return '\n'.join(
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: Apache Software License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: Apache Software License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+Collecting IPython (from sglang==0.5.10.dev0+tokenflow)
+  Downloading ipython-9.19.1-py3-none-any.whl (649 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 649.9/649.9 kB 2.5 MB/s  0:00:00
+Collecting aiohttp (from sglang==0.5.10.dev0+tokenflow)
+  Downloading aiohttp-3.14.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 7.3 MB/s  0:00:00
+Collecting apache-tvm-ffi<0.2,>=0.1.5 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading apache_tvm_ffi-0.1.16-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.6/3.6 MB 8.0 MB/s  0:00:00
+Collecting anthropic>=0.20.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading anthropic-2.14.0-py3-none-any.whl (2.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 9.9 MB/s  0:00:00
+Collecting blobfile==3.0.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading blobfile-3.0.0-py3-none-any.whl (75 kB)
+Collecting build (from sglang==0.5.10.dev0+tokenflow)
+  Downloading build-1.6.1-py3-none-any.whl (31 kB)
+Collecting compressed-tensors (from sglang==0.5.10.dev0+tokenflow)
+  Downloading compressed_tensors-0.20.1-py3-none-any.whl (260 kB)
+Collecting cuda-python==12.9 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading cuda_python-12.9.0-py3-none-any.whl (7.5 kB)
+Collecting datasets (from sglang==0.5.10.dev0+tokenflow)
+  Downloading datasets-5.2.0-py3-none-any.whl (608 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 608.3/608.3 kB 3.0 MB/s  0:00:00
+Collecting einops (from sglang==0.5.10.dev0+tokenflow)
+  Downloading einops-0.8.2-py3-none-any.whl (65 kB)
+Collecting fastapi (from sglang==0.5.10.dev0+tokenflow)
+  Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+Collecting flashinfer_python==0.6.6 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading flashinfer_python-0.6.6-py3-none-any.whl (7.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.8/7.8 MB 13.0 MB/s  0:00:00
+Collecting flashinfer_cubin==0.6.6 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading flashinfer_cubin-0.6.6-py3-none-any.whl (267.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 267.7/267.7 MB 8.5 MB/s  0:00:31
+Collecting gguf (from sglang==0.5.10.dev0+tokenflow)
+  Downloading gguf-0.19.0-py3-none-any.whl (118 kB)
+Collecting interegular (from sglang==0.5.10.dev0+tokenflow)
+  Downloading interegular-0.3.3-py37-none-any.whl (23 kB)
+Collecting llguidance<0.8.0,>=0.7.11 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading llguidance-0.7.30-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (15.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.0/15.0 MB 8.1 MB/s  0:00:01
+Collecting modelscope (from sglang==0.5.10.dev0+tokenflow)
+  Downloading modelscope-1.40.3-py3-none-any.whl (6.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.1/6.1 MB 10.5 MB/s  0:00:00
+Collecting msgspec (from sglang==0.5.10.dev0+tokenflow)
+  Downloading msgspec-0.23.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (232 kB)
+Collecting ninja (from sglang==0.5.10.dev0+tokenflow)
+  Downloading ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (183 kB)
+Collecting numpy (from sglang==0.5.10.dev0+tokenflow)
+  Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 14.0 MB/s  0:00:01
+Collecting nvidia-cutlass-dsl>=4.4.1 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cutlass_dsl-4.8.1-py3-none-any.whl (10 kB)
+Collecting nvidia-ml-py (from sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_ml_py-13.615.71-py3-none-any.whl (58 kB)
+Collecting openai-harmony==0.0.4 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading openai_harmony-0.0.4-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 8.4 MB/s  0:00:00
+Collecting openai==2.6.1 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading openai-2.6.1-py3-none-any.whl (1.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 6.1 MB/s  0:00:00
+Collecting orjson (from sglang==0.5.10.dev0+tokenflow)
+  Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+Collecting outlines==0.1.11 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading outlines-0.1.11-py3-none-any.whl (87 kB)
+Requirement already satisfied: packaging in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from sglang==0.5.10.dev0+tokenflow) (26.4)
+Collecting partial_json_parser (from sglang==0.5.10.dev0+tokenflow)
+  Downloading partial_json_parser-0.2.1.1.post7-py3-none-any.whl (10 kB)
+Collecting pillow (from sglang==0.5.10.dev0+tokenflow)
+  Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 7.0 MB/s  0:00:00
+Collecting prometheus-client>=0.20.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+Collecting psutil (from sglang==0.5.10.dev0+tokenflow)
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Collecting py-spy (from sglang==0.5.10.dev0+tokenflow)
+  Downloading py_spy-0.4.4-py2.py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (3.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 7.1 MB/s  0:00:00
+Collecting pybase64 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading pybase64-1.5.2-cp311-cp311-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl (94 kB)
+Collecting pydantic (from sglang==0.5.10.dev0+tokenflow)
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting python-multipart (from sglang==0.5.10.dev0+tokenflow)
+  Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Collecting pyzmq>=25.1.2 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading pyzmq-27.3.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (875 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 875.0/875.0 kB 4.6 MB/s  0:00:00
+Collecting quack-kernels>=0.3.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading quack_kernels-0.6.5-py3-none-any.whl (729 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 729.6/729.6 kB 3.5 MB/s  0:00:00
+Collecting requests (from sglang==0.5.10.dev0+tokenflow)
+  Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Collecting scipy (from sglang==0.5.10.dev0+tokenflow)
+  Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 10.4 MB/s  0:00:03
+Collecting sentencepiece (from sglang==0.5.10.dev0+tokenflow)
+  Downloading sentencepiece-0.2.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 7.2 MB/s  0:00:00
+Collecting setproctitle (from sglang==0.5.10.dev0+tokenflow)
+  Downloading setproctitle-1.3.8-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (32 kB)
+Collecting flash-attn-4>=4.0.0b4 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading flash_attn_4-4.0.0b41-py3-none-any.whl (571 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 571.5/571.5 kB 3.1 MB/s  0:00:00
+Collecting sglang-kernel==0.4.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading sglang_kernel-0.4.0-cp310-abi3-manylinux2014_x86_64.whl (354.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 354.2/354.2 MB 8.3 MB/s  0:00:40
+Collecting soundfile==0.13.1 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading soundfile-0.13.1-py2.py3-none-manylinux_2_28_x86_64.whl (1.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 6.0 MB/s  0:00:00
+Collecting tiktoken (from sglang==0.5.10.dev0+tokenflow)
+  Downloading tiktoken-0.14.0-cp311-cp311-manylinux_2_28_x86_64.whl (1.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 5.4 MB/s  0:00:00
+Collecting timm==1.0.16 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading timm-1.0.16-py3-none-any.whl (2.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 5.5 MB/s  0:00:00
+Collecting torch_memory_saver==0.0.9 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading torch_memory_saver-0.0.9-cp39-abi3-manylinux2014_x86_64.whl (488 kB)
+Collecting torch==2.9.1 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading torch-2.9.1-cp311-cp311-manylinux_2_28_x86_64.whl (899.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 899.8/899.8 MB 7.5 MB/s  0:01:41
+Collecting torchao==0.9.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading torchao-0.9.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl (5.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.7/5.7 MB 9.9 MB/s  0:00:00
+Collecting torchaudio==2.9.1 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading torchaudio-2.9.1-cp311-cp311-manylinux_2_28_x86_64.whl (2.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 5.3 MB/s  0:00:00
+Collecting torchcodec==0.9.1 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading torchcodec-0.9.1-cp311-cp311-manylinux_2_28_x86_64.whl (2.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 5.1 MB/s  0:00:00
+Collecting torchvision (from sglang==0.5.10.dev0+tokenflow)
+  Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl (7.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 9.4 MB/s  0:00:00
+Collecting tqdm (from sglang==0.5.10.dev0+tokenflow)
+  Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Collecting mistral_common>=1.9.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading mistral_common-1.13.1-py3-none-any.whl (6.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.6/6.6 MB 11.2 MB/s  0:00:00
+Collecting transformers==5.3.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading transformers-5.3.0-py3-none-any.whl (10.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 11.3 MB/s  0:00:00
+Collecting uvicorn (from sglang==0.5.10.dev0+tokenflow)
+  Downloading uvicorn-0.55.0-py3-none-any.whl (87 kB)
+Collecting uvloop (from sglang==0.5.10.dev0+tokenflow)
+  Downloading uvloop-0.23.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.0/4.0 MB 10.1 MB/s  0:00:00
+Collecting watchfiles (from sglang==0.5.10.dev0+tokenflow)
+  Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+Collecting xgrammar==0.1.32 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading xgrammar-0.1.32-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (37.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 37.7/37.7 MB 10.3 MB/s  0:00:03
+Collecting smg-grpc-servicer>=0.5.0 (from sglang==0.5.10.dev0+tokenflow)
+  Downloading smg_grpc_servicer-0.16.0-py3-none-any.whl (445 kB)
+Collecting pycryptodomex>=3.8 (from blobfile==3.0.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading pycryptodomex-3.24.2-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 9.5 MB/s  0:00:00
+Collecting urllib3<3,>=1.25.3 (from blobfile==3.0.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Collecting lxml>=4.9 (from blobfile==3.0.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 7.1 MB/s  0:00:00
+Collecting filelock>=3.0 (from blobfile==3.0.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading filelock-4.3.2-py3-none-any.whl (244 kB)
+Collecting cuda-bindings~=12.9.0 (from cuda-python==12.9->sglang==0.5.10.dev0+tokenflow)
+  Downloading cuda_bindings-12.9.11-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (6.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.0/6.0 MB 8.8 MB/s  0:00:00
+Collecting click (from flashinfer_python==0.6.6->sglang==0.5.10.dev0+tokenflow)
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting nvidia-cudnn-frontend>=1.13.0 (from flashinfer_python==0.6.6->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cudnn_frontend-1.33.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (28.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 28.4/28.4 MB 9.4 MB/s  0:00:03
+Collecting tabulate (from flashinfer_python==0.6.6->sglang==0.5.10.dev0+tokenflow)
+  Downloading tabulate-0.10.0-py3-none-any.whl (39 kB)
+Collecting anyio<5,>=3.5.0 (from openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting distro<2,>=1.7.0 (from openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+Collecting httpx<1,>=0.23.0 (from openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting jiter<1,>=0.10.0 (from openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (337 kB)
+Collecting sniffio (from openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Collecting typing-extensions<5,>=4.11 (from openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting jinja2 (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Collecting lark (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading lark-1.3.1-py3-none-any.whl (113 kB)
+Collecting nest_asyncio (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading nest_asyncio-1.6.0-py3-none-any.whl (5.2 kB)
+Collecting cloudpickle (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Collecting diskcache (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading diskcache-5.6.3-py3-none-any.whl (45 kB)
+Collecting referencing (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Collecting jsonschema (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Collecting pycountry (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading pycountry-26.2.16-py3-none-any.whl (8.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.0/8.0 MB 14.0 MB/s  0:00:00
+Collecting airportsdata (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading airportsdata-20260905-py3-none-any.whl (931 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 931.2/931.2 kB 4.7 MB/s  0:00:00
+Collecting outlines_core==0.1.26 (from outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading outlines_core-0.1.26-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (343 kB)
+Collecting cffi>=1.0 (from soundfile==0.13.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+Collecting pyyaml (from timm==1.0.16->sglang==0.5.10.dev0+tokenflow)
+  Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 5.6 MB/s  0:00:00
+Collecting huggingface_hub (from timm==1.0.16->sglang==0.5.10.dev0+tokenflow)
+  Downloading huggingface_hub-2.5.0-py3-none-any.whl (863 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 863.6/863.6 kB 5.1 MB/s  0:00:00
+Collecting safetensors (from timm==1.0.16->sglang==0.5.10.dev0+tokenflow)
+  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Collecting sympy>=1.13.3 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 27.2 MB/s  0:00:00
+Collecting networkx>=2.5.1 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 5.0 MB/s  0:00:00
+Collecting fsspec>=0.8.5 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Collecting nvidia-cuda-nvrtc-cu12==12.8.93 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (88.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 88.0/88.0 MB 8.5 MB/s  0:00:10
+Collecting nvidia-cuda-runtime-cu12==12.8.90 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cuda_runtime_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (954 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 954.8/954.8 kB 6.8 MB/s  0:00:00
+Collecting nvidia-cuda-cupti-cu12==12.8.90 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cuda_cupti_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.2/10.2 MB 10.8 MB/s  0:00:00
+Collecting nvidia-cudnn-cu12==9.10.2.21 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl (706.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 706.8/706.8 MB 8.1 MB/s  0:01:23
+Collecting nvidia-cublas-cu12==12.8.4.1 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl (594.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 594.3/594.3 MB 7.7 MB/s  0:01:08
+Collecting nvidia-cufft-cu12==11.3.3.83 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (193.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 193.1/193.1 MB 8.8 MB/s  0:00:21
+Collecting nvidia-curand-cu12==10.3.9.90 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl (63.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 63.6/63.6 MB 9.7 MB/s  0:00:06
+Collecting nvidia-cusolver-cu12==11.7.3.90 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl (267.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 267.5/267.5 MB 8.7 MB/s  0:00:30
+Collecting nvidia-cusparse-cu12==12.5.8.93 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (288.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 288.2/288.2 MB 8.6 MB/s  0:00:32
+Collecting nvidia-cusparselt-cu12==0.7.1 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl (287.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 287.2/287.2 MB 8.6 MB/s  0:00:32
+Collecting nvidia-nccl-cu12==2.27.5 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_nccl_cu12-2.27.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (322.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 322.3/322.3 MB 8.2 MB/s  0:00:37
+Collecting nvidia-nvshmem-cu12==3.3.20 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_nvshmem_cu12-3.3.20-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (124.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 124.7/124.7 MB 7.3 MB/s  0:00:16
+Collecting nvidia-nvtx-cu12==12.8.90 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (89 kB)
+Collecting nvidia-nvjitlink-cu12==12.8.93 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (39.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 39.3/39.3 MB 10.0 MB/s  0:00:03
+Collecting nvidia-cufile-cu12==1.13.1.3 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 6.3 MB/s  0:00:00
+Collecting triton==3.5.1 (from torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading triton-3.5.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (170.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 170.4/170.4 MB 8.5 MB/s  0:00:19
+Collecting huggingface_hub (from timm==1.0.16->sglang==0.5.10.dev0+tokenflow)
+  Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 4.2 MB/s  0:00:00
+Collecting regex!=2019.12.17 (from transformers==5.3.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (812 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 813.0/813.0 kB 3.2 MB/s  0:00:00
+Collecting tokenizers<=0.23.0,>=0.22.0 (from transformers==5.3.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 9.9 MB/s  0:00:00
+Collecting typer (from transformers==5.3.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+Collecting idna>=2.8 (from anyio<5,>=3.5.0->openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading idna-3.20-py3-none-any.whl (69 kB)
+Collecting cuda-pathfinder~=1.1 (from cuda-bindings~=12.9.0->cuda-python==12.9->sglang==0.5.10.dev0+tokenflow)
+  Downloading cuda_pathfinder-1.9.1-py3-none-any.whl (63 kB)
+Collecting certifi (from httpx<1,>=0.23.0->openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting httpcore==1.* (from httpx<1,>=0.23.0->openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->openai==2.6.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface_hub->timm==1.0.16->sglang==0.5.10.dev0+tokenflow)
+  Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 18.1 MB/s  0:00:00
+Collecting annotated-types>=0.6.0 (from pydantic->sglang==0.5.10.dev0+tokenflow)
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting pydantic-core==2.50.5 (from pydantic->sglang==0.5.10.dev0+tokenflow)
+  Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 11.3 MB/s  0:00:00
+Collecting typing-inspection>=0.4.4 (from pydantic->sglang==0.5.10.dev0+tokenflow)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting docstring-parser<1,>=0.15 (from anthropic>=0.20.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading docstring_parser-0.18.0-py3-none-any.whl (22 kB)
+Collecting httpx2<3,>=2.0.0 (from anthropic>=0.20.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading httpx2-2.16.2-py3-none-any.whl (97 kB)
+Collecting opentelemetry-api<2,>=1.1.0 (from anthropic>=0.20.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+Collecting httpcore2==2.16.2 (from httpx2<3,>=2.0.0->anthropic>=0.20.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading httpcore2-2.16.2-py3-none-any.whl (85 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->anthropic>=0.20.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Collecting pycparser (from cffi>=1.0->soundfile==0.13.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Collecting torch-c-dlpack-ext (from flash-attn-4>=4.0.0b4->sglang==0.5.10.dev0+tokenflow)
+  Downloading torch_c_dlpack_ext-0.1.5-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (897 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 897.8/897.8 kB 4.9 MB/s  0:00:00
+Collecting numpy (from sglang==0.5.10.dev0+tokenflow)
+  Downloading numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 14.2 MB/s  0:00:01
+Collecting pydantic-extra-types>=2.10.5 (from pydantic-extra-types[pycountry]>=2.10.5->mistral_common>=1.9.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading pydantic_extra_types-2.11.2-py3-none-any.whl (82 kB)
+Collecting attrs>=22.2.0 (from jsonschema->outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Collecting jsonschema-specifications>=2023.03.6 (from jsonschema->outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Collecting rpds-py>=0.25.0 (from jsonschema->outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+Collecting nvidia-cutlass-dsl-libs-base==4.8.1 (from nvidia-cutlass-dsl>=4.4.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cutlass_dsl_libs_base-4.8.1-cp311-cp311-manylinux_2_28_x86_64.whl (3.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.1/3.1 MB 6.2 MB/s  0:00:00
+Collecting nvidia-cutlass-dsl-libs-cu12==4.8.1 (from nvidia-cutlass-dsl>=4.4.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cutlass_dsl_libs_cu12-4.8.1-cp311-cp311-manylinux_2_28_x86_64.whl (91.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 91.7/91.7 MB 7.7 MB/s  0:00:11
+Collecting protobuf>=4.21.12 (from nvidia-cutlass-dsl-libs-base==4.8.1->nvidia-cutlass-dsl>=4.4.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+Collecting nvidia-cutlass-dsl-libs-core==4.8.1 (from nvidia-cutlass-dsl-libs-base==4.8.1->nvidia-cutlass-dsl>=4.4.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cutlass_dsl_libs_core-4.8.1-py3-none-any.whl (1.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 4.1 MB/s  0:00:00
+Collecting nvidia-cutlass-dsl-libs-cu13==4.8.1 (from nvidia-cutlass-dsl[cu13]>=4.8.0; sys_platform != "win32" or platform_machine != "ARM64"->nvidia-cudnn-frontend>=1.13.0->flashinfer_python==0.6.6->sglang==0.5.10.dev0+tokenflow)
+  Downloading nvidia_cutlass_dsl_libs_cu13-4.8.1-cp311-cp311-manylinux_2_28_x86_64.whl (92.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 92.0/92.0 MB 9.4 MB/s  0:00:09
+Collecting charset_normalizer<4,>=2 (from requests->sglang==0.5.10.dev0+tokenflow)
+  Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+Collecting smg-grpc-proto>=0.5.0 (from smg-grpc-servicer>=0.5.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading smg_grpc_proto-0.5.0-py3-none-any.whl (114 kB)
+Collecting grpcio>=1.81.1 (from smg-grpc-servicer>=0.5.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading grpcio-1.85.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 13.4 MB/s  0:00:00
+Collecting grpcio-reflection>=1.81.1 (from smg-grpc-servicer>=0.5.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading grpcio_reflection-1.86.0-py3-none-any.whl (22 kB)
+Collecting grpcio-health-checking>=1.81.1 (from smg-grpc-servicer>=0.5.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading grpcio_health_checking-1.86.0-py3-none-any.whl (20 kB)
+  Downloading grpcio_health_checking-1.85.4-py3-none-any.whl (20 kB)
+Collecting grpcio-reflection>=1.81.1 (from smg-grpc-servicer>=0.5.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading grpcio_reflection-1.85.4-py3-none-any.whl (22 kB)
+Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.9.1->sglang==0.5.10.dev0+tokenflow)
+  Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 2.9 MB/s  0:00:00
+Collecting aiohappyeyeballs>=2.5.0 (from aiohttp->sglang==0.5.10.dev0+tokenflow)
+  Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Collecting aiosignal>=1.4.0 (from aiohttp->sglang==0.5.10.dev0+tokenflow)
+  Downloading aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Collecting frozenlist>=1.1.1 (from aiohttp->sglang==0.5.10.dev0+tokenflow)
+  Downloading frozenlist-1.8.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (231 kB)
+Collecting multidict<8.0,>=4.5 (from aiohttp->sglang==0.5.10.dev0+tokenflow)
+  Downloading multidict-7.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (510 kB)
+Collecting propcache>=0.2.0 (from aiohttp->sglang==0.5.10.dev0+tokenflow)
+  Downloading propcache-0.5.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (235 kB)
+Collecting yarl<2.0,>=1.25.1 (from aiohttp->sglang==0.5.10.dev0+tokenflow)
+  Downloading yarl-1.25.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Collecting pyproject_hooks (from build->sglang==0.5.10.dev0+tokenflow)
+  Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Collecting compressed-tensors (from sglang==0.5.10.dev0+tokenflow)
+  Downloading compressed_tensors-0.20.0-py3-none-any.whl (260 kB)
+INFO: pip is looking at multiple versions of compressed-tensors to determine which version is compatible with other requirements. This could take a while.
+  Downloading compressed_tensors-0.19.0-py3-none-any.whl (240 kB)
+  Downloading compressed_tensors-0.18.0-py3-none-any.whl (224 kB)
+  Downloading compressed_tensors-0.17.1-py3-none-any.whl (211 kB)
+  Downloading compressed_tensors-0.17.0-py3-none-any.whl (211 kB)
+  Downloading compressed_tensors-0.16.0-py3-none-any.whl (211 kB)
+  Downloading compressed_tensors-0.15.0.1-py3-none-any.whl (194 kB)
+Collecting loguru (from compressed-tensors->sglang==0.5.10.dev0+tokenflow)
+  Downloading loguru-0.8.0-py3-none-any.whl (69 kB)
+Collecting pyarrow>=24.0.0 (from datasets->sglang==0.5.10.dev0+tokenflow)
+  Downloading pyarrow-26.0.1-cp311-cp311-manylinux_2_28_x86_64.whl (55.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 55.0/55.0 MB 8.7 MB/s  0:00:06
+Collecting dill<0.4.2,>=0.3.0 (from datasets->sglang==0.5.10.dev0+tokenflow)
+  Downloading dill-0.4.1-py3-none-any.whl (120 kB)
+Collecting pandas (from datasets->sglang==0.5.10.dev0+tokenflow)
+  Downloading pandas-3.1.1-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.4/12.4 MB 11.9 MB/s  0:00:01
+Collecting xxhash (from datasets->sglang==0.5.10.dev0+tokenflow)
+  Downloading xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (471 kB)
+Collecting multiprocess<0.70.20 (from datasets->sglang==0.5.10.dev0+tokenflow)
+  Downloading multiprocess-0.70.19-py311-none-any.whl (144 kB)
+Collecting starlette>=1.6.0 (from fastapi->sglang==0.5.10.dev0+tokenflow)
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting annotated-doc>=0.0.2 (from fastapi->sglang==0.5.10.dev0+tokenflow)
+  Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting ipython-pygments-lexers>=1.0.0 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading ipython_pygments_lexers-1.1.1-py3-none-any.whl (8.1 kB)
+Collecting jedi>=0.18.2 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading jedi-0.20.1-py2.py3-none-any.whl (4.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 12.8 MB/s  0:00:00
+Collecting matplotlib-inline>=0.1.6 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading matplotlib_inline-0.2.2-py3-none-any.whl (9.5 kB)
+Collecting pexpect>4.6 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading pexpect-4.9.0-py2.py3-none-any.whl (63 kB)
+Collecting prompt_toolkit<3.1.0,>=3.0.41 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading prompt_toolkit-3.0.53-py3-none-any.whl (392 kB)
+Collecting pygments>=2.14.0 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 5.3 MB/s  0:00:00
+Collecting stack_data>=0.6.0 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading stack_data-0.6.3-py3-none-any.whl (24 kB)
+Collecting traitlets>=5.13.0 (from IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading traitlets-5.16.1-py3-none-any.whl (86 kB)
+Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading wcwidth-0.9.5-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (822 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 822.7/822.7 kB 6.2 MB/s  0:00:00
+Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.18.2->IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading parso-0.8.7-py2.py3-none-any.whl (107 kB)
+Collecting ptyprocess>=0.5 (from pexpect>4.6->IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
+Collecting executing>=1.2.0 (from stack_data>=0.6.0->IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading executing-2.3.0-py3-none-any.whl (29 kB)
+Collecting asttokens>=2.1.0 (from stack_data>=0.6.0->IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading asttokens-3.0.2-py3-none-any.whl (28 kB)
+Collecting pure-eval (from stack_data>=0.6.0->IPython->sglang==0.5.10.dev0+tokenflow)
+  Downloading pure_eval-0.2.4-py3-none-any.whl (11 kB)
+Collecting MarkupSafe>=2.0 (from jinja2->outlines==0.1.11->sglang==0.5.10.dev0+tokenflow)
+  Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Collecting modelscope-hub>=0.7.0 (from modelscope->sglang==0.5.10.dev0+tokenflow)
+  Downloading modelscope_hub-0.7.2-py3-none-any.whl (311 kB)
+Requirement already satisfied: setuptools in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from modelscope->sglang==0.5.10.dev0+tokenflow) (84.2.1)
+Collecting cryptography>=41 (from modelscope-hub>=0.7.0->modelscope->sglang==0.5.10.dev0+tokenflow)
+  Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 6.3 MB/s  0:00:00
+Collecting python-dateutil>=2.9.0 (from pandas->datasets->sglang==0.5.10.dev0+tokenflow)
+  Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Collecting tzdata (from python-dateutil>=2.9.0->pandas->datasets->sglang==0.5.10.dev0+tokenflow)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Collecting torchvision (from sglang==0.5.10.dev0+tokenflow)
+  Downloading torchvision-0.29.1-cp311-cp311-manylinux_2_28_x86_64.whl (7.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 9.4 MB/s  0:00:00
+INFO: pip is looking at multiple versions of torchvision to determine which version is compatible with other requirements. This could take a while.
+  Downloading torchvision-0.29.0-cp311-cp311-manylinux_2_28_x86_64.whl (7.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 8.3 MB/s  0:00:00
+  Downloading torchvision-0.28.0-cp311-cp311-manylinux_2_28_x86_64.whl (7.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.7/7.7 MB 4.2 MB/s  0:00:01
+  Downloading torchvision-0.27.1-cp311-cp311-manylinux_2_28_x86_64.whl (7.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.7/7.7 MB 12.7 MB/s  0:00:00
+  Downloading torchvision-0.27.0-cp311-cp311-manylinux_2_28_x86_64.whl (7.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 9.0 MB/s  0:00:00
+  Downloading torchvision-0.26.0-cp311-cp311-manylinux_2_28_x86_64.whl (7.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.5/7.5 MB 9.5 MB/s  0:00:00
+  Downloading torchvision-0.25.0-cp311-cp311-manylinux_2_28_x86_64.whl (8.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.1/8.1 MB 10.4 MB/s  0:00:00
+INFO: pip is still looking at multiple versions of torchvision to determine which version is compatible with other requirements. This could take a while.
+  Downloading torchvision-0.24.1-cp311-cp311-manylinux_2_28_x86_64.whl (8.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.0/8.0 MB 9.5 MB/s  0:00:00
+Collecting shellingham>=1.3.0 (from typer->transformers==5.3.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+Collecting rich>=13.8.0 (from typer->transformers==5.3.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer->transformers==5.3.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers==5.3.0->sglang==0.5.10.dev0+tokenflow)
+  Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Building wheels for collected packages: sglang
+  Building editable for sglang (pyproject.toml): started
+  Building editable for sglang (pyproject.toml): finished with status 'done'
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/expand.py:126: BuildBackendWarning: File '/home/jlj/tokenflow-repro/TokenFlow/python/README.md' cannot be found
+    return '\n'.join(
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/expand.py:126: BuildBackendWarning: File '/home/jlj/tokenflow-repro/TokenFlow/python/LICENSE' cannot be found
+    return '\n'.join(
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/config/_apply_pyprojecttoml.py:61: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: Apache Software License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    dist._finalize_license_expression()
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+  !!
+  
+          ********************************************************************************
+          Please consider removing the following classifiers in favor of a SPDX license expression:
+  
+          License :: OSI Approved :: Apache Software License
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    self._finalize_license_expression()
+  /tmp/pip-build-env-g5rvsurh/overlay/lib/python3.11/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+  Created wheel for sglang: filename=sglang-0.5.10.dev0+tokenflow-0.editable-py3-none-any.whl size=6252 sha256=25e1c76815d9130b52a259eae82ff1b0d54b9dcc5c83770b1f34b1fd346147e8
+  Stored in directory: /tmp/pip-ephem-wheel-cache-k2agkvo_/wheels/2f/bb/d4/0e753e3b61eb8fdf28d2f16bf6472a8e9e3e646e0215481f97
+Successfully built sglang
+Installing collected packages: torchao, py-spy, pure-eval, ptyprocess, nvidia-ml-py, nvidia-cusparselt-cu12, mpmath, xxhash, wcwidth, uvloop, urllib3, tzdata, typing-extensions, truststore, triton, traitlets, tqdm, torchcodec, torch_memory_saver, tabulate, sympy, sniffio, shellingham, sglang-kernel, setproctitle, sentencepiece, safetensors, rpds-py, regex, pyzmq, pyyaml, python-multipart, pyproject_hooks, pygments, pycryptodomex, pycparser, pycountry, pybase64, pyarrow, psutil, protobuf, propcache, prometheus-client, pillow, pexpect, partial_json_parser, parso, orjson, nvidia-nvtx-cu12, nvidia-nvshmem-cu12, nvidia-nvjitlink-cu12, nvidia-nccl-cu12, nvidia-curand-cu12, nvidia-cufile-cu12, nvidia-cuda-runtime-cu12, nvidia-cuda-nvrtc-cu12, nvidia-cuda-cupti-cu12, nvidia-cublas-cu12, numpy, ninja, networkx, nest_asyncio, multidict, msgspec, mdurl, MarkupSafe, lxml, loguru, llguidance, lark, jiter, interegular, idna, hf-xet, h11, fsspec, frozenlist, flashinfer_cubin, filelock, executing, einops, docstring-parser, distro, diskcache, dill, cuda-pathfinder, cloudpickle, click, charset_normalizer, certifi, attrs, asttokens, annotated-types, annotated-doc, airportsdata, aiohappyeyeballs, yarl, uvicorn, typing-inspection, stack_data, scipy, requests, referencing, python-dateutil, pydantic-core, prompt_toolkit, opentelemetry-api, nvidia-cusparse-cu12, nvidia-cufft-cu12, nvidia-cudnn-cu12, multiprocess, matplotlib-inline, markdown-it-py, jinja2, jedi, ipython-pygments-lexers, httpcore2, httpcore, grpcio, cuda-bindings, cffi, build, blobfile, apache-tvm-ffi, anyio, aiosignal, watchfiles, tiktoken, starlette, soundfile, smg-grpc-proto, rich, pydantic, pandas, nvidia-cutlass-dsl-libs-core, nvidia-cusolver-cu12, jsonschema-specifications, IPython, httpx2, httpx, grpcio-reflection, grpcio-health-checking, gguf, cuda-python, cryptography, aiohttp, typer, torch, smg-grpc-servicer, pydantic-extra-types, openai-harmony, openai, nvidia-cutlass-dsl-libs-base, modelscope-hub, jsonschema, huggingface_hub, fastapi, anthropic, torchvision, torchaudio, torch-c-dlpack-ext, tokenizers, outlines_core, nvidia-cutlass-dsl-libs-cu13, nvidia-cutlass-dsl-libs-cu12, modelscope, datasets, transformers, timm, outlines, nvidia-cutlass-dsl, mistral_common, xgrammar, quack-kernels, compressed-tensors, nvidia-cudnn-frontend, flash-attn-4, flashinfer_python, sglang
+
+Successfully installed IPython-9.19.1 MarkupSafe-3.0.4 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 airportsdata-20260905 annotated-doc-0.0.7 annotated-types-0.8.0 anthropic-2.14.0 anyio-4.16.0 apache-tvm-ffi-0.1.16 asttokens-3.0.2 attrs-26.1.0 blobfile-3.0.0 build-1.6.1 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 compressed-tensors-0.15.0.1 cryptography-50.0.2 cuda-bindings-12.9.11 cuda-pathfinder-1.9.1 cuda-python-12.9.0 datasets-5.2.0 dill-0.4.1 diskcache-5.6.3 distro-1.9.0 docstring-parser-0.18.0 einops-0.8.2 executing-2.3.0 fastapi-0.165.0 filelock-4.3.2 flash-attn-4-4.0.0b41 flashinfer_cubin-0.6.6 flashinfer_python-0.6.6 frozenlist-1.8.0 fsspec-2026.9.0 gguf-0.19.0 grpcio-1.85.4 grpcio-health-checking-1.85.4 grpcio-reflection-1.85.4 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpcore2-2.16.2 httpx-0.29.0 httpx2-2.16.2 huggingface_hub-1.33.0 idna-3.20 interegular-0.3.3 ipython-pygments-lexers-1.1.1 jedi-0.20.1 jinja2-3.1.6 jiter-0.19.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 lark-1.3.1 llguidance-0.7.30 loguru-0.8.0 lxml-6.2.1 markdown-it-py-4.3.0 matplotlib-inline-0.2.2 mdurl-0.1.2 mistral_common-1.13.1 modelscope-1.40.3 modelscope-hub-0.7.2 mpmath-1.3.0 msgspec-0.23.0 multidict-7.2.1 multiprocess-0.70.19 nest_asyncio-1.6.0 networkx-3.6.1 ninja-1.13.2 numpy-2.3.5 nvidia-cublas-cu12-12.8.4.1 nvidia-cuda-cupti-cu12-12.8.90 nvidia-cuda-nvrtc-cu12-12.8.93 nvidia-cuda-runtime-cu12-12.8.90 nvidia-cudnn-cu12-9.10.2.21 nvidia-cudnn-frontend-1.33.0 nvidia-cufft-cu12-11.3.3.83 nvidia-cufile-cu12-1.13.1.3 nvidia-curand-cu12-10.3.9.90 nvidia-cusolver-cu12-11.7.3.90 nvidia-cusparse-cu12-12.5.8.93 nvidia-cusparselt-cu12-0.7.1 nvidia-cutlass-dsl-4.8.1 nvidia-cutlass-dsl-libs-base-4.8.1 nvidia-cutlass-dsl-libs-core-4.8.1 nvidia-cutlass-dsl-libs-cu12-4.8.1 nvidia-cutlass-dsl-libs-cu13-4.8.1 nvidia-ml-py-13.615.71 nvidia-nccl-cu12-2.27.5 nvidia-nvjitlink-cu12-12.8.93 nvidia-nvshmem-cu12-3.3.20 nvidia-nvtx-cu12-12.8.90 openai-2.6.1 openai-harmony-0.0.4 opentelemetry-api-1.45.2 orjson-3.13.0 outlines-0.1.11 outlines_core-0.1.26 pandas-3.1.1 parso-0.8.7 partial_json_parser-0.2.1.1.post7 pexpect-4.9.0 pillow-13.0.0 prometheus-client-0.26.0 prompt_toolkit-3.0.53 propcache-0.5.4 protobuf-7.36.2 psutil-7.2.2 ptyprocess-0.7.0 pure-eval-0.2.4 py-spy-0.4.4 pyarrow-26.0.1 pybase64-1.5.2 pycountry-26.2.16 pycparser-3.12 pycryptodomex-3.24.2 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-extra-types-2.11.2 pygments-2.21.0 pyproject_hooks-1.3.3 python-dateutil-4.0.0 python-multipart-0.0.34 pyyaml-6.0.4 pyzmq-27.3.0 quack-kernels-0.6.5 referencing-0.37.0 regex-2026.11.25 requests-2.34.2 rich-15.0.0 rpds-py-2026.9.1 safetensors-0.8.0 scipy-1.17.1 sentencepiece-0.2.3 setproctitle-1.3.8 sglang-0.5.10.dev0+tokenflow sglang-kernel-0.4.0 shellingham-1.5.4 smg-grpc-proto-0.5.0 smg-grpc-servicer-0.16.0 sniffio-1.3.1 soundfile-0.13.1 stack_data-0.6.3 starlette-1.10.0 sympy-1.14.0 tabulate-0.10.0 tiktoken-0.14.0 timm-1.0.16 tokenizers-0.22.2 torch-2.9.1 torch-c-dlpack-ext-0.1.5 torch_memory_saver-0.0.9 torchao-0.9.0 torchaudio-2.9.1 torchcodec-0.9.1 torchvision-0.24.1 tqdm-4.70.1 traitlets-5.16.1 transformers-5.3.0 triton-3.5.1 truststore-0.10.5 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.55.0 uvloop-0.23.0 watchfiles-1.3.0 wcwidth-0.9.5 xgrammar-0.1.32 xxhash-4.1.0 yarl-1.25.1
+Looking in indexes: https://repo.huaweicloud.com/repository/pypi/simple
+Collecting matplotlib
+  Downloading matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 3.5 MB/s  0:00:02
+Requirement already satisfied: pandas in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (3.1.1)
+Collecting gpustat
+  Downloading gpustat-1.1.1.tar.gz (98 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting contourpy>=1.0.1 (from matplotlib)
+  Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (355 kB)
+Collecting cycler>=0.10 (from matplotlib)
+  Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Collecting fonttools>=4.28.2 (from matplotlib)
+  Downloading fonttools-4.69.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.8/6.8 MB 4.5 MB/s  0:00:01
+Collecting kiwisolver>=1.3.1 (from matplotlib)
+  Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 1.4 MB/s  0:00:00
+Requirement already satisfied: numpy>=1.25 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from matplotlib) (2.3.5)
+Requirement already satisfied: packaging>=20.0 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from matplotlib) (26.4)
+Requirement already satisfied: pillow>=9 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from matplotlib) (13.0.0)
+Collecting pyparsing>=3 (from matplotlib)
+  Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Requirement already satisfied: python-dateutil>=2.7 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from matplotlib) (4.0.0)
+Requirement already satisfied: nvidia-ml-py>=11.450.129 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from gpustat) (13.615.71)
+Requirement already satisfied: psutil>=5.6.0 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from gpustat) (7.2.2)
+Collecting blessed>=1.17.1 (from gpustat)
+  Downloading blessed-1.53.0-py3-none-any.whl (143 kB)
+Requirement already satisfied: wcwidth>=0.9.4 in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from blessed>=1.17.1->gpustat) (0.9.5)
+Collecting jinxed<3,>=2.1.1 (from blessed>=1.17.1->gpustat)
+  Downloading jinxed-2.1.1-py2.py3-none-any.whl (110 kB)
+Requirement already satisfied: tzdata in /home/jlj/miniconda3/envs/tokenflow/lib/python3.11/site-packages (from python-dateutil>=2.7->matplotlib) (2026.6)
+Building wheels for collected packages: gpustat
+  Building wheel for gpustat (pyproject.toml): started
+  Building wheel for gpustat (pyproject.toml): finished with status 'done'
+  Created wheel for gpustat: filename=gpustat-1.1.1-py3-none-any.whl size=26636 sha256=6a5afbe197bc16b1d03af71dd518ee3819d6cb5a5a743115e3f0148ac3198d7b
+  Stored in directory: /home/jlj/.cache/pip/wheels/eb/db/07/e25795f529e2066ba0065ef8c5730d2b54a1575b2157d2f0cb
+Successfully built gpustat
+Installing collected packages: jinxed, pyparsing, kiwisolver, fonttools, cycler, contourpy, blessed, matplotlib, gpustat
+
+Successfully installed blessed-1.53.0 contourpy-1.3.3 cycler-0.12.1 fonttools-4.69.1 gpustat-1.1.1 jinxed-2.1.1 kiwisolver-1.5.1 matplotlib-3.11.2 pyparsing-3.3.3
+[2026-11-30T22:14:04+08:00] done
