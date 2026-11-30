@@ -36,7 +36,7 @@ export SGLANG_RUN_TAG="$RUN_ID"
 SERVER_ARGS=(--model-path "$MODEL_PATH" --served-model-name "$MODEL_NAME" --host 127.0.0.1 --port "$PORT"
   --tp-size 1 --dtype "$DTYPE" --mem-fraction-static "$MEM_FRAC" --max-total-tokens "$MAX_TOTAL_TOKENS"
   --max-running-requests "$MAX_RUNNING" --random-seed "$SEED" --log-level info
-  --enable-metrics ${COMMON_EXTRA_ARGS} "${SYSTEM_ARGS[@]}" ${EXTRA_SERVER_ARGS:-})
+  ${COMMON_EXTRA_ARGS} "${SYSTEM_ARGS[@]}" ${EXTRA_SERVER_ARGS:-})
 
 cat > meta.json <<EOF
 {"run_id": "$RUN_ID", "system": "$SYSTEM", "workload": "$WORKLOAD", "rep": $REP, "extra_tag": "$EXTRA_TAG",
@@ -100,13 +100,22 @@ sleep 3
 
 # ---- measured run ----
 echo "bench start $(date -Is)"
-TF_LEN_DIST="$LEN_DIST" "${BENCH[@]}" --num-prompts "$NUM_PROMPTS" --request-rate "$REQUEST_RATE" \
-  --max-concurrency "$MAX_CONCURRENCY" --random-input-len "$INPUT_LEN" --random-output-len "$OUTPUT_LEN" \
-  --seed "$SEED" --output-speed "$OUTPUT_SPEED" \
-  --output-file summary.jsonl --request-outputs-file requests.jsonl --tag "$RUN_ID" > bench.log 2>&1
+if [[ "${CLIENT:-bench}" == trace ]]; then
+  # Stage-5 tracing client: same workload, additionally records preemptions and cached tokens per chunk
+  TF_LEN_DIST="$LEN_DIST" "$PY" "$R/scripts/trace_client.py" --port "$PORT" --tokenizer "$MODEL_PATH" \
+    --dataset-path "$SHAREGPT_PATH" --num-prompts "$NUM_PROMPTS" --input-len "$INPUT_LEN" --output-len "$OUTPUT_LEN" \
+    --range-ratio "$RANGE_RATIO" --request-rate "$REQUEST_RATE" --output-speed "$OUTPUT_SPEED" --seed "$SEED" \
+    ${MIXED_SPEEDS:+--mixed-speeds "$MIXED_SPEEDS"} --out requests.jsonl > bench.log 2>&1
+else
+  TF_LEN_DIST="$LEN_DIST" "${BENCH[@]}" --num-prompts "$NUM_PROMPTS" --request-rate "$REQUEST_RATE" \
+    --max-concurrency "$MAX_CONCURRENCY" --random-input-len "$INPUT_LEN" --random-output-len "$OUTPUT_LEN" \
+    --seed "$SEED" --output-speed "$OUTPUT_SPEED" \
+    --output-file summary.jsonl --request-outputs-file requests.jsonl --tag "$RUN_ID" > bench.log 2>&1
+fi
 echo "bench end $(date -Is)"
 
-curl -s "http://127.0.0.1:$PORT/metrics" > server_metrics.prom || true
+# NOTE: --enable-metrics is NOT used: with priority scheduling (forced on by paper_v1) the Prometheus
+# collector raises "ValueError: Incorrect label names" and kills the scheduler (Stage 2 finding).
 cleanup; trap - EXIT
 gpustat --no-color > gpustat_after.txt 2>&1 || true
 # policy debug dump written by paper_v1 into the server CWD
