@@ -4,7 +4,7 @@
 #        server_ctl.sh stop DIR
 set -uo pipefail
 CMD="$1"
-REPO="${REPO:-$HOME/tokenflow-repro/TokenFlow}"; R="$REPO/reproduction"
+REPO="${REPO:-${REPRO_ROOT:-$HOME/tokenflow-repro}/TokenFlow}"; R="$REPO/reproduction"
 if [[ "$CMD" == stop ]]; then
   DIR="$2"; P=$(cat "$DIR/server.pid")
   kill -TERM -- -"$P" 2>/dev/null; for _ in $(seq 60); do kill -0 "$P" 2>/dev/null || break; sleep 1; done

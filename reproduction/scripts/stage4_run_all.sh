@@ -5,8 +5,8 @@
 # sequences. Resumable: finished runs (DONE marker) are skipped.
 # Tracing (SGLANG_REPRO_TRACE_FILE) and policy debug logging are OFF for these performance runs.
 set -uo pipefail
-R="$HOME/tokenflow-repro/TokenFlow/reproduction"
-export RAW_DIR=${RAW_DIR:-$HOME/tokenflow-repro/results/raw} RUN_PREFIX=""
+R="${REPRO_ROOT:-$HOME/tokenflow-repro}/TokenFlow/reproduction"
+export RAW_DIR=${RAW_DIR:-${REPRO_ROOT:-$HOME/tokenflow-repro}/results/raw} RUN_PREFIX=""
 unset SGLANG_REPRO_TRACE_FILE SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG
 WORKLOADS=${WORKLOADS:-"burst_short burst_long poisson2 poisson4"}
 SYSTEMS=${SYSTEMS:-"sglang tokenflow sglang_chunked hicache_only"}

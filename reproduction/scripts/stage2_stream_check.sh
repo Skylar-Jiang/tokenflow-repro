@@ -5,7 +5,7 @@
 set -uo pipefail
 MODE="$1"; OUT="$2"; mkdir -p "$OUT"; cd "$OUT"
 PY="$HOME/miniconda3/envs/tokenflow/bin/python"
-MODEL="${MODEL:-$HOME/tokenflow-repro/models/Qwen2.5-0.5B-Instruct}"
+MODEL="${MODEL:-${REPRO_ROOT:-$HOME/tokenflow-repro}/models/Qwen2.5-0.5B-Instruct}"
 PORT="${PORT:-31000}"
 export CUDA_VISIBLE_DEVICES="${GPU_ID:-0}"
 ARGS=(--model-path "$MODEL" --served-model-name small --host 127.0.0.1 --port "$PORT" --tp-size 1

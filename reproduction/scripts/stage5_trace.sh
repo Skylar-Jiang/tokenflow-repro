@@ -5,8 +5,8 @@
 #   - tokenflow   : official defaults (reschedule interval 5000 ticks)
 #   - tokenflow iv50 : interval 50 ticks (~1-2 s under load, close to the paper's 0.5-1.5 s Δt)
 set -uo pipefail
-R="$HOME/tokenflow-repro/TokenFlow/reproduction"
-export RAW_DIR=$HOME/tokenflow-repro/results/stage5 RUN_PREFIX=trace__ CLIENT=trace
+R="${REPRO_ROOT:-$HOME/tokenflow-repro}/TokenFlow/reproduction"
+export RAW_DIR=${REPRO_ROOT:-$HOME/tokenflow-repro}/results/stage5 RUN_PREFIX=trace__ CLIENT=trace
 export SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG=1
 for cfg in ${CFGS:-"sglang:" "tokenflow:" "tokenflow:50"}; do
   s=${cfg%%:*}; iv=${cfg#*:}

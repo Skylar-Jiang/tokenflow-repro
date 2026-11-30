@@ -10,7 +10,7 @@
 set -euo pipefail
 
 SYSTEM="$1"; WORKLOAD="$2"; REP="$3"; EXTRA_TAG="${4:-}"
-REPO="${REPO:-$HOME/tokenflow-repro/TokenFlow}"
+REPO="${REPO:-${REPRO_ROOT:-$HOME/tokenflow-repro}/TokenFlow}"
 R="$REPO/reproduction"
 source "$R/configs/common.env"
 source "$R/configs/workloads.env"
