@@ -156,6 +156,7 @@ from sglang.srt.managers.schedule_batch import (
     Req,
     ScheduleBatch,
 )
+from sglang.srt import repro_trace as _repro_trace
 from sglang.srt.managers.schedule_policy import (
     AddReqResult,
     OffloadPolicyRuntimeSnapshot,
@@ -2446,6 +2447,16 @@ class Scheduler(
             ),
         )
         decision = self.offload_reschedule_policy.compute(snapshot)
+        if _repro_trace.ENABLED:
+            _repro_trace.trace(
+                "policy", tick=self.schedule_tick,
+                running=[r.rid for r in self.running_batch.reqs],
+                waiting=[r.rid for r in self.waiting_queue],
+                buffer={k: round(v, 1) for k, v in self.offload_request_buffer_tokens.items()},
+                objective={k: round(v, 2) for k, v in decision.request_objectives.items()},
+                resume=[r.rid for r in decision.new_resume_list],
+                workload=workload_snapshot,
+            )
 
         if not self.check_kv_offload_policy_decision(
             decision, self.running_batch.reqs, self.waiting_queue

@@ -38,6 +38,7 @@ import torch
 from sglang.srt.dllm.config import DllmConfig
 from sglang.srt.layers.attention.nsa.utils import is_nsa_prefill_cp_in_seq_split
 from sglang.srt.layers.utils.cp_utils import is_prefill_context_parallel_enabled
+from sglang.srt import repro_trace as _repro_trace
 from sglang.srt.managers.schedule_batch import Req, ScheduleBatch
 from sglang.srt.mem_cache.base_prefix_cache import (
     BasePrefixCache,
@@ -1279,6 +1280,9 @@ class PrefillAdder:
         if len(preemptible_reqs) == 0 or min_tokens_to_remove > 0:
             return False
 
+        if _repro_trace.ENABLED:
+            _repro_trace.trace("preempt", by=req.rid, by_priority=req.priority,
+                               victims=[(r.rid, r.priority, len(r.output_ids)) for r in preemptible_reqs])
         # Preempt running requests. Release allocated resources for immediate usage.
         preemptible_reqs = set(preemptible_reqs)
         keep_indices = []

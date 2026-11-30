@@ -26,6 +26,7 @@ from sglang.srt.mem_cache.base_prefix_cache import (
     MatchPrefixParams,
     MatchResult,
 )
+from sglang.srt import repro_trace as _repro_trace
 from sglang.srt.mem_cache.memory_pool import (
     MHATokenToKVPool,
     MLATokenToKVPool,
@@ -633,6 +634,8 @@ class HiRadixCache(RadixCache):
                 node_id=node.id,
             )
         if host_indices is not None:
+            if _repro_trace.ENABLED:
+                _repro_trace.trace("d2h_write", node=node.id, tokens=len(host_indices), write_back=write_back)
             node.host_value = host_indices
             assert len(node.host_value) > 0
             self.ongoing_write_through[node.id] = node
@@ -933,6 +936,8 @@ class HiRadixCache(RadixCache):
         # GPU -> CPU demotion: no BlockRemoved since block is still reachable via load_back
         num_evicted = self.cache_controller.evict_device(node.value)
         assert num_evicted > 0
+        if _repro_trace.ENABLED:
+            _repro_trace.trace("gpu_evict_backuped", node=node.id, tokens=num_evicted)
         self.evictable_size_ -= num_evicted
         node.value = None
         self._update_leaf_status(node)
@@ -946,6 +951,8 @@ class HiRadixCache(RadixCache):
         self._record_remove_event(node)
         self.cache_controller.mem_pool_device_allocator.free(node.value)
         num_evicted = len(node.value)
+        if _repro_trace.ENABLED:
+            _repro_trace.trace("gpu_evict_dropped", node=node.id, tokens=num_evicted)
         self._delete_leaf(node)
         return num_evicted
 
@@ -1045,6 +1052,8 @@ class HiRadixCache(RadixCache):
             offset += len(node.host_value)
         self.evictable_size_ += len(device_indices)
         self.inc_lock_ref(last_hit_node)
+        if _repro_trace.ENABLED:
+            _repro_trace.trace("h2d_load", node=last_hit_node.id, tokens=len(device_indices))
 
         if self.metrics_collector is not None:
             self.metrics_collector.observe_load_back_duration(
