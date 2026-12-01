@@ -9,3 +9,5 @@ Full originals (with generated text):
   (SHA256 of every requests.jsonl / summary.jsonl: `D:\2026fall\os\paper\data_raw\SHA256SUMS_stage4.txt`)
 - lab server 10.137.144.34: `~/tokenflow-repro/results/raw`, `results/stage5`, `results/raw_ext`
 - Stage 5 traces: `D:\2026fall\os\paper\data_raw\stage5_raw\` (SHA256: `data_raw\SHA256SUMS_stage5.txt`)
+- Final (Stage 4 + ablation + Stage 6): `D:\2026fall\os\paper\data_raw\final\{raw,raw_ext}` (SHA256: `data_raw\SHA256SUMS_final.txt`);
+  supersedes `stage4_raw`. Compact copies in Git: `results/stage4/runs/` (90 runs), `results/stage6/runs/` (26 runs).

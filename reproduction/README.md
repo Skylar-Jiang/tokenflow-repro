@@ -1,0 +1,85 @@
+# TokenFlow (EuroSys '26) — course reproduction
+
+Reproduction of *TokenFlow: Responsive LLM Text Streaming Serving under Request Burst via Preemptive Scheduling*
+using the authors' official code (`SJTU-RTEAS/TokenFlow`, branch `tokenflow`, commit `2f2ec646a`). Everything here
+lives on the local branch `repro/os-course-2026fall`; nothing was pushed upstream.
+
+## 1. What was done (status)
+
+| Paper item | Status | Where |
+| --- | --- | --- |
+| §3–6 mechanisms ↔ code mapping, deviations | done | `notes/paper_mapping.md`, `notes/os_concepts.md` |
+| Env + official install, CUDA/FlashInfer/sgl-kernel checks, `paper_v1` flags | done | `notes/environment.md`, `env/`, `logs/install/` |
+| Small-model functional test (Qwen2.5-0.5B), streaming + benchmark pipeline | done | `notes/stage2_small_model.md`, `results/stage2/` |
+| Controlled pipeline (A SGLang / B SGLang-chunked / C TokenFlow + controls), §7.1.3 effective throughput | done | `notes/experiment_design.md`, `scripts/` |
+| **Fig. 16** RTX 4090 burst (60×512/1024, 80×1024/2048), 3 reps | done | `notes/stage4_results.md`, `results/stage4/` |
+| **Fig. 17** RTX 4090 Poisson λ=2, 4 (N=200), 3 reps | done | same |
+| **Fig. 18** token timelines + preemption / KV-migration evidence | done (traced runs) | `notes/stage5_mechanism.md`, `results/stage5/figs/` |
+| Ablation: where does the gain come from? (priority sched. ± preemption, HiCache, active policy) | done (extra, 3 reps) | `notes/stage6_results.md` |
+| Fig. 20 (20/25/30 tok/s), 3 reps | done: +32.0 / +15.7 / +22.8 % eff. thpt (paper ≈ +50 %) | `notes/stage6_results.md` |
+| Fig. 19 multi-rate (40 % 15 tok/s, 60 % 20 tok/s), 1 rep | done: no per-rate differentiation observed | same |
+| Wall-clock buffer-decay variant (our labelled modification), 3 reps | done: same as official TokenFlow | same |
+| Table 2 ablation (w/o offload / write-through / overlap) | **not done**: no switches in the official code; would need source changes not equivalent to the paper's | – |
+| Fig. 22/23 (Δt, buffer conservativeness) | **partly**: Δt via interval 5000 vs 50 ticks; conservativeness flag is a **no-op** in this code | `notes/stage5_mechanism.md` |
+| BurstGPT trace, H200/A6000/Ascend, 32B, production traces, Andes | **not done** (out of scope / not released / hardware) | – |
+| True 24 GB RTX 4090 (Paratera HPC) replication | **prepared, not run**: papp_cloud login token expired during the night (needs the owner's password); model/env/source are staged on the HPC | `env/hpc/` |
+
+## 2. Key results (Llama-3-8B-Instruct bf16, RTX 4090 with a 24 GB-card KV budget, 20 tok/s, 3 reps)
+
+| workload | TokenFlow vs SGLang: effective thpt | raw thpt | mean TTFT | P99 TTFT |
+| --- | ---: | ---: | ---: | ---: |
+| Burst short (60) | **+32.0 %** | +20.1 % | −17.5 % | **−37.6 %** |
+| Burst long (80) | **+10.3 %** | +2.3 % | −18.7 % | **−20.7 %** |
+| Poisson λ=2 (200) | −0.2 % | −0.3 % | +6.6 % | +16.3 % |
+| Poisson λ=4 (200) | +2.3 % | +1.2 % | +2.0 % | +6.4 % |
+
+Paper (RTX 4090): up to +52.9 % effective throughput / −80.2 % P99 TTFT under bursts, +82.5 % effective
+throughput under Poisson. → **Burst trend reproduced (smaller magnitude), Poisson gain not reproduced.**
+
+**Ablation (main finding):** plain SGLang with `--enable-priority-scheduling` (no HiCache, no `paper_v1`) gives the
+same burst gains (+32.2 % / +12.7 % effective throughput) as TokenFlow; with priority *preemption* disabled the gain
+vanishes (+1.3 %); HiCache alone gives none. The effective mechanism is the per-step `batch_is_full` reset of
+SGLang's priority-preemption mode (force-enabled by `paper_v1`), which retries prefill admission every iteration. In the released
+code the `paper_v1` policy almost never acts under load (reschedule gate = 5000 scheduler ticks; buffer decays
+1 s per tick), and all observed preemptions are SGLang memory-pressure retractions. Hierarchical KV migration
+(write-through, GPU→CPU demotion, CPU→GPU load-back on resume) does happen and is traced.
+
+## 3. Reproduce from scratch
+
+Hardware assumed: one NVIDIA GPU with ≥ 24 GB, driver ≥ 570, ~40 GB free host RAM for the TokenFlow host pool,
+~40 GB disk. All commands from the repository root on Linux.
+
+```bash
+# 0) environment (conda env 'tokenflow', Python 3.11, editable install of this tree)
+bash reproduction/env/install_env.sh "$PWD" tokenflow
+CUDA_VISIBLE_DEVICES=0 bash reproduction/env/check_env.sh
+# 1) assets (model from ModelScope with SHA256 check; ShareGPT from hf-mirror)
+export REPRO_ROOT=$(dirname "$PWD")     # expects $REPRO_ROOT/TokenFlow = this repo
+bash reproduction/env/download_modelscope.sh LLM-Research/Meta-Llama-3-8B-Instruct $REPRO_ROOT/models/Meta-Llama-3-8B-Instruct
+bash reproduction/env/download_assets.sh --sharegpt $REPRO_ROOT/data/ShareGPT_V3_unfiltered_cleaned_split.json
+# 2) 24 GB-card KV budget (prints max_total_tokens; we used 37225)
+python reproduction/scripts/calibrate_24gb.py $REPRO_ROOT/models/Meta-Llama-3-8B-Instruct 14.98 0.55
+# 3) Stage-4 matrix (4 workloads × systems × 3 reps; ~3 h). On a 24 GB card set MEM_FRAC=0.833.
+POISSON_N=200 SYSTEMS="sglang tokenflow sglang_chunked hicache_only" bash reproduction/scripts/stage4_run_all.sh
+#    ablation systems:
+POISSON_N=200 SYSTEMS="sglang_priority hicache_priority tokenflow_iv50" bash reproduction/scripts/stage4_run_all.sh
+# 4) traces (Stage 5) and extensions (Stage 6)
+bash reproduction/scripts/stage5_trace.sh
+bash reproduction/scripts/stage6_extensions.sh
+# 5) analysis + figures
+python reproduction/scripts/analyze_runs.py --raw-dir $REPRO_ROOT/results/raw --out-dir reproduction/results/stage4/processed
+python reproduction/scripts/summarize.py --metrics-csv reproduction/results/stage4/processed/run_metrics.csv --out-dir reproduction/results/stage4/processed
+python reproduction/scripts/plot_results.py compare --metrics-csv reproduction/results/stage4/processed/run_metrics.csv --workloads burst_short burst_long --out fig16.png
+```
+Every run writes `meta.json` (all server/bench arguments, seed, model path, source commit), `requests.jsonl`
+(per-request token timestamps), `summary.jsonl`, `monitor.csv` (1 Hz GPU/host memory), `gpu_foreign.log`
+(other tenants' GPU memory), server log slice and the `paper_v1` policy dump. The analysis can be rerun directly
+from the compact copies in Git (`results/stage4/runs/`), verified identical to the full raw data.
+
+## 4. Layout
+`configs/` (common / systems / workloads) · `scripts/` (runner, persistent server control, bench wrapper,
+tracing client, analysis, plots) · `env/` (install, checks, downloads, HPC scripts) · `notes/` (all findings) ·
+`results/` (compact raw, processed CSV, figures) · `logs/install/`. Upstream source changes: `notes/code_changes.md`.
+
+## 5. Resources used
+See `notes/resources.md`.
