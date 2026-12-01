@@ -23,6 +23,8 @@ export ENV_PREFIX=$REPRO_ROOT/env PYTHONPATH=$REPRO_ROOT/TokenFlow/python
 export CUDA_HOME=$REPRO_ROOT/cuda-12.4-min CUDA_PATH=$REPRO_ROOT/cuda-12.4-min
 export PATH="$ENV_PREFIX/bin:$CUDA_HOME/bin:$PATH" HICACHE_SIZE_GB=${HICACHE_SIZE_GB:-32}
 export RAW_DIR=${RAW_DIR:-$REPRO_ROOT/results/raw_hpc4090}
+# no internet on compute nodes: the bench client would otherwise hang on Hugging Face Hub lookups
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
 # True 24 GB RTX 4090: SGLang's own default for this card (measured in job 1903726): mem_fraction_static=0.847,
 # KV pool 37,215 tokens (lab emulation used 37,225). GPU guard threshold lowered for a 24 GB card.
 export MEM_FRAC=${MEM_FRAC:-0.847} MAX_TOTAL_TOKENS=${MAX_TOTAL_TOKENS:-37215} GPU_MIN_FREE_START=${GPU_MIN_FREE_START:-20000}
