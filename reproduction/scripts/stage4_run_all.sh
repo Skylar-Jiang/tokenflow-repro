@@ -18,7 +18,7 @@ for s in $SYSTEMS; do
   (( todo )) || { echo "skip system $s (all done)"; continue; }
   # memory-only policy on the shared GPU (user permission 2026-12-01): start only with >= 30 GB free
   free_mib=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits)
-  if (( free_mib < 30000 )); then echo "GPU ${GPU_ID:-0} has only ${free_mib} MiB free -> not starting $s"; exit 4; fi
+  if (( free_mib < ${GPU_MIN_FREE_START:-30000} )); then echo "GPU ${GPU_ID:-0} has only ${free_mib} MiB free -> not starting $s"; exit 4; fi
   SD="$RAW_DIR/_servers/${s}_$(date +%Y%m%d_%H%M%S)"
   echo "[$(date -Is)] start server $s -> $SD"
   bash "$R/scripts/server_ctl.sh" start "$s" "$SD" || { echo "server $s failed"; bash "$R/scripts/server_ctl.sh" stop "$SD"; continue; }

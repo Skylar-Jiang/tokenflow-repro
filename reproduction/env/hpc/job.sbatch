@@ -20,6 +20,9 @@ export REPRO_ROOT=/data/run01/scxn595/tokenflow-repro
 export ENV_PREFIX=$REPRO_ROOT/env PYTHONPATH=$REPRO_ROOT/TokenFlow/python
 export PATH="$ENV_PREFIX/bin:$PATH" HICACHE_SIZE_GB=${HICACHE_SIZE_GB:-32}
 export RAW_DIR=${RAW_DIR:-$REPRO_ROOT/results/raw_hpc4090}
+# True 24 GB RTX 4090: SGLang's own default for this card (measured in job 1903726): mem_fraction_static=0.847,
+# KV pool 37,215 tokens (lab emulation used 37,225). GPU guard threshold lowered for a 24 GB card.
+export MEM_FRAC=${MEM_FRAC:-0.847} MAX_TOTAL_TOKENS=${MAX_TOTAL_TOKENS:-37215} GPU_MIN_FREE_START=${GPU_MIN_FREE_START:-20000}
 printf 'job=%s node=%s start=%s cmd=%s\n' "$SLURM_JOB_ID" "$(hostname)" "$(date -Is)" "$*"
 echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"; nvidia-smi -L
 # Only one GPU visible to this job -> address it as index 0 for both nvidia-smi and CUDA; otherwise keep Slurm's id.
