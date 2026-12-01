@@ -18,7 +18,10 @@ cd "$SLURM_SUBMIT_DIR"
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 export REPRO_ROOT=/data/run01/scxn595/tokenflow-repro
 export ENV_PREFIX=$REPRO_ROOT/env PYTHONPATH=$REPRO_ROOT/TokenFlow/python
-export PATH="$ENV_PREFIX/bin:$PATH" HICACHE_SIZE_GB=${HICACHE_SIZE_GB:-32}
+# FlashInfer / sgl-kernel / HiCache kernels are JIT-compiled with nvcc; the compute nodes have no CUDA toolkit, so a
+# trimmed copy of the lab server's CUDA 12.4 (the toolkit used for the lab JIT builds) is shipped as cuda-12.4-min.
+export CUDA_HOME=$REPRO_ROOT/cuda-12.4-min CUDA_PATH=$REPRO_ROOT/cuda-12.4-min
+export PATH="$ENV_PREFIX/bin:$CUDA_HOME/bin:$PATH" HICACHE_SIZE_GB=${HICACHE_SIZE_GB:-32}
 export RAW_DIR=${RAW_DIR:-$REPRO_ROOT/results/raw_hpc4090}
 # True 24 GB RTX 4090: SGLang's own default for this card (measured in job 1903726): mem_fraction_static=0.847,
 # KV pool 37,215 tokens (lab emulation used 37,225). GPU guard threshold lowered for a 24 GB card.
