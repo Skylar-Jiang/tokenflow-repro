@@ -27,7 +27,7 @@ for s in $SYSTEMS; do
       avail=$(free -m | awk '/^Mem:|^内存/{print $7}')
       if (( avail < 25000 )); then echo "host available memory ${avail} MiB < 25 GiB -> stop to protect other tenants"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 6; fi
       free_mib=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits)
-      if (( free_mib < 4000 )); then echo "GPU ${GPU_ID:-0} headroom ${free_mib} MiB < 4 GB -> stop to avoid OOM"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 7; fi
+      if (( free_mib < ${GPU_MIN_HEADROOM:-4000} )); then echo "GPU ${GPU_ID:-0} headroom ${free_mib} MiB < ${GPU_MIN_HEADROOM:-4000} MiB -> stop to avoid OOM"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 7; fi
       foreign=$(bash "$R/scripts/gpu_guard.sh" "$(cat "$SD/server.pid")" 2>>"$RAW_DIR/_gpu_guard.log")
       echo "[$(date -Is)] foreign GPU memory before run: ${foreign} MiB (logged, run continues)"
       echo "[$(date -Is)] $wl $s r$rep"

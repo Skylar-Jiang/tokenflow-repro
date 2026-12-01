@@ -25,9 +25,11 @@ export PATH="$ENV_PREFIX/bin:$CUDA_HOME/bin:$PATH" HICACHE_SIZE_GB=${HICACHE_SIZ
 export RAW_DIR=${RAW_DIR:-$REPRO_ROOT/results/raw_hpc4090}
 # no internet on compute nodes: the bench client would otherwise hang on Hugging Face Hub lookups
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
-# True 24 GB RTX 4090: SGLang's own default for this card (measured in job 1903726): mem_fraction_static=0.847,
-# KV pool 37,215 tokens (lab emulation used 37,225). GPU guard threshold lowered for a 24 GB card.
-export MEM_FRAC=${MEM_FRAC:-0.847} MAX_TOTAL_TOKENS=${MAX_TOTAL_TOKENS:-37215} GPU_MIN_FREE_START=${GPU_MIN_FREE_START:-20000}
+# True 24 GB RTX 4090. On a 24564-MiB card SGLang's own default (job 1903726) is mem_fraction_static=0.847 with a
+# KV pool of 37,215 tokens (lab emulation: 37,225). Some nodes report only 23028 MiB (job 1907657: default pool
+# 26,869 tokens), so we use 0.875 and cap the pool at 37,215 tokens -> identical KV budget on every node type.
+# Exclusive GPU: no foreign tenants, so the free-memory headroom guard (meant for the shared lab GPU) is disabled.
+export MEM_FRAC=${MEM_FRAC:-0.875} MAX_TOTAL_TOKENS=${MAX_TOTAL_TOKENS:-37215} GPU_MIN_FREE_START=${GPU_MIN_FREE_START:-20000} GPU_MIN_HEADROOM=${GPU_MIN_HEADROOM:-0}
 printf 'job=%s node=%s start=%s cmd=%s\n' "$SLURM_JOB_ID" "$(hostname)" "$(date -Is)" "$*"
 echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"; nvidia-smi -L
 # Only one GPU visible to this job -> address it as index 0 for both nvidia-smi and CUDA; otherwise keep Slurm's id.
