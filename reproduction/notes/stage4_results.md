@@ -9,7 +9,7 @@ every request completed, 0 failures.
 
 Data: `results/stage4/runs/` (compact per-run data in Git), full raw outside Git (`results/RAW_DATA_LOCATION.md`),
 metrics `results/stage4/processed/run_metrics.csv`, `request_metrics.csv`, tables `summary_stage4.{md,csv}`,
-figures `results/stage4/figures/` (`fig16_burst_4090eq.png`, `fig17_poisson_4090eq.png`, `timeline_*`).
+figures `results/stage4/figures/` (`fig16_burst_main.png`, `fig17_poisson_main.png`, `ablation_all.png`, `timeline_*`).
 
 ## Main table (mean ± std over 3 reps; % vs SGLang without chunked prefill)
 

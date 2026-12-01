@@ -35,7 +35,7 @@ METRICS = [("eff_tput", "Effective thpt (tok/s)"), ("raw_tput", "Raw thpt (tok/s
 
 def compare(df, workloads, out, title):
     systems = [s for s in SYS_ORDER + sorted(set(df.system) - set(SYS_ORDER)) if s in set(df.system)]
-    fig, axes = plt.subplots(len(workloads), 4, figsize=(13, 2.6 * len(workloads)), squeeze=False)
+    fig, axes = plt.subplots(len(workloads), 4, figsize=(max(13, 1.9 * len(systems) + 4), 2.9 * len(workloads)), squeeze=False)
     for i, wl in enumerate(workloads):
         d = df[df.workload == wl]
         for j, (m, lab) in enumerate(METRICS):
@@ -48,7 +48,7 @@ def compare(df, workloads, out, title):
                        yerr=v.std(ddof=1) if len(v) > 1 else None, capsize=3)
                 ax.scatter(np.full(len(v), k), v, s=8, color="k", zorder=3)
             ax.set_xticks(range(len(systems)))
-            ax.set_xticklabels([SYS_LABEL.get(s, s) for s in systems], rotation=20, fontsize=7)
+            ax.set_xticklabels([SYS_LABEL.get(s, s) for s in systems], rotation=40, ha="right", fontsize=6.5)
             if i == 0:
                 ax.set_title(lab, fontsize=9)
             if j == 0:
