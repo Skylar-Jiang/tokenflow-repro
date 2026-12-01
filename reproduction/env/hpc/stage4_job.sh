@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$REPRO_ROOT"
 nvcc --version | tail -1
-RUN_PREFIX=hpcsmoke3__ CLIENT=bench bash TokenFlow/reproduction/scripts/run_experiment.sh tokenflow smoke 0 2>&1 | tail -1
+FORCE=1 RUN_PREFIX=hpcsmoke3__ CLIENT=bench bash TokenFlow/reproduction/scripts/run_experiment.sh tokenflow smoke 0 2>&1 | tail -1
 d=$RAW_DIR/hpcsmoke3__smoke__tokenflow__r0
 if [[ ! -f $d/DONE || ! -s $d/requests.jsonl ]]; then echo "SMOKE FAILED"; tail -20 $d/warmup.log $d/bench.log; exit 2; fi
 grep -a "max_total_num_tokens" $d/server.log | head -1; tail -3 $d/bench.log
