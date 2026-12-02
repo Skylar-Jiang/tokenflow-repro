@@ -1,0 +1,8 @@
+{"run_id": "burst_long__sglang_chunked__r2", "system": "sglang_chunked", "workload": "burst_long", "rep": 2, "extra_tag": "",
+ "gpu_host": "wqd10naf13g8", "gpu_id": "0", "gpu_name": "NVIDIA GeForce RTX 4090, 24564 MiB",
+ "model": "Meta-Llama-3-8B-Instruct", "model_path": "/data/run01/scxn595/tokenflow-repro/models/Meta-Llama-3-8B-Instruct", "dtype": "bfloat16",
+ "num_prompts": 80, "request_rate": "inf", "input_len": 1024, "output_len": 2048,
+ "len_dist": "paper_normal", "range_ratio": 0.2, "output_speed": 20, "seed": 2026,
+ "mem_frac": 0.875, "max_total_tokens": 37215, "max_running": 128,
+ "server_args": "--model-path /data/run01/scxn595/tokenflow-repro/models/Meta-Llama-3-8B-Instruct --served-model-name Meta-Llama-3-8B-Instruct --host 127.0.0.1 --port 31000 --tp-size 1 --dtype bfloat16 --mem-fraction-static 0.875 --max-total-tokens 37215 --max-running-requests 128 --random-seed 2026 --log-level info --disable-piecewise-cuda-graph --cuda-graph-max-bs 24 --chunked-prefill-size 2048 ",
+ "src_commit": "9ed7a81c1", "started": "2026-12-02T21:25:27+08:00"}

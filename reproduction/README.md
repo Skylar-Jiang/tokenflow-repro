@@ -22,7 +22,7 @@ lives on the local branch `repro/os-course-2026fall`; nothing was pushed upstrea
 | Table 2 ablation (w/o offload / write-through / overlap) | **not done**: no switches in the official code; would need source changes not equivalent to the paper's | – |
 | Fig. 22/23 (Δt, buffer conservativeness) | **partly**: Δt via interval 5000 vs 50 ticks; conservativeness flag is a **no-op** in this code | `notes/stage5_mechanism.md` |
 | BurstGPT trace, H200/A6000/Ascend, 32B, production traces, Andes | **not done** (out of scope / not released / hardware) | – |
-| True 24 GB RTX 4090 (Paratera HPC) replication, SGLang vs TokenFlow, 4 workloads × 3 reps | done: burst +13.4 % / +12.2 % eff. thpt, Poisson ≈ 0 (same conclusions as lab); ablation job pending pull | `notes/stage4_hpc4090.md` |
+| True 24 GB RTX 4090 (Paratera HPC) replication, SGLang vs TokenFlow, 4 workloads × 3 reps | done (48 runs incl. ablation + chunked baseline): burst +13.4 % / +12.2 % eff. thpt, Poisson ≈ 0; SGLang + priority scheduling alone again matches TokenFlow | `notes/stage4_hpc4090.md` |
 
 ## 2. Key results (Llama-3-8B-Instruct bf16, RTX 4090 with a 24 GB-card KV budget, 20 tok/s, 3 reps)
 

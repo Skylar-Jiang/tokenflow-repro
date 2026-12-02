@@ -36,7 +36,24 @@ no gain under Poisson arrivals. The smaller burst-short gain comes from the base
 "fast mode" in all three HPC repetitions (raw ≈ 1000 tok/s, P99 TTFT 28 s; seen in 1 lab run), the bimodal
 behaviour already noted in `stage6_results.md`.
 
-## Pending
-- Job 1912173 (SGLang + priority scheduling ablation, SGLang-chunked baseline; ≤ 6.30 CNY) was running when the
-  papp_cloud login expired; its results are to be pulled after re-login. Raw HPC data will then be compacted into
-  `results/hpc4090/`.
+## Full matrix incl. ablation and chunked baseline (jobs 1907914 + 1912173, 48 runs, 0 failures)
+
+Effective throughput (tok/s) and % vs SGLang; P50 TTFT (s). Data: `results/hpc4090/` (compact runs, CSV,
+`summary_hpc4090.md`, figures `fig16_burst_hpc4090.png`, `fig17_poisson_hpc4090.png`).
+
+| workload | SGLang | SGLang (chunked) | **SGLang + priority sched.** | TokenFlow |
+| --- | ---: | ---: | ---: | ---: |
+| Burst short | 304.7 · P50 23.9 | 267.2 (−12.3 %) · 23.9 | **340.8 (+11.9 %) · 2.4** | 345.4 (+13.4 %) · 2.8 |
+| Burst long | 233.7 · 92.6 | 241.2 (+3.2 %) · 90.9 | **266.8 (+14.2 %) · 55.6** | 262.3 (+12.2 %) · 56.2 |
+| Poisson λ=2 | 416.5 · 20.3 | 399.6 (−4.0 %) · 19.6 | 424.2 (+1.9 %) · 20.7 | 423.1 (+1.6 %) · 20.2 |
+| Poisson λ=4 | 452.5 · 38.9 | 437.6 (−3.3 %) · 38.4 | 451.0 (−0.3 %) · 37.2 | 448.9 (−0.8 %) · 45.9 |
+
+**The ablation result holds on the paper's hardware**: plain SGLang with `--enable-priority-scheduling` (no HiCache,
+no `paper_v1`) matches TokenFlow within a few percent on every workload. Relative to the paper's plotted baseline
+"SGLang (chunked)", TokenFlow is +29.3 % (burst short) and +8.7 % (burst long) in effective throughput.
+The SGLang baseline without chunking ran in its fast mode on all HPC burst-short reps, hence the −12 % of the
+chunked variant here (lab: +1.3 %).
+
+HPC cost for this replication (registered in `D:\research-competitions\hpc\jobs.tsv`): setup/debug jobs
+0.13 + 0.30 + 0.17 + 0.97 + 0.25 CNY, measurement jobs 4.54 + 4.55 CNY → **≈ 10.9 CNY** in total.
+Full raw HPC data: `D:\2026fall\os\paper\data_raw_hpc\hpc_results.tgz` (SHA256 in `SHA256SUMS.txt` next to it).
