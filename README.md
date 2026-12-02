@@ -1,3 +1,8 @@
+> **This is a course reproduction fork (NKU OS, 2026 fall).** Start at
+> [`reproduction/README.md`](reproduction/README.md) for what was reproduced, results, figures and how to rerun.
+> Upstream: [SJTU-RTEAS/TokenFlow](https://github.com/SJTU-RTEAS/TokenFlow) @ `2f2ec646a` (branch `tokenflow`).
+> Full raw data: private repo `Skylar-Jiang/tokenflow-repro-archive`.
+
 <div align="center">
 
 # TokenFlow: Responsive LLM Text Streaming Serving under Request Burst via Preemptive Scheduling

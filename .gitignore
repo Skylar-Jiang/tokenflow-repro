@@ -274,3 +274,17 @@ sgl-kernel/csrc/**/*_musa/
 *.glb
 *.ply
 *.npz
+
+# --- reproduction: never commit credentials or large local artefacts ---
+.env.*
+*.pem
+*.key
+.netrc
+*credentials*
+*.token
+papp_cloud.db
+hf_token*
+*.safetensors
+*.tar
+hpc_stage/
+data_raw/
