@@ -17,7 +17,11 @@ for s in $SYSTEMS; do
     [[ -f "$RAW_DIR/${wl}__${s}__r${rep}/DONE" ]] || todo=1; done; done
   (( todo )) || { echo "skip system $s (all done)"; continue; }
   # memory-only policy on the shared GPU (user permission 2026-12-01): start only with >= 30 GB free
-  free_mib=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits)
+  # wait up to 3 min for the previous server's GPU memory to be released before judging free memory
+  for _ in $(seq 36); do
+    free_mib=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits)
+    (( free_mib >= ${GPU_MIN_FREE_START:-30000} )) && break; sleep 5
+  done
   if (( free_mib < ${GPU_MIN_FREE_START:-30000} )); then echo "GPU ${GPU_ID:-0} has only ${free_mib} MiB free -> not starting $s"; exit 4; fi
   SD="$RAW_DIR/_servers/${s}_$(date +%Y%m%d_%H%M%S)"
   echo "[$(date -Is)] start server $s -> $SD"
