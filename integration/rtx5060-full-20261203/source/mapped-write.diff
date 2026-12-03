@@ -1,0 +1,79 @@
+--- memory_pool_host.py.before
++++ memory_pool_host.py
+@@ -286,6 +286,9 @@
+         return len(indices)
+ 
+ 
++from sglang.srt import mapped_host as _mapped_host
++
++
+ class MHATokenToKVPoolHost(HostKVCache):
+     device_pool: MHATokenToKVPool
+ 
+@@ -326,12 +329,12 @@
+             self.k_data_refs = [self.k_buffer[i] for i in range(self.layer_num)]
+             self.v_data_refs = [self.v_buffer[i] for i in range(self.layer_num)]
+         self.k_data_ptrs = torch.tensor(
+-            [x.data_ptr() for x in self.k_data_refs],
++            [x.data_ptr() + getattr(self, "_mapped_offset", 0) for x in self.k_data_refs],
+             dtype=torch.uint64,
+             device=self.device_pool.device,
+         )
+         self.v_data_ptrs = torch.tensor(
+-            [x.data_ptr() for x in self.v_data_refs],
++            [x.data_ptr() + getattr(self, "_mapped_offset", 0) for x in self.v_data_refs],
+             dtype=torch.uint64,
+             device=self.device_pool.device,
+         )
+@@ -373,6 +376,12 @@
+             raise ValueError(f"Unsupported layout: {self.layout}")
+         self.token_stride_size = self.head_num * self.head_dim * self.dtype.itemsize
+         self.layout_dim = self.token_stride_size * self.layer_num
++
++        if _mapped_host.ENABLED:
++            if not self.pin_memory or self.device != "cpu" or self.layout != "layer_first":
++                raise ValueError("Mapped writes require the pinned layer-first CPU pool")
++            buffer, self._mapped_offset = _mapped_host.allocate(dims, self.dtype)
++            return buffer
+ 
+         alloc_func = ALLOC_MEMORY_FUNCS[self.device_pool.device]
+         buffer = alloc_func(
+@@ -512,6 +521,20 @@
+     def backup_from_device_all_layer(
+         self, device_pool, host_indices, device_indices, io_backend
+     ):
++        if _mapped_host.ENABLED:
++            transfer_kv_all_layer(
++                src_k_layers=device_pool.k_data_ptrs,
++                dst_k_layers=self.k_data_ptrs,
++                src_v_layers=device_pool.v_data_ptrs,
++                dst_v_layers=self.v_data_ptrs,
++                src_indices=device_indices,
++                dst_indices=host_indices,
++                item_size=self.token_stride_size,
++                num_layers=self.layer_num,
++                block_quota=1,
++                num_warps_per_block=8,
++            )
++            return
+         if io_backend == "kernel":
+             if self.layout == "layer_first":
+                 if self.can_use_jit:
+--- cache_controller.py.before
++++ cache_controller.py
+@@ -700,8 +700,14 @@
+         if len(self.write_queue) == 0:
+             return
+ 
++        from sglang.srt import mapped_host
++
+         op = CacheOperation.merge_ops(self.write_queue)
+-        host_indices, device_indices = self.move_indices(op)
++        if mapped_host.ENABLED:
++            host_indices = op.host_indices.to(self.device, non_blocking=True)
++            device_indices = op.device_indices
++        else:
++            host_indices, device_indices = self.move_indices(op)
+         self.write_queue.clear()
+ 
+         start_event = device_module.Event()

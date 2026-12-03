@@ -1,0 +1,19 @@
+{
+  "reference_repo": "https://github.com/AmberLJC/vllm-0.6.1",
+  "reference_commit": "3cc5c8458bd2a2744b8392ab6aa311c645105655",
+  "original_framework": "vLLM 0.6.1",
+  "original_torch_requirement": "2.4.0",
+  "installed_torch": "2.9.1+cu128",
+  "installed_cuda": "12.8",
+  "vllm_installed": false,
+  "inherited_gpu_arches": [
+    "sm_70",
+    "sm_75",
+    "sm_80",
+    "sm_86",
+    "sm_90",
+    "sm_100",
+    "sm_120"
+  ],
+  "tokenizer_and_model": "existing Qwen2.5-0.5B-Instruct"
+}

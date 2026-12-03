@@ -1,0 +1,47 @@
+--- cache_controller.py.before
++++ cache_controller.py
+@@ -684,11 +684,24 @@
+         host_indices = self.mem_pool_host.alloc(len(device_indices))
+         if host_indices is None:
+             return None
++        from sglang.srt import mapped_host
++
++        if mapped_host.ENABLED and not self.write_queue:
++            self._repro_first_queued_write = time.perf_counter()
+         self.write_queue.append(
+             CacheOperation(host_indices, device_indices, node_id, priority)
+         )
+-        self.start_writing()
++        if not mapped_host.ENABLED:
++            self.start_writing()
+         return host_indices
++
++    def flush_expired_repro_writes(self, required):
++        from sglang.srt import mapped_host
++
++        if mapped_host.ENABLED and self.write_queue and (
++            required or time.perf_counter() - self._repro_first_queued_write >= 0.006
++        ):
++            self.start_writing()
+ 
+     def _repro_io(self):
+         from sglang.srt.full_repro import TransferTrace
+@@ -783,6 +796,8 @@
+         op = CacheOperation.merge_ops(self.load_queue)
+         host_indices, device_indices = self.move_indices(op)
+         self.load_queue.clear()
++        # Only confirmed Host pages enter the load queue. Pending writes use separate pages.
++        self.flush_expired_repro_writes(required=True)
+         producer_event = self.layer_done_counter.events[producer_id]
+         producer_event.start_event.record()
+ 
+--- hiradix_cache.py.before
++++ hiradix_cache.py
+@@ -672,6 +672,7 @@
+                 self.write_backup(node)
+ 
+     def writing_check(self, write_back=False):
++        self.cache_controller.flush_expired_repro_writes(required=write_back)
+         if write_back:
+             # blocking till all write back complete
+             while len(self.ongoing_write_through) > 0:

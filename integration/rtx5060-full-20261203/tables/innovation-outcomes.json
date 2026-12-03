@@ -1,0 +1,575 @@
+{
+  "criteria": {
+    "evaluated_workloads": [
+      "stress",
+      "long",
+      "trace-innovation"
+    ],
+    "comparison": "combined vs wall1000",
+    "min_reduction_fraction": {
+      "kv_transfer_bytes_or_priority_victims": 0.1
+    },
+    "max_increase_fraction": {
+      "p99_ttft_s": 0.05,
+      "mean_rebuffer_s": 0.05,
+      "longest_queue_s": 0.1
+    }
+  },
+  "outcomes": {
+    "stress": {
+      "passed": false,
+      "checks": {
+        "p99_ttft_s": true,
+        "mean_rebuffer_s": false,
+        "longest_queue_s": true,
+        "pressure_reduced": false
+      },
+      "mean": {
+        "kv_transfer_bytes": {
+          "aging": 1317183488.0,
+          "combined": 1300652032.0,
+          "hysteresis": 1288269824.0,
+          "wall1000": 1303928832.0
+        },
+        "victims": {
+          "aging": 0.0,
+          "combined": 0.0,
+          "hysteresis": 0.0,
+          "wall1000": 0.0
+        },
+        "p99_ttft_s": {
+          "aging": 68.89639305346363,
+          "combined": 70.3893338987887,
+          "hysteresis": 72.82582094207464,
+          "wall1000": 71.47166069906137
+        },
+        "mean_rebuffer_s": {
+          "aging": 3.5851109262812924,
+          "combined": 4.077044692342881,
+          "hysteresis": 3.967240493278789,
+          "wall1000": 3.323640218856033
+        },
+        "longest_queue_s": {
+          "aging": 68.70936216933963,
+          "combined": 75.38233581667494,
+          "hysteresis": 72.60485871333124,
+          "wall1000": 71.36464962434063
+        }
+      },
+      "relative": {
+        "kv_transfer_bytes": -0.002513020587921133,
+        "victims": null,
+        "p99_ttft_s": -0.015143439926909141,
+        "mean_rebuffer_s": 0.22668051409793177,
+        "longest_queue_s": 0.056297988058277904
+      },
+      "hysteresis_holds": {
+        "aging": 0,
+        "combined": 0,
+        "hysteresis": 0,
+        "wall1000": 0
+      },
+      "effects": {
+        "hysteresis": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": true,
+            "mean_rebuffer_s": false,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": -0.012009097134528246,
+            "victims": null,
+            "p99_ttft_s": 0.018946813740834845,
+            "mean_rebuffer_s": 0.19364318399188152,
+            "longest_queue_s": 0.017378479338425956
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              -40710144.0,
+              61636608.0,
+              -67903488.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              0.9645027785893774,
+              -3.3391240823938375,
+              6.437102032844265
+            ],
+            "mean_rebuffer_s": [
+              0.117837018818439,
+              0.5349045928776226,
+              1.2780592115722054
+            ],
+            "longest_queue_s": [
+              0.8896849500015378,
+              -3.3669276040163822,
+              6.1978699209867045
+            ]
+          }
+        },
+        "aging": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": true,
+            "mean_rebuffer_s": false,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": 0.010165168278141179,
+            "victims": null,
+            "p99_ttft_s": -0.03603201073557216,
+            "mean_rebuffer_s": 0.07866997936234355,
+            "longest_queue_s": -0.03720732139761462
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              -4485120.0,
+              71675904.0,
+              -27426816.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              -4.199575061769579,
+              -5.9373227030836375,
+              2.4110948280600155
+            ],
+            "mean_rebuffer_s": [
+              -0.25425157717642577,
+              0.7928543933972834,
+              0.24580930605491957
+            ],
+            "longest_queue_s": [
+              -4.045620526012499,
+              -6.137805748992832,
+              2.2175639100023545
+            ]
+          }
+        },
+        "combined": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": true,
+            "mean_rebuffer_s": false,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": -0.002513020587921133,
+            "victims": null,
+            "p99_ttft_s": -0.015143439926909141,
+            "mean_rebuffer_s": 0.22668051409793177,
+            "longest_queue_s": 0.056297988058277904
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              -23162880.0,
+              50429952.0,
+              -37097472.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              -2.1657526356593024,
+              -4.347230180487969,
+              3.2660024153292824
+            ],
+            "mean_rebuffer_s": [
+              0.21222038243674124,
+              0.7142295101308265,
+              1.3337635278929763
+            ],
+            "longest_queue_s": [
+              -2.5046128039830364,
+              3.5570229809964076,
+              11.000648399989586
+            ]
+          }
+        }
+      }
+    },
+    "long": {
+      "passed": false,
+      "checks": {
+        "p99_ttft_s": true,
+        "mean_rebuffer_s": false,
+        "longest_queue_s": true,
+        "pressure_reduced": false
+      },
+      "mean": {
+        "kv_transfer_bytes": {
+          "aging": 3796537344.0,
+          "combined": 3783516160.0,
+          "hysteresis": 3662614528.0,
+          "wall1000": 3666870272.0
+        },
+        "victims": {
+          "aging": 0.0,
+          "combined": 0.0,
+          "hysteresis": 0.0,
+          "wall1000": 0.0
+        },
+        "p99_ttft_s": {
+          "aging": 226.2638530031725,
+          "combined": 232.13778236890073,
+          "hysteresis": 253.4594662298035,
+          "wall1000": 239.92200804663182
+        },
+        "mean_rebuffer_s": {
+          "aging": 50.80657563823964,
+          "combined": 49.96882595429136,
+          "hysteresis": 42.56960639547991,
+          "wall1000": 38.12491539455962
+        },
+        "longest_queue_s": {
+          "aging": 234.012215613989,
+          "combined": 236.47335356234302,
+          "hysteresis": 253.58811330999984,
+          "wall1000": 241.02926181234457
+        }
+      },
+      "relative": {
+        "kv_transfer_bytes": 0.031810748498713126,
+        "victims": null,
+        "p99_ttft_s": -0.03244481713498382,
+        "mean_rebuffer_s": 0.3106606385130981,
+        "longest_queue_s": -0.018901888574627046
+      },
+      "hysteresis_holds": {
+        "aging": 0,
+        "combined": 0,
+        "hysteresis": 0,
+        "wall1000": 0
+      },
+      "effects": {
+        "hysteresis": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": false,
+            "mean_rebuffer_s": false,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": -0.001160593008292854,
+            "victims": null,
+            "p99_ttft_s": 0.05642441180527502,
+            "mean_rebuffer_s": 0.11658231775524253,
+            "longest_queue_s": 0.05210509049076828
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              11636736.0,
+              -4730880.0,
+              -19673088.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              2.623848233561148,
+              -0.8801108096190546,
+              38.868637125573
+            ],
+            "mean_rebuffer_s": [
+              5.544989447636546,
+              3.7667528896978197,
+              4.022330665426487
+            ],
+            "longest_queue_s": [
+              2.516691542987246,
+              -2.764291828032583,
+              37.92415477801114
+            ]
+          }
+        },
+        "aging": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": true,
+            "mean_rebuffer_s": false,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": 0.035361783314269424,
+            "victims": null,
+            "p99_ttft_s": -0.05692747886973626,
+            "mean_rebuffer_s": 0.3326344494784028,
+            "longest_queue_s": -0.029112839435316173
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              212090880.0,
+              96571392.0,
+              80338944.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              -40.030173597980166,
+              -13.405226958683642,
+              12.460935426285943
+            ],
+            "mean_rebuffer_s": [
+              15.213883769569293,
+              12.37770017372059,
+              10.453396787750172
+            ],
+            "longest_queue_s": [
+              -32.31799137801863,
+              -8.950245706015266,
+              20.217098488967167
+            ]
+          }
+        },
+        "combined": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": true,
+            "mean_rebuffer_s": false,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": 0.031810748498713126,
+            "victims": null,
+            "p99_ttft_s": -0.03244481713498382,
+            "mean_rebuffer_s": 0.3106606385130981,
+            "longest_queue_s": -0.018901888574627046
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              93229056.0,
+              163700736.0,
+              93007872.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              -22.51976172931694,
+              -27.000792902541917,
+              26.167877598665655
+            ],
+            "mean_rebuffer_s": [
+              7.095176759911922,
+              14.614720494783619,
+              13.821834424499684
+            ],
+            "longest_queue_s": [
+              -18.09730498099816,
+              -20.65709605900338,
+              25.08667628999683
+            ]
+          }
+        }
+      }
+    },
+    "trace-innovation": {
+      "passed": false,
+      "checks": {
+        "p99_ttft_s": true,
+        "mean_rebuffer_s": true,
+        "longest_queue_s": true,
+        "pressure_reduced": false
+      },
+      "mean": {
+        "kv_transfer_bytes": {
+          "aging": 179806208.0,
+          "combined": 179863552.0,
+          "hysteresis": 179863552.0,
+          "wall1000": 179806208.0
+        },
+        "victims": {
+          "aging": 0.0,
+          "combined": 0.0,
+          "hysteresis": 0.0,
+          "wall1000": 0.0
+        },
+        "p99_ttft_s": {
+          "aging": 0.2675185738663034,
+          "combined": 0.21709772263022997,
+          "hysteresis": 0.25243095569952856,
+          "wall1000": 0.24803761795900456
+        },
+        "mean_rebuffer_s": {
+          "aging": 0.0,
+          "combined": 0.0,
+          "hysteresis": 0.0,
+          "wall1000": 0.0
+        },
+        "longest_queue_s": {
+          "aging": 0.16565801033478542,
+          "combined": 0.17540822999823527,
+          "hysteresis": 0.18440479166262472,
+          "wall1000": 0.17138811567565426
+        }
+      },
+      "relative": {
+        "kv_transfer_bytes": 0.00031892113535914035,
+        "victims": null,
+        "p99_ttft_s": -0.12473872142203968,
+        "mean_rebuffer_s": null,
+        "longest_queue_s": 0.023456202355295996
+      },
+      "hysteresis_holds": {
+        "aging": 0,
+        "combined": 0,
+        "hysteresis": 0,
+        "wall1000": 0
+      },
+      "effects": {
+        "hysteresis": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": true,
+            "mean_rebuffer_s": true,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": 0.00031892113535914035,
+            "victims": null,
+            "p99_ttft_s": 0.017712384825636196,
+            "mean_rebuffer_s": null,
+            "longest_queue_s": 0.0759485331620311
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              0.0,
+              172032.0,
+              0.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              -0.05267677754949546,
+              -0.021159576062054847,
+              0.08701636683312242
+            ],
+            "mean_rebuffer_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "longest_queue_s": [
+              0.04959185697953217,
+              -0.05658439401304349,
+              0.04604256499442272
+            ]
+          }
+        },
+        "aging": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": false,
+            "mean_rebuffer_s": true,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": 0.0,
+            "victims": null,
+            "p99_ttft_s": 0.07854032814699363,
+            "mean_rebuffer_s": null,
+            "longest_queue_s": -0.03343350452439109
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              -0.014256989848508983,
+              -0.03002871554315792,
+              0.10272857311356348
+            ],
+            "mean_rebuffer_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "longest_queue_s": [
+              -0.008255936001660302,
+              -0.032746192009653896,
+              0.023811811988707632
+            ]
+          }
+        },
+        "combined": {
+          "passed": false,
+          "checks": {
+            "p99_ttft_s": true,
+            "mean_rebuffer_s": true,
+            "longest_queue_s": true,
+            "pressure_reduced": false
+          },
+          "relative": {
+            "kv_transfer_bytes": 0.00031892113535914035,
+            "victims": null,
+            "p99_ttft_s": -0.12473872142203968,
+            "mean_rebuffer_s": null,
+            "longest_queue_s": 0.023456202355295996
+          },
+          "paired_absolute_deltas": {
+            "kv_transfer_bytes": [
+              0.0,
+              0.0,
+              172032.0
+            ],
+            "victims": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "p99_ttft_s": [
+              -0.08518473594740497,
+              -0.03200179139996179,
+              0.024366841361043057
+            ],
+            "mean_rebuffer_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "longest_queue_s": [
+              0.03376390997436829,
+              -0.04846985000767745,
+              0.026766283001052216
+            ]
+          }
+        }
+      }
+    }
+  }
+}

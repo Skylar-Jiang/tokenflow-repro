@@ -1,5 +1,6 @@
 > **This is a course reproduction fork (NKU OS, 2026 fall).** Start at
 > [`reproduction/README.md`](reproduction/README.md) for what was reproduced, results, figures and how to rerun.
+> RTX 5060 / WSL2 follow-up: [experimental results and handoff](integration/rtx5060-full-20261203/README.md).
 > Upstream: [SJTU-RTEAS/TokenFlow](https://github.com/SJTU-RTEAS/TokenFlow) @ `2f2ec646a` (branch `tokenflow`).
 > Full raw data: private repo `Skylar-Jiang/tokenflow-repro-archive`.
 

@@ -1,0 +1,6 @@
+{
+  "cuda_init": 0,
+  "device_rc": 0,
+  "async_engine_count_rc": 0,
+  "async_engine_count": 1
+}

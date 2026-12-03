@@ -1,0 +1,202 @@
+diff --git a/python/sglang/bench_serving.py b/python/sglang/bench_serving.py
+index 0687c53..84ebe6f 100644
+--- a/python/sglang/bench_serving.py
++++ b/python/sglang/bench_serving.py
+@@ -63,8 +63,11 @@ def _default_request_outputs_file(args: argparse.Namespace) -> str:
+     return f"{args.backend}_{args.dataset_name}_request_outputs_{ts}.pkl"
+ 
+ 
+-def _serialize_request_outputs(path: Path, outputs: List["RequestFuncOutput"]) -> None:
+-    suffix = path.suffix.lower()
++def _serialize_request_outputs(
++    path: Path, outputs: List["RequestFuncOutput"], suffix: Optional[str] = None
++) -> None:
++    # [repro fix] the format must follow the *final* file name, not the ".tmp" temp name.
++    suffix = (suffix if suffix is not None else path.suffix).lower()
+     if suffix in ("", ".pkl", ".pickle"):
+         with path.open("wb") as f:
+             pickle.dump(outputs, f)
+@@ -88,7 +91,7 @@ def save_request_outputs(outputs: List["RequestFuncOutput"], output_path: str) -
+ 
+     temp_path = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+     try:
+-        _serialize_request_outputs(temp_path, outputs)
++        _serialize_request_outputs(temp_path, outputs, suffix=path.suffix)
+         os.replace(temp_path, path)
+         print(f"Saved request outputs to {path}")
+     finally:
+diff --git a/python/sglang/srt/managers/schedule_policy.py b/python/sglang/srt/managers/schedule_policy.py
+index 1265e50..231b51b 100644
+--- a/python/sglang/srt/managers/schedule_policy.py
++++ b/python/sglang/srt/managers/schedule_policy.py
+@@ -38,6 +38,7 @@ import torch
+ from sglang.srt.dllm.config import DllmConfig
+ from sglang.srt.layers.attention.nsa.utils import is_nsa_prefill_cp_in_seq_split
+ from sglang.srt.layers.utils.cp_utils import is_prefill_context_parallel_enabled
++from sglang.srt import repro_trace as _repro_trace
+ from sglang.srt.managers.schedule_batch import Req, ScheduleBatch
+ from sglang.srt.mem_cache.base_prefix_cache import (
+     BasePrefixCache,
+@@ -1279,6 +1280,9 @@ class PrefillAdder:
+         if len(preemptible_reqs) == 0 or min_tokens_to_remove > 0:
+             return False
+ 
++        if _repro_trace.ENABLED:
++            _repro_trace.trace("preempt", by=req.rid, by_priority=req.priority,
++                               victims=[(r.rid, r.priority, len(r.output_ids)) for r in preemptible_reqs])
+         # Preempt running requests. Release allocated resources for immediate usage.
+         preemptible_reqs = set(preemptible_reqs)
+         keep_indices = []
+diff --git a/python/sglang/srt/managers/scheduler.py b/python/sglang/srt/managers/scheduler.py
+index d4550fe..a415b16 100644
+--- a/python/sglang/srt/managers/scheduler.py
++++ b/python/sglang/srt/managers/scheduler.py
+@@ -156,6 +156,7 @@ from sglang.srt.managers.schedule_batch import (
+     Req,
+     ScheduleBatch,
+ )
++from sglang.srt import repro_trace as _repro_trace
+ from sglang.srt.managers.schedule_policy import (
+     AddReqResult,
+     OffloadPolicyRuntimeSnapshot,
+@@ -242,6 +243,8 @@ TEST_RETRACT = envs.SGLANG_TEST_RETRACT.get()
+ TEST_RETRACT_INTERVAL = envs.SGLANG_TEST_RETRACT_INTERVAL.get()
+ TEST_RETRACT_NO_PREFILL_BS = envs.SGLANG_TEST_RETRACT_NO_PREFILL_BS.get()
+ _KV_OFFLOAD_POLICY_DEBUG_LOG = get_bool_env_var("SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG")
++# [repro variant, default off] wall-clock buffer decay + interval in ms (paper semantics of Δt)
++_REPRO_WALLCLOCK_DECAY = get_bool_env_var("SGLANG_REPRO_WALLCLOCK_DECAY")
+ _ENABLE_SYNC_CACHE = get_bool_env_var("SGLANG_ENABLE_SYNC_CACHE")
+ 
+ _is_npu = is_npu()
+@@ -1004,6 +1007,12 @@ class Scheduler(
+             float(self.kv_offload_reschedule_tick_interval), 1.0
+         )
+         elapsed = float(elapsed_ticks) * seconds_per_tick
++        if _REPRO_WALLCLOCK_DECAY:
++            # [repro variant, off by default] drain by real elapsed time (single-GPU only).
++            now = time.perf_counter()
++            last = getattr(self, "_repro_last_decay_wall", None)
++            self._repro_last_decay_wall = now
++            elapsed = 0.0 if last is None else now - last
+ 
+         for rid, cur_buffer in list(self.offload_request_buffer_tokens.items()):
+             output_speed = self.offload_request_output_speeds.get(rid, 0.0)
+@@ -2412,7 +2421,13 @@ class Scheduler(
+         # Tick-based gating: deterministic across TP ranks.
+         self._gc_kv_offload_request_state()
+         current_tick = self.schedule_tick
+-        if (
++        if _REPRO_WALLCLOCK_DECAY:
++            # [repro variant] interval interpreted as milliseconds of wall-clock time
++            now = time.perf_counter()
++            if now - getattr(self, "_repro_last_resched_wall", 0.0) < self.kv_offload_reschedule_interval / 1000.0:
++                return
++            self._repro_last_resched_wall = now
++        elif (
+             current_tick - self.last_kv_offload_reschedule_tick
+             < self.kv_offload_reschedule_tick_interval
+         ):
+@@ -2440,12 +2455,23 @@ class Scheduler(
+             request_buffer_tokens=dict(self.offload_request_buffer_tokens),
+             request_output_speeds=dict(self.offload_request_output_speeds),
+             request_rebuffer_times=dict(self.offload_request_rebuffer_times),
+-            reschedule_interval_s=float(self.kv_offload_reschedule_interval),
++            reschedule_interval_s=float(self.kv_offload_reschedule_interval)
++            / (1000.0 if _REPRO_WALLCLOCK_DECAY else 1.0),
+             buffer_conservativeness=float(
+                 self.server_args.kv_offload_buffer_conservativeness
+             ),
+         )
+         decision = self.offload_reschedule_policy.compute(snapshot)
++        if _repro_trace.ENABLED:
++            _repro_trace.trace(
++                "policy", tick=self.schedule_tick,
++                running=[r.rid for r in self.running_batch.reqs],
++                waiting=[r.rid for r in self.waiting_queue],
++                buffer={k: round(v, 1) for k, v in self.offload_request_buffer_tokens.items()},
++                objective={k: round(v, 2) for k, v in decision.request_objectives.items()},
++                resume=[r.rid for r in decision.new_resume_list],
++                workload=workload_snapshot,
++            )
+ 
+         if not self.check_kv_offload_policy_decision(
+             decision, self.running_batch.reqs, self.waiting_queue
+diff --git a/python/sglang/srt/mem_cache/hiradix_cache.py b/python/sglang/srt/mem_cache/hiradix_cache.py
+index e3002d1..32b94dc 100644
+--- a/python/sglang/srt/mem_cache/hiradix_cache.py
++++ b/python/sglang/srt/mem_cache/hiradix_cache.py
+@@ -26,6 +26,7 @@ from sglang.srt.mem_cache.base_prefix_cache import (
+     MatchPrefixParams,
+     MatchResult,
+ )
++from sglang.srt import repro_trace as _repro_trace
+ from sglang.srt.mem_cache.memory_pool import (
+     MHATokenToKVPool,
+     MLATokenToKVPool,
+@@ -633,6 +634,8 @@ class HiRadixCache(RadixCache):
+                 node_id=node.id,
+             )
+         if host_indices is not None:
++            if _repro_trace.ENABLED:
++                _repro_trace.trace("d2h_write", node=node.id, tokens=len(host_indices), write_back=write_back)
+             node.host_value = host_indices
+             assert len(node.host_value) > 0
+             self.ongoing_write_through[node.id] = node
+@@ -933,6 +936,8 @@ class HiRadixCache(RadixCache):
+         # GPU -> CPU demotion: no BlockRemoved since block is still reachable via load_back
+         num_evicted = self.cache_controller.evict_device(node.value)
+         assert num_evicted > 0
++        if _repro_trace.ENABLED:
++            _repro_trace.trace("gpu_evict_backuped", node=node.id, tokens=num_evicted)
+         self.evictable_size_ -= num_evicted
+         node.value = None
+         self._update_leaf_status(node)
+@@ -946,6 +951,8 @@ class HiRadixCache(RadixCache):
+         self._record_remove_event(node)
+         self.cache_controller.mem_pool_device_allocator.free(node.value)
+         num_evicted = len(node.value)
++        if _repro_trace.ENABLED:
++            _repro_trace.trace("gpu_evict_dropped", node=node.id, tokens=num_evicted)
+         self._delete_leaf(node)
+         return num_evicted
+ 
+@@ -1045,6 +1052,8 @@ class HiRadixCache(RadixCache):
+             offset += len(node.host_value)
+         self.evictable_size_ += len(device_indices)
+         self.inc_lock_ref(last_hit_node)
++        if _repro_trace.ENABLED:
++            _repro_trace.trace("h2d_load", node=last_hit_node.id, tokens=len(device_indices))
+ 
+         if self.metrics_collector is not None:
+             self.metrics_collector.observe_load_back_duration(
+diff --git a/python/sglang/srt/repro_trace.py b/python/sglang/srt/repro_trace.py
+new file mode 100644
+index 0000000..5889516
+--- /dev/null
++++ b/python/sglang/srt/repro_trace.py
+@@ -0,0 +1,25 @@
++"""[repro] Minimal event tracer for the TokenFlow reproduction (debug runs only).
++
++Disabled unless SGLANG_REPRO_TRACE_FILE is set; then each call appends one JSON line
++{"t": time.perf_counter(), "ev": <event>, ...}. perf_counter is CLOCK_MONOTONIC on Linux, so
++timestamps are comparable with the benchmark client running on the same host.
++Not used in performance runs.
++"""
++import json
++import os
++import time
++
++_PATH = os.environ.get("SGLANG_REPRO_TRACE_FILE")
++ENABLED = bool(_PATH)
++_f = None
++
++
++def trace(ev: str, **kw):
++    global _f
++    if not ENABLED:
++        return
++    if _f is None:
++        _f = open(f"{_PATH}.{os.getpid()}", "a", buffering=1 << 16)
++    kw["t"] = time.perf_counter()
++    kw["ev"] = ev
++    _f.write(json.dumps(kw) + "\n")

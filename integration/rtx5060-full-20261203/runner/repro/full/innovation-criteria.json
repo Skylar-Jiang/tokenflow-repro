@@ -1,0 +1,6 @@
+{
+  "evaluated_workloads": ["stress", "long", "trace-innovation"],
+  "comparison": "combined vs wall1000",
+  "min_reduction_fraction": {"kv_transfer_bytes_or_priority_victims": 0.1},
+  "max_increase_fraction": {"p99_ttft_s": 0.05, "mean_rebuffer_s": 0.05, "longest_queue_s": 0.1}
+}

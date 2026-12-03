@@ -1,0 +1,36 @@
+{
+  "previous_valid_runs": 184,
+  "new_valid_runs": 39,
+  "checks": {
+    "hybrid_four_configs_three_repeats": true,
+    "hybrid_pilot_overlap": true,
+    "hybrid_full_burst_overlap": true,
+    "andes_port_controlled_12": true,
+    "andes_port_burstgpt_original_timestamps": true,
+    "azure_public_production_burst": true,
+    "same_launch_except_serial_fence": true,
+    "exact_mapped_kv_value_roundtrip": true,
+    "andes_port_runtime_decisions_observed": true
+  },
+  "failed_attempts": [],
+  "phase_exit_codes": {
+    "andes-azure": 0,
+    "andes-controlled": 0,
+    "andes-pilot": 0,
+    "andes-trace": 0,
+    "hybrid-batched-ablation": 0,
+    "hybrid-batched-pilot": null,
+    "hybrid-data-check": 0,
+    "hybrid-pilot": 0,
+    "kernel-pilot": 1,
+    "mapped-copy": 0,
+    "restore": 0
+  },
+  "andes_policy_decisions": 2208,
+  "andes_victim_proposals": 0,
+  "scope": {
+    "exact_private_trace_available": false,
+    "tokenflow_authors_andes_sglang_available": false,
+    "official_andes_qoe_and_selector_ported": true
+  }
+}

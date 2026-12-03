@@ -1,0 +1,17 @@
+{
+  "server": ["--dtype","half","--tp-size","1","--mem-fraction-static","0.3","--max-running-requests","16","--max-total-tokens","24576","--cuda-graph-max-bs","16","--disable-piecewise-cuda-graph","--schedule-policy","fcfs","--random-seed","2026","--enable-metrics"],
+  "seed": 2026, "chunk_size": 512, "port": 30000,
+  "workloads": {
+    "smoke": [8,1,128,128,"inf",20],
+    "ramp1": [8,4,256,256,"inf",20],
+    "ramp2": [16,8,512,512,"inf",20],
+    "ramp3": [32,16,512,1024,"inf",20],
+    "short": [60,60,512,1024,"inf",20],
+    "long": [80,80,1024,2048,"inf",20],
+    "poisson1": [36,36,512,1024,"1",20],
+    "poisson2": [48,48,512,1024,"2",20],
+    "poisson4": [60,60,512,1024,"4",20],
+    "speed25": [60,60,512,1024,"inf",25],
+    "speed30": [60,60,512,1024,"inf",30]
+  }
+}

@@ -1,0 +1,63 @@
+--- scheduler.py.before
++++ scheduler.py
+@@ -156,6 +156,7 @@
+     Req,
+     ScheduleBatch,
+ )
++from sglang.srt import andes_adapter as _andes
+ from sglang.srt import full_repro as _full
+ from sglang.srt import repro_trace as _repro_trace
+ from sglang.srt.managers.schedule_policy import (
+@@ -2432,6 +2433,10 @@
+         return ret
+ 
+     def _maybe_apply_offload_reschedule_policy(self, trigger_point: str) -> None:
++        if _andes.ENABLED:
++            if not hasattr(self, "_andes_controller"):
++                self._andes_controller = _andes.Controller(self.max_total_num_tokens)
++            self._andes_controller.step(self)
+         if self.offload_reschedule_policy is None:
+             return
+         # If no decode batch between two consecutive offload reschedules,
+@@ -2698,6 +2703,14 @@
+                 # so we need to check if the available size for the actual available size.
+                 if len(adder.can_run_list) >= self.req_to_token_pool.available_size():
+                     self.running_batch.batch_is_full = True
++
++            if (
++                _andes.ENABLED and getattr(req, "_andes_can_replace", False)
++                and not self.running_batch.is_empty()
++            ):
++                req.init_next_round_input(self.tree_cache)
++                if adder.preempt_to_schedule(req, self.server_args):
++                    self.running_batch.batch_is_full = False
+ 
+             if self.running_batch.batch_is_full:
+                 if (
+--- schedule_policy.py.before
++++ schedule_policy.py
+@@ -39,6 +39,7 @@
+ from sglang.srt.layers.attention.nsa.utils import is_nsa_prefill_cp_in_seq_split
+ from sglang.srt.layers.utils.cp_utils import is_prefill_context_parallel_enabled
+ import time
++from sglang.srt import andes_adapter as _andes
+ from sglang.srt import full_repro as _full
+ from sglang.srt import repro_trace as _repro_trace
+ from sglang.srt.managers.schedule_batch import Req, ScheduleBatch
+@@ -1245,6 +1246,8 @@
+         Preempt running requests to serve the new request if the priority threshold is met and token count sum is verified.
+         Returns True if preemption was committed, and the new request can be scheduled.
+         """
++        if _andes.ENABLED and not getattr(req, "_andes_can_replace", False):
++            return False
+         # Iterate running requests to find preemptible requests
+         priority_sign = 1 if server_args.schedule_low_priority_values_first else -1
+ 
+@@ -1258,6 +1261,7 @@
+             r
+             for r in self.running_batch.reqs
+             if r not in self.preempt_list and not r.finished()
++            and (not _andes.ENABLED or getattr(r, "_andes_victim", False))
+         )
+ 
+         sorted_valid_running_reqs = sorted(

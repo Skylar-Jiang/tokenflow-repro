@@ -1,0 +1,51 @@
+{
+  "local_complete": false,
+  "passed_runs": 184,
+  "checks": {
+    "task1_bridge_and_long_calibration": true,
+    "task2_controlled_36": true,
+    "task3_original_trace_all_groups": true,
+    "task4_rates_and_mechanism_timeline": true,
+    "task5_sensitivity": true,
+    "task6_ablation": true,
+    "innovation": true,
+    "task1_trace_overhead_comparison": true,
+    "task6_overlap_observed": false,
+    "task4_explicit_preemption_diagnostic": true,
+    "innovation_hysteresis_diagnostic": true
+  },
+  "observations": {
+    "overlap_observed_in_formal_burst": false,
+    "cuda_async_engine_count": 1,
+    "priority_preemption_counts": {
+      "mechanism|baseline|mixed": 0,
+      "mechanism|baseline|stress": 0,
+      "mechanism|hicache|mixed": 0,
+      "mechanism|hicache|stress": 0,
+      "mechanism|priority|mixed": 0,
+      "mechanism|priority|stress": 0,
+      "mechanism|tokenflow|mixed": 0,
+      "mechanism|tokenflow|stress": 0,
+      "mechanism|wall1000|mixed": 0,
+      "mechanism|wall1000|stress": 0,
+      "priority-diagnostic|priority|priority-diagnostic": 8,
+      "priority-diagnostic|priority|priority-near": 8,
+      "priority-diagnostic|priority-guard|priority-diagnostic": 8,
+      "priority-diagnostic|priority-guard|priority-near": 0,
+      "priority-diagnostic|wall1000|priority-diagnostic": 8,
+      "priority-diagnostic|wall1000|priority-near": 0
+    },
+    "hysteresis_hold_counts": {
+      "priority|priority-diagnostic": 0,
+      "priority|priority-near": 0,
+      "priority-guard|priority-diagnostic": 0,
+      "priority-guard|priority-near": 8048,
+      "wall1000|priority-diagnostic": 0,
+      "wall1000|priority-near": 0
+    }
+  },
+  "failed_runs": [
+    "raw/ablation-pilot-repeat1/nowritethrough-stress-r1/meta.json",
+    "raw/bridge-repeat1/tokenflow-smoke-r1/meta.json"
+  ]
+}

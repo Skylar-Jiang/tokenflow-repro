@@ -1,0 +1,22 @@
+{
+  "server": [
+    "--chunked-prefill-size",
+    "-1",
+    "--enable-hierarchical-cache",
+    "--kv-offload-policy",
+    "paper_v1",
+    "--hicache-ratio",
+    "1",
+    "--disaggregation-mode",
+    "null",
+    "--hicache-io-backend",
+    "direct",
+    "--kv-offload-reschedule-interval",
+    "128",
+    "--enable-priority-scheduling"
+  ],
+  "env": {
+    "SGLANG_ENABLE_SYNC_CACHE": "1",
+    "SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG": "1"
+  }
+}

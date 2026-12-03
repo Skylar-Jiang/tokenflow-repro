@@ -1,0 +1,56 @@
+{
+  "stage": "hybrid-batched-pilot",
+  "rows": [
+    {
+      "group": "nooverlap",
+      "workload": "migration",
+      "repeat": 1,
+      "duration_s": 119.99018469799194,
+      "h2d_bytes": 52015104,
+      "d2h_bytes": 2579079168,
+      "serialized_transfers": 384,
+      "proactive_writes": 537,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nooverlap",
+      "workload": "stress",
+      "repeat": 1,
+      "duration_s": 33.06500493400381,
+      "h2d_bytes": 49139712,
+      "d2h_bytes": 1217064960,
+      "serialized_transfers": 227,
+      "proactive_writes": 306,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "wall1000",
+      "workload": "migration",
+      "repeat": 1,
+      "duration_s": 121.77712661199621,
+      "h2d_bytes": 77291520,
+      "d2h_bytes": 2557206528,
+      "serialized_transfers": 0,
+      "proactive_writes": 532,
+      "eviction_writes": 0,
+      "overlap_ms": 0.21875
+    },
+    {
+      "group": "wall1000",
+      "workload": "stress",
+      "repeat": 1,
+      "duration_s": 34.50010859000031,
+      "h2d_bytes": 52236288,
+      "d2h_bytes": 1292021760,
+      "serialized_transfers": 0,
+      "proactive_writes": 320,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    }
+  ],
+  "passed": true,
+  "median_observed_overlap_ms": 0.21875,
+  "matching_serial_group": true
+}

@@ -1,0 +1,265 @@
+{
+  "andes-azure": {
+    "groups": [
+      "baseline",
+      "chunk",
+      "tokenflow",
+      "andes"
+    ],
+    "workloads": [
+      "azure-production"
+    ],
+    "repeats": 1,
+    "gpu_kv_tokens": 24576,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-andes-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "24576",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  },
+  "andes-controlled": {
+    "groups": [
+      "andes"
+    ],
+    "workloads": [
+      "short",
+      "long",
+      "poisson2",
+      "poisson4"
+    ],
+    "repeats": 3,
+    "gpu_kv_tokens": 24576,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-andes-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "24576",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  },
+  "andes-pilot": {
+    "groups": [
+      "andes"
+    ],
+    "workloads": [
+      "smoke",
+      "short"
+    ],
+    "repeats": 1,
+    "gpu_kv_tokens": 24576,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-andes-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "24576",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  },
+  "andes-trace": {
+    "groups": [
+      "andes"
+    ],
+    "workloads": [
+      "trace"
+    ],
+    "repeats": 1,
+    "gpu_kv_tokens": 24576,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-andes-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "24576",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  },
+  "hybrid-batched-ablation": {
+    "groups": [
+      "wall1000",
+      "nooffload",
+      "nowritethrough",
+      "nooverlap"
+    ],
+    "workloads": [
+      "long"
+    ],
+    "repeats": 3,
+    "gpu_kv_tokens": 12288,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-hybrid-batched-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "12288",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  },
+  "hybrid-batched-pilot": {
+    "groups": [
+      "wall1000",
+      "nooverlap"
+    ],
+    "workloads": [
+      "stress",
+      "migration"
+    ],
+    "repeats": 1,
+    "gpu_kv_tokens": 12288,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-hybrid-batched-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "12288",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  },
+  "hybrid-pilot": {
+    "groups": [
+      "wall1000",
+      "nooverlap"
+    ],
+    "workloads": [
+      "stress",
+      "migration"
+    ],
+    "repeats": 1,
+    "gpu_kv_tokens": 12288,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-hybrid-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "12288",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  },
+  "kernel-pilot": {
+    "groups": [
+      "wall1000",
+      "nooverlap"
+    ],
+    "workloads": [
+      "stress"
+    ],
+    "repeats": 1,
+    "gpu_kv_tokens": 12288,
+    "trace": true,
+    "source": "<project>/tokenflow-team-integration/local-runs/retry-20261203/paper-ablation-source/python",
+    "common": [
+      "--dtype",
+      "half",
+      "--tp-size",
+      "1",
+      "--mem-fraction-static",
+      "0.3",
+      "--max-running-requests",
+      "16",
+      "--max-total-tokens",
+      "12288",
+      "--cuda-graph-max-bs",
+      "16",
+      "--disable-piecewise-cuda-graph",
+      "--schedule-policy",
+      "fcfs",
+      "--random-seed",
+      "2026"
+    ]
+  }
+}

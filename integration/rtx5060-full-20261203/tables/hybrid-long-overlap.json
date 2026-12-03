@@ -1,0 +1,152 @@
+{
+  "stage": "hybrid-batched-ablation",
+  "rows": [
+    {
+      "group": "nooffload",
+      "workload": "long",
+      "repeat": 1,
+      "duration_s": 152.54750827798853,
+      "h2d_bytes": 0,
+      "d2h_bytes": 0,
+      "serialized_transfers": 0,
+      "proactive_writes": 0,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nooverlap",
+      "workload": "long",
+      "repeat": 1,
+      "duration_s": 157.78627747000428,
+      "h2d_bytes": 82108416,
+      "d2h_bytes": 3598540800,
+      "serialized_transfers": 495,
+      "proactive_writes": 732,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nowritethrough",
+      "workload": "long",
+      "repeat": 1,
+      "duration_s": 168.16400631697616,
+      "h2d_bytes": 236040192,
+      "d2h_bytes": 3335430144,
+      "serialized_transfers": 0,
+      "proactive_writes": 0,
+      "eviction_writes": 705,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "wall1000",
+      "workload": "long",
+      "repeat": 1,
+      "duration_s": 158.63755835400661,
+      "h2d_bytes": 69402624,
+      "d2h_bytes": 3571986432,
+      "serialized_transfers": 0,
+      "proactive_writes": 722,
+      "eviction_writes": 0,
+      "overlap_ms": 0.66796875
+    },
+    {
+      "group": "nooffload",
+      "workload": "long",
+      "repeat": 2,
+      "duration_s": 155.25790827799938,
+      "h2d_bytes": 0,
+      "d2h_bytes": 0,
+      "serialized_transfers": 0,
+      "proactive_writes": 0,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nooverlap",
+      "workload": "long",
+      "repeat": 2,
+      "duration_s": 156.62362115900032,
+      "h2d_bytes": 68382720,
+      "d2h_bytes": 3584950272,
+      "serialized_transfers": 495,
+      "proactive_writes": 725,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nowritethrough",
+      "workload": "long",
+      "repeat": 2,
+      "duration_s": 163.14472252500127,
+      "h2d_bytes": 188743680,
+      "d2h_bytes": 3306455040,
+      "serialized_transfers": 0,
+      "proactive_writes": 0,
+      "eviction_writes": 698,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "wall1000",
+      "workload": "long",
+      "repeat": 2,
+      "duration_s": 154.82629662498948,
+      "h2d_bytes": 93917184,
+      "d2h_bytes": 3591168000,
+      "serialized_transfers": 0,
+      "proactive_writes": 728,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nooffload",
+      "workload": "long",
+      "repeat": 3,
+      "duration_s": 153.63893769000424,
+      "h2d_bytes": 0,
+      "d2h_bytes": 0,
+      "serialized_transfers": 0,
+      "proactive_writes": 0,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nooverlap",
+      "workload": "long",
+      "repeat": 3,
+      "duration_s": 157.89726174098905,
+      "h2d_bytes": 75632640,
+      "d2h_bytes": 3527454720,
+      "serialized_transfers": 492,
+      "proactive_writes": 716,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "nowritethrough",
+      "workload": "long",
+      "repeat": 3,
+      "duration_s": 164.5710294500168,
+      "h2d_bytes": 216428544,
+      "d2h_bytes": 3358113792,
+      "serialized_transfers": 0,
+      "proactive_writes": 0,
+      "eviction_writes": 711,
+      "overlap_ms": 0.0
+    },
+    {
+      "group": "wall1000",
+      "workload": "long",
+      "repeat": 3,
+      "duration_s": 156.9541716009844,
+      "h2d_bytes": 82059264,
+      "d2h_bytes": 3559845888,
+      "serialized_transfers": 0,
+      "proactive_writes": 723,
+      "eviction_writes": 0,
+      "overlap_ms": 0.0
+    }
+  ],
+  "passed": true,
+  "median_observed_overlap_ms": 0.66796875,
+  "matching_serial_group": true
+}
