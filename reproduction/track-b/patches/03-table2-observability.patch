@@ -1,0 +1,65 @@
+--- a/python/sglang/srt/managers/cache_controller.py
++++ b/python/sglang/srt/managers/cache_controller.py
+@@ -23,6 +23,7 @@
+ 
+ import torch
+ 
++from sglang.srt.track_b_trace import emit as _tb_event
+ from sglang.srt.mem_cache.hicache_storage import (
+     HiCacheStorageConfig,
+     HiCacheStorageExtraInfo,
+@@ -724,6 +725,8 @@
+             if device_indices.is_cuda:
+                 device_indices.record_stream(self.write_stream)
+ 
++        _tb_event("d2h", tokens=len(device_indices), bytes=len(device_indices) * self.mem_pool_host.size_per_token,
++                  serialized=self._repro_serial_kv_io)
+         self.ack_write_queue.append(HiCacheAck(start_event, finish_event, op.node_ids))
+         self._register_write_ack(finish_event, op)
+ 
+@@ -809,6 +812,8 @@
+                 node_ids=op.node_ids,
+             )
+         )
++        _tb_event("h2d", tokens=len(device_indices), bytes=len(device_indices) * self.mem_pool_host.size_per_token,
++                  serialized=self._repro_serial_kv_io)
+         self._register_load_ack(producer_event.finish_event, op)
+         return producer_id
+ 
+--- a/python/sglang/srt/mem_cache/hiradix_cache.py
++++ b/python/sglang/srt/mem_cache/hiradix_cache.py
+@@ -12,6 +12,7 @@
+ 
+ import torch
+ 
++from sglang.srt.track_b_trace import emit as _tb_event
+ from sglang.srt.environ import envs
+ from sglang.srt.managers.cache_controller import HiCacheController, PrefetchOperation
+ from sglang.srt.mem_cache.base_prefix_cache import (
+@@ -642,6 +643,7 @@
+         else:
+             return 0
+ 
++        _tb_event("host_backup", write_back=write_back, tokens=len(host_indices))
+         return len(host_indices)
+ 
+     def write_backup_storage(self, node: TreeNode):
+--- /dev/null
++++ b/python/sglang/srt/track_b_trace.py
+@@ -0,0 +1,16 @@
++"""Optional per-rank JSONL mechanism trace for functional tests."""
++import json
++import os
++import time
++
++PREFIX = os.getenv("TOKENFLOW_TRACK_B_TRACE")
++_stream = None
++
++
++def emit(event, **values):
++    global _stream
++    if not PREFIX:
++        return
++    if _stream is None:
++        _stream = open(f"{PREFIX}.{os.getpid()}.jsonl", "a", buffering=1)
++    _stream.write(json.dumps({"event": event, "t": time.monotonic(), **values}) + "\n")
