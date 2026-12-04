@@ -246,6 +246,7 @@ _KV_OFFLOAD_POLICY_DEBUG_LOG = get_bool_env_var("SGLANG_KV_OFFLOAD_POLICY_DEBUG_
 # [repro variant, default off] wall-clock buffer decay + interval in ms (paper semantics of Δt)
 _REPRO_WALLCLOCK_DECAY = get_bool_env_var("SGLANG_REPRO_WALLCLOCK_DECAY")
 _ENABLE_SYNC_CACHE = get_bool_env_var("SGLANG_ENABLE_SYNC_CACHE")
+_REPRO_DIAG_BUFFER_PRIORITY = get_bool_env_var("SGLANG_REPRO_DIAG_BUFFER_PRIORITY")
 
 _is_npu = is_npu()
 
@@ -1025,6 +1026,14 @@ class Scheduler(
                     + (-next_buffer) / max(output_speed, 1e-6)
                 )
             self.offload_request_buffer_tokens[rid] = next_buffer
+        if _repro_trace.ENABLED and current_tick % 10 == 0 and self.offload_request_buffer_tokens:
+            _repro_trace.trace(
+                "buffer", tick=current_tick, elapsed_model_s=round(elapsed, 4),
+                buffer={k: round(v, 1) for k, v in self.offload_request_buffer_tokens.items()},
+                rebuffer={k: round(v, 2) for k, v in self.offload_request_rebuffer_times.items()},
+                running=[r.rid for r in self.running_batch.reqs],
+                prio={r.rid: r.priority for r in list(self.running_batch.reqs) + list(self.waiting_queue)},
+            )
 
     def _gc_kv_offload_request_state(self) -> None:
         if self.offload_reschedule_policy is None:
@@ -2553,6 +2562,14 @@ class Scheduler(
                 if req.rid in decision.request_objectives:
                     req.priority = decision.request_objectives[req.rid]
 
+        if _REPRO_DIAG_BUFFER_PRIORITY:
+            # [repro diagnostic, off by default, NOT the official policy] paper-intent priority: a request
+            # with more buffered playback (seconds) is less urgent. Higher value = served first.
+            for req in list(self.running_batch.reqs) + list(self.waiting_queue):
+                buf = self.offload_request_buffer_tokens.get(req.rid, 0.0)
+                spd = max(self.offload_request_output_speeds.get(req.rid, 1.0), 1e-6)
+                req.priority = -max(buf, 0.0) / spd
+
         # Reorder waiting queue: resume list first, then remaining.
         waiting_set = set(self.waiting_queue)
         seen_waiting: Set[Req] = set()
@@ -2676,10 +2693,17 @@ class Scheduler(
                     self.running_batch.batch_is_full = True
 
             if self.running_batch.batch_is_full:
-                if (
-                    not self.enable_priority_preemption
-                    or not adder.preempt_to_schedule(req, self.server_args)
-                ):
+                _ok = self.enable_priority_preemption and adder.preempt_to_schedule(
+                    req, self.server_args
+                )
+                if _repro_trace.ENABLED:
+                    _repro_trace.trace(
+                        "batch_full", tick=self.schedule_tick, rid=req.rid, prio=req.priority,
+                        preempt_enabled=bool(self.enable_priority_preemption), preempted=bool(_ok),
+                        running_prio=sorted(r.priority for r in self.running_batch.reqs
+                                            if r.priority is not None)[:4],
+                    )
+                if not _ok:
                     break
 
             if self.enable_hicache_storage:
@@ -2703,6 +2727,12 @@ class Scheduler(
                 running_loras.add(req.lora_id)
 
             if res != AddReqResult.CONTINUE:
+                if _repro_trace.ENABLED:
+                    _repro_trace.trace(
+                        "admit_stop", tick=self.schedule_tick, reason=str(res.name), rid=req.rid,
+                        prio=req.priority, n_waiting=len(self.waiting_queue),
+                        n_running=len(self.running_batch.reqs), n_admitted=len(adder.can_run_list),
+                    )
                 if res == AddReqResult.NO_TOKEN:
                     if self.enable_hierarchical_cache:
                         # Set batch_is_full after making sure there are requests that can be served
@@ -2818,6 +2848,12 @@ class Scheduler(
             )
             new_available_tokens = self.token_to_kv_pool_allocator.available_size()
             new_token_gained = new_available_tokens - old_available_tokens
+            if _repro_trace.ENABLED:
+                _repro_trace.trace(
+                    "retract", tick=self.schedule_tick, kv_full=bool(kv_full_retract_flag),
+                    victims=[(r.rid, r.priority, len(r.output_ids)) for r in retracted_reqs],
+                    tokens_gained=int(new_token_gained),
+                )
 
             self.num_retracted_reqs = len(retracted_reqs)
             if self.enable_metrics and len(retracted_reqs) > 0:

@@ -19,7 +19,7 @@ def trace(ev: str, **kw):
     if not ENABLED:
         return
     if _f is None:
-        _f = open(f"{_PATH}.{os.getpid()}", "a", buffering=1 << 16)
+        _f = open(f"{_PATH}.{os.getpid()}", "a", buffering=1)  # line-buffered: servers are killed, not closed
     kw["t"] = time.perf_counter()
     kw["ev"] = ev
     _f.write(json.dumps(kw) + "\n")
