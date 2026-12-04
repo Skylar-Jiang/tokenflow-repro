@@ -1,0 +1,37 @@
+{
+  "fixture_sha256": "e43a1e72d73c727f9815694956e86609952e26475eb44d68fb5d09d97dd62399",
+  "cases": {
+    "full": {
+      "completed": 22,
+      "proactive": 63,
+      "eviction_writes": 0,
+      "h2d_bytes": 28274688,
+      "d2h_bytes": 214056960,
+      "fenced": 0
+    },
+    "nooffload": {
+      "completed": 22,
+      "proactive": 0,
+      "eviction_writes": 0,
+      "h2d_bytes": 0,
+      "d2h_bytes": 0,
+      "fenced": 0
+    },
+    "nowritethrough": {
+      "completed": 22,
+      "proactive": 0,
+      "eviction_writes": 50,
+      "h2d_bytes": 47124480,
+      "d2h_bytes": 179281920,
+      "fenced": 0
+    },
+    "nooverlap": {
+      "completed": 22,
+      "proactive": 62,
+      "eviction_writes": 0,
+      "h2d_bytes": 34566144,
+      "d2h_bytes": 207790080,
+      "fenced": 66
+    }
+  }
+}
