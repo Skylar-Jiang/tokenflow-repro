@@ -1,0 +1,3 @@
+{"cap": "memtight", "label": "tf_iv50", "system": "tokenflow_iv50", "extra_args": "", "max_running": 128,
+ "max_total_tokens": 11000, "mem_frac": "0.45", "hicache_gb": 16, "gpu_id": 1,
+ "phases": "8@0:512/1200,8@12:512/400", "seed": 2026, "model": "/dev/shm/jlj_tokenflow/Meta-Llama-3-8B-Instruct", "host": "ubuntu-System-Product-Name", "date": "2026-12-05T01:29:12+08:00"}

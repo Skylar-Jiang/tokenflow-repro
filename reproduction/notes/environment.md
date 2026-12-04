@@ -54,7 +54,7 @@ pinned H2D 19.0 GB/s, D2H 18.9 GB/s (PCIe Gen4 x16); pinned small tensor → CUD
 | piecewise CUDA graph (prefill) | enabled | **forced off** (`disable_piecewise_cuda_graph=True`) | disable for all systems (`--disable-piecewise-cuda-graph`) |
 | decode CUDA graph | on | on | same |
 | priority scheduling / preemption | off | forced on inside the scheduler (server_args still prints False) | inherent to TokenFlow |
-| hicache write policy | n/a | `write_through` (forced by SyncCache) | inherent |
+| hicache write policy | n/a | `write_through` (HiCache default; SyncCache would force it but is off unless `SGLANG_ENABLE_SYNC_CACHE=1`, not set in our runs) | inherent |
 | radix cache | on | on (required) | same |
 | defaults on the 48 GB card | chunked_prefill 4096, cuda_graph_max_bs 32 | same | pin `--chunked-prefill-size 2048` (B, C) / `-1` (A) and `--cuda-graph-max-bs 24` = 24 GB-card defaults |
 

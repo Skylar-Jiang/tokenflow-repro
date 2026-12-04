@@ -42,6 +42,7 @@ def playback(chunks, t_first, speed, horizon=None):
     times = np.array([c[0] for c in chunks]) - base
     counts = np.array([c[1] for c in chunks], dtype=float)
     played, t, stall, n_stall = 0.0, 0.0, 0.0, 0
+    stalls = []  # (start, end) in absolute time
     seg = []  # (t_start, played_at_start, playing?) segments for buffer reconstruction
     i = 0
     total = counts[-1]
@@ -65,6 +66,7 @@ def playback(chunks, t_first, speed, horizon=None):
             if t_next - t > 0.02:  # ignore sub-20 ms jitter
                 stall += t_next - t
                 n_stall += 1
+                stalls.append((t + base, t_next + base))
             seg.append((t, played, False))
             t = t_next
     seg.append((t, played, False))
@@ -83,7 +85,9 @@ def playback(chunks, t_first, speed, horizon=None):
         k = np.searchsorted(times, tq - base, side="right") - 1
         return counts[k] if k >= 0 else 0.0
 
-    return stall, n_stall, (lambda tq: gen_at(tq) - played_at(tq))
+    buf_fn = lambda tq: gen_at(tq) - played_at(tq)  # noqa: E731
+    buf_fn.stalls = stalls
+    return stall, n_stall, buf_fn
 
 
 def analyse_rep(d, rep, ev_all):
@@ -130,10 +134,17 @@ def analyse_rep(d, rep, ev_all):
                 times = np.array([c[0] for c in r["chunks"]])
                 after = times[times > e["t"]]
                 before = times[times <= e["t"]]
-                pause = float(after[0] - before[-1]) if len(after) and len(before) else np.nan
+                # longest token gap starting around the event (tokens generated just before the event can
+                # arrive ~30 ms after it, so the first post-event gap is not necessarily the pause)
+                win = times[(times >= e["t"] - 0.2) & (times <= e["t"] + 120)]
+                if len(win) > 1:
+                    j = int(np.argmax(np.diff(win)))
+                    pause, gap_end = float(win[j + 1] - win[j]), float(win[j + 1])
+                else:
+                    pause, gap_end = np.nan, e["t"]
                 b_tok = float(buf(e["t"])) if e["t"] >= t_first else 0.0
-                # did the client buffer run dry before the victim's next token?
-                dry = b_tok / r["output_speed"] < (after[0] - e["t"]) if len(after) else True
+                # rebuffered = the client playback stalls between the event and the resumption
+                dry = any(s1 > e["t"] and s0 < gap_end for s0, s1 in buf.stalls)
                 victims.append(dict(kind=k, rid=rid, t=e["t"] - t0, by=e.get("by"),
                                     by_priority=e.get("by_priority"), victim_priority=v[1], output_tokens=v[2],
                                     client_buffer_tokens=b_tok, client_buffer_s=b_tok / r["output_speed"],
