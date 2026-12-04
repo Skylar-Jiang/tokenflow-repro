@@ -2587,6 +2587,14 @@ class Scheduler(
 
         self.waiting_queue = ordered_waiting
 
+    def _repro_trace_batch_full(self, req: Req, preempted: bool) -> None:
+        # [repro] count-limit admission check and whether priority preemption made room
+        _repro_trace.trace(
+            "batch_full", tick=self.schedule_tick, rid=req.rid, prio=req.priority,
+            preempt_enabled=bool(self.enable_priority_preemption), preempted=preempted,
+            running_prio=sorted(r.priority for r in self.running_batch.reqs if r.priority is not None)[:4],
+        )
+
     def _get_new_batch_prefill_raw(
         self, prefill_delayer_single_pass: Optional[PrefillDelayerSinglePassExecutor]
     ) -> Optional[ScheduleBatch]:
@@ -2693,18 +2701,15 @@ class Scheduler(
                     self.running_batch.batch_is_full = True
 
             if self.running_batch.batch_is_full:
-                _ok = self.enable_priority_preemption and adder.preempt_to_schedule(
-                    req, self.server_args
-                )
-                if _repro_trace.ENABLED:
-                    _repro_trace.trace(
-                        "batch_full", tick=self.schedule_tick, rid=req.rid, prio=req.priority,
-                        preempt_enabled=bool(self.enable_priority_preemption), preempted=bool(_ok),
-                        running_prio=sorted(r.priority for r in self.running_batch.reqs
-                                            if r.priority is not None)[:4],
-                    )
-                if not _ok:
+                if (
+                    not self.enable_priority_preemption
+                    or not adder.preempt_to_schedule(req, self.server_args)
+                ):
+                    if _repro_trace.ENABLED:
+                        self._repro_trace_batch_full(req, False)
                     break
+                if _repro_trace.ENABLED:
+                    self._repro_trace_batch_full(req, True)
 
             if self.enable_hicache_storage:
                 prefetch_done = self.tree_cache.check_prefetch_progress(req.rid)
