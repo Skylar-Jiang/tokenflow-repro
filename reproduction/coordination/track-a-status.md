@@ -24,6 +24,13 @@ P0 — Table 2 ablation on 8B (long burst, 80 × 1024/2048, 20 tok/s), running o
 `sglang_chunked` as references, 3 reps each. Uses Track B's adaptation + host-eviction fix (unmodified scripts).
 Results → `notes/table2_8b.md`.
 
+## Queued on the lab server (GPU1, started 2026-12-05 01:58, `scripts/track_a_overnight.sh`, log `logs/overnight_1205.log`)
+1. Table 2 (running) → 2. P1 Andes + same-GPU SGLang/TokenFlow references, 4 workloads × 3 reps →
+3. Andes on the Fig. 6 harness → 4. P2 Fig. 19 mixed rates (3 systems × 3 reps) → 5. Fig. 22 Δt 0.5/1/1.5 s and
+Fig. 23 conservativeness 1/2/20 (Track B paper-buffer TokenFlow, burst short/long × 3 reps) → 6. Track B
+hysteresis / aging / combined on 8B. Guards: GPU1 ≥ 26 GB free to start, host ≥ 25 GB available per run; all servers
+stopped and `/dev/shm` copies removed at the end. Results: `results/table2_gpu1`, `results/p2_gpu1`, `results/fig6_v2`.
+
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)
    followed the README and ran **without** it; Track B sets it everywhere. Report which mode each number uses.
