@@ -1,0 +1,82 @@
+{
+  "control": {
+    "completed": 5,
+    "preemptions": 1,
+    "h2d_bytes": 0,
+    "d2h_bytes": 102629376,
+    "preemption_handler_ms": [
+      4.640684999998257
+    ],
+    "victim_next_client_token_ms": [
+      648.9545280000044
+    ],
+    "hyst_holds": 0,
+    "wall_starts": 0,
+    "p99_ttft_s": 0.35271301972000285,
+    "worst_ttft_s": 0.354037531000003,
+    "oldest_completion_s": 7.489312151999997,
+    "max_client_gap_s": 1.143227409000005,
+    "mean_rebuffer_s": 0.02630054060000191,
+    "incumbent_jain": 0.9980149109462587
+  },
+  "hysteresis": {
+    "completed": 5,
+    "preemptions": 1,
+    "h2d_bytes": 0,
+    "d2h_bytes": 102629376,
+    "preemption_handler_ms": [
+      4.016986999999972
+    ],
+    "victim_next_client_token_ms": [
+      642.1157219999998
+    ],
+    "hyst_holds": 0,
+    "wall_starts": 0,
+    "p99_ttft_s": 0.18739320091999218,
+    "worst_ttft_s": 0.18847214899999187,
+    "oldest_completion_s": 7.235667768999988,
+    "max_client_gap_s": 1.2446201749999943,
+    "mean_rebuffer_s": 0.013690790599997626,
+    "incumbent_jain": 0.9979250563926425
+  },
+  "aging": {
+    "completed": 5,
+    "preemptions": 1,
+    "h2d_bytes": 0,
+    "d2h_bytes": 102629376,
+    "preemption_handler_ms": [
+      3.754753000009714
+    ],
+    "victim_next_client_token_ms": [
+      640.4508999999905
+    ],
+    "hyst_holds": 0,
+    "wall_starts": 0,
+    "p99_ttft_s": 0.3667962172000125,
+    "worst_ttft_s": 0.3679715400000134,
+    "oldest_completion_s": 7.036333431999992,
+    "max_client_gap_s": 0.9304865880000079,
+    "mean_rebuffer_s": 0.02852484279999885,
+    "incumbent_jain": 0.9977309184494242
+  },
+  "wall": {
+    "completed": 5,
+    "preemptions": 1,
+    "h2d_bytes": 0,
+    "d2h_bytes": 102629376,
+    "preemption_handler_ms": [
+      4.166593000007879
+    ],
+    "victim_next_client_token_ms": [
+      677.1232950000012
+    ],
+    "hyst_holds": 0,
+    "wall_starts": 5,
+    "p99_ttft_s": 0.19648928776000843,
+    "worst_ttft_s": 0.19750236600000903,
+    "oldest_completion_s": 7.506129797,
+    "max_client_gap_s": 1.320913078000018,
+    "mean_rebuffer_s": 0.014098865999994815,
+    "incumbent_jain": 0.9981024002110284
+  }
+}

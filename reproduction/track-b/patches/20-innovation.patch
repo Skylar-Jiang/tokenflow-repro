@@ -1,0 +1,210 @@
+diff --git a/python/sglang/srt/managers/cache_controller.py b/python/sglang/srt/managers/cache_controller.py
+index 4edccc6..5bd53cf 100644
+--- a/python/sglang/srt/managers/cache_controller.py
++++ b/python/sglang/srt/managers/cache_controller.py
+@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Dict, List, NamedTuple, Optional, Set, Tuple
+ 
+ import torch
+ 
++from sglang.srt.track_b_trace import emit as _tb_event
+ from sglang.srt.mem_cache.hicache_storage import (
+     HiCacheStorageConfig,
+     HiCacheStorageExtraInfo,
+@@ -716,6 +717,7 @@ class HiCacheController:
+             if device_indices.is_cuda:
+                 device_indices.record_stream(self.write_stream)
+ 
++        _tb_event("d2h", bytes=len(device_indices)*self.mem_pool_host.size_per_token)
+         self.ack_write_queue.append(HiCacheAck(start_event, finish_event, op.node_ids))
+         self._register_write_ack(finish_event, op)
+ 
+@@ -796,6 +798,7 @@ class HiCacheController:
+                 node_ids=op.node_ids,
+             )
+         )
++        _tb_event("h2d", bytes=len(device_indices)*self.mem_pool_host.size_per_token)
+         self._register_load_ack(producer_event.finish_event, op)
+         return producer_id
+ 
+diff --git a/python/sglang/srt/managers/schedule_policy.py b/python/sglang/srt/managers/schedule_policy.py
+index 1265e50..6d7e93c 100644
+--- a/python/sglang/srt/managers/schedule_policy.py
++++ b/python/sglang/srt/managers/schedule_policy.py
+@@ -2,6 +2,10 @@ from __future__ import annotations
+ 
+ import logging
+ 
++import time
++
++from sglang.srt.track_b_trace import emit as _tb_event
++from sglang.srt import track_b_controls as _tb
+ from sglang.srt.managers.prefill_delayer import PrefillDelayerSinglePassExecutor
+ from sglang.srt.mem_cache.base_prefix_cache import DecLockRefParams
+ from sglang.srt.utils import get_bool_env_var
+@@ -687,10 +691,11 @@ class SchedulePolicy:
+     def _sort_by_priority_and_fcfs(
+         waiting_queue: List[Req], priority_sign: int
+     ) -> None:
+-        """Sorts the waiting queue based on the request priority then received titmestamp."""
++        """Sort by effective priority and then arrival time."""
++        now = time.monotonic() if _tb.AGING else 0.0
+         waiting_queue.sort(
+             key=lambda x: (
+-                x.priority * priority_sign,
++                x.priority * priority_sign - (_tb.bonus(x.time_stats.wait_queue_entry_time, now) if now else 0.0),
+                 x.time_stats.wait_queue_entry_time,
+             )
+         )
+@@ -1261,9 +1266,15 @@ class PrefillAdder:
+             + min(req.sampling_params.max_new_tokens, CLIP_MAX_NEW_TOKENS)
+             - self.rem_total_tokens
+         )
++        preempt_start = time.monotonic()
++        incoming_bonus = _tb.bonus(req.time_stats.wait_queue_entry_time, preempt_start)
+         for running_req in sorted_valid_running_reqs:
+             # Priority difference needs to meet the threshold to be preemptible.
+-            priority_diff = (req.priority - running_req.priority) * (-priority_sign)
++            priority_diff = (req.priority - running_req.priority) * (-priority_sign) + incoming_bonus
++            threshold = self.priority_scheduling_preemption_threshold
++            if _tb.MARGIN and threshold < priority_diff <= threshold + _tb.MARGIN:
++                _tb_event("hysteresis_hold", incoming=req.rid, incumbent=running_req.rid, gap=priority_diff)
++                break
+ 
+             if priority_diff > self.priority_scheduling_preemption_threshold:
+                 preemptible_reqs.append(running_req)
+@@ -1296,4 +1307,7 @@ class PrefillAdder:
+                 keep_indices.append(i)
+         self.running_batch.filter_batch(keep_indices=keep_indices)
+         self.preempt_list.extend(preemptible_reqs)
++        _tb_event("priority_preempt", incoming=req.rid, victims=[r.rid for r in preemptible_reqs],
++                  incoming_priority=req.priority, victim_priorities=[r.priority for r in preemptible_reqs],
++                  margin=_tb.MARGIN, handler_ms=(time.monotonic()-preempt_start)*1000)
+         return True
+diff --git a/python/sglang/srt/managers/scheduler.py b/python/sglang/srt/managers/scheduler.py
+index d4550fe..efe271d 100644
+--- a/python/sglang/srt/managers/scheduler.py
++++ b/python/sglang/srt/managers/scheduler.py
+@@ -25,6 +25,8 @@ from dataclasses import dataclass
+ from http import HTTPStatus
+ from typing import Any, Deque, Dict, List, Optional, Set, Tuple, Union
+ 
++from sglang.srt.track_b_trace import emit as _tb_event
++from sglang.srt import track_b_controls as _tb
+ from sglang.srt.utils.common import suppress_noisy_warnings
+ 
+ suppress_noisy_warnings()
+@@ -942,6 +944,9 @@ class Scheduler(
+         self.offload_request_output_speeds: Dict[str, float] = {}
+         self.offload_request_rebuffer_times: Dict[str, float] = {}
+         self.last_kv_offload_buffer_decay_tick: int = 0
++        if (_tb.WALL or _tb.AGING or _tb.MARGIN) and self.server_args.tp_size != 1:
++            raise ValueError("Track B clock-based controls currently require TP=1")
++        self._tb_buffer_clock = _tb.BufferClock()
+         self.offload_reschedule_policy = None
+         if self.server_args.kv_offload_policy != "default":
+             self.offload_reschedule_policy = create_offload_reschedule_policy(
+@@ -981,8 +986,18 @@ class Scheduler(
+         if self.offload_reschedule_policy is None or token_count <= 0:
+             return
+         self._ensure_kv_offload_request_state(req)
++        if _tb.WALL:
++            now=time.monotonic()
++            if req.rid not in self._tb_buffer_clock.last:
++                _tb_event("wall_buffer_start", rid=req.rid, rate=self.offload_request_output_speeds[req.rid])
++            self._tb_buffer_clock.start(req.rid,now)
++            self._tb_advance(req.rid,now)
+         self.offload_request_buffer_tokens[req.rid] += float(token_count)
+ 
++    def _tb_advance(self, rid, now):
++        self._tb_buffer_clock.advance(rid, now, self.offload_request_output_speeds[rid],
++            self.offload_request_buffer_tokens, self.offload_request_rebuffer_times)
++
+     def _decay_kv_offload_request_buffers(self) -> None:
+         """Decay buffer tokens by one tick.
+ 
+@@ -993,6 +1008,11 @@ class Scheduler(
+         """
+         if self.offload_reschedule_policy is None:
+             return
++        if _tb.WALL:
++            now=time.monotonic()
++            for rid in self._tb_buffer_clock.last:
++                self._tb_advance(rid,now)
++            return
+         current_tick = self.schedule_tick
+         elapsed_ticks = current_tick - self.last_kv_offload_buffer_decay_tick
+         if elapsed_ticks <= 0:
+@@ -1029,6 +1049,7 @@ class Scheduler(
+                 self.offload_request_buffer_tokens.pop(rid, None)
+                 self.offload_request_output_speeds.pop(rid, None)
+                 self.offload_request_rebuffer_times.pop(rid, None)
++                self._tb_buffer_clock.last.pop(rid,None)
+ 
+     def init_soft_watchdog(self, server_args: ServerArgs):
+         if (x := server_args.soft_watchdog_timeout) is not None:
+diff --git a/python/sglang/srt/track_b_controls.py b/python/sglang/srt/track_b_controls.py
+new file mode 100644
+index 0000000..5440b4a
+--- /dev/null
++++ b/python/sglang/srt/track_b_controls.py
+@@ -0,0 +1,38 @@
++"""Independent experimental scheduling controls for a single scheduler rank."""
++import math
++import os
++
++def option(name):
++    value = float(os.getenv(name, "0"))
++    if not math.isfinite(value) or value < 0:
++        raise ValueError(f"{name} must be finite and nonnegative")
++    return value
++
++MARGIN = option("SGLANG_TB_HYSTERESIS_MARGIN")
++AGING = option("SGLANG_TB_AGING_PER_S")
++MAX_AGING = option("SGLANG_TB_AGING_CAP")
++WALL = os.getenv("SGLANG_TB_WALL_BUFFER") == "1"
++
++
++def bonus(entered, now):
++    return min(MAX_AGING, AGING * max(0.0, now - entered)) if entered else 0.0
++
++
++class BufferClock:
++    """Start at first production. Account each interval once, including stalls."""
++
++    def __init__(self):
++        self.last = {}
++
++    def advance(self, rid, now, rate, buffers, stalls):
++        last = self.last.get(rid)
++        if last is None:
++            return
++        elapsed = max(0., now-last)
++        balance = max(0., buffers[rid])-elapsed*rate
++        buffers[rid] = max(0.,balance)
++        stalls[rid] += max(0.,-balance)/rate
++        self.last[rid] = max(last,now)
++
++    def start(self, rid, now):
++        self.last.setdefault(rid,now)
+diff --git a/python/sglang/srt/track_b_trace.py b/python/sglang/srt/track_b_trace.py
+new file mode 100644
+index 0000000..6bb2c97
+--- /dev/null
++++ b/python/sglang/srt/track_b_trace.py
+@@ -0,0 +1,16 @@
++"""Optional per-rank JSONL mechanism trace for functional tests."""
++import json
++import os
++import time
++
++PREFIX = os.getenv("TOKENFLOW_TRACK_B_TRACE")
++_stream = None
++
++
++def emit(event, **values):
++    global _stream
++    if not PREFIX:
++        return
++    if _stream is None:
++        _stream = open(f"{PREFIX}.{os.getpid()}.jsonl", "a", buffering=1)
++    _stream.write(json.dumps({"event": event, "t": time.monotonic(), **values}) + "\n")
