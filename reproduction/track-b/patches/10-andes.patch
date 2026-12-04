@@ -1,0 +1,729 @@
+diff --git a/python/sglang/srt/andes_adapter.py b/python/sglang/srt/andes_adapter.py
+new file mode 100644
+index 0000000..d54833d
+--- /dev/null
++++ b/python/sglang/srt/andes_adapter.py
+@@ -0,0 +1,102 @@
++"""Connect the published Andes QoE tracker and selector to SGLang admission."""
++import os
++import time
++
++from sglang.srt.track_b_trace import emit
++from sglang.srt.andes_reference.knapsack_solver import KnapSack
++from sglang.srt.andes_reference.qoe_tracker import QoETracker
++
++ENABLED = os.environ.get("SGLANG_REPRO_ANDES") == "1"
++
++
++class Candidate:
++    def __init__(self, req, arrival, target_rate):
++        self.req = req
++        self.arrival = arrival
++        prompt = len(req.origin_input_ids)
++        sla = {"ttft": max(1.0, prompt / 5000), "latency": 1 / target_rate, "output_length": -1}
++        self.tracker = QoETracker(sla, prompt)
++
++    def observe(self, now):
++        old = len(self.tracker.token_timestamp)
++        for _ in range(len(self.req.output_ids) - old):
++            self.tracker.add(now - self.arrival)
++
++    def get_len(self):
++        return len(self.req.origin_input_ids) + len(self.req.output_ids)
++
++    def get_slack(self, now):
++        return self.tracker.get_slack(now - self.arrival)
++
++    def get_value(self, now, token_latency, delta_t, running):
++        return self.tracker.get_value(now - self.arrival, token_latency, delta_t, running)
++
++
++class Controller:
++    def __init__(self, capacity):
++        block = 16
++        self.solver = KnapSack(block_size=block, total_available_blocks=capacity // block)
++        self.items = {}
++        self.next_decision = 0.0
++
++    def step(self, scheduler):
++        now = time.monotonic()
++        active = [r for r in scheduler.running_batch.reqs if not r.finished()]
++        pending = scheduler.waiting_queue
++        observed = {}
++        for req in [*active, *pending]:
++            candidate = self.items.get(req.rid)
++            if candidate is None:
++                entered = req.time_stats.wait_queue_entry_time or now
++                rate = scheduler._resolve_kv_offload_output_speed(req)
++                candidate = Candidate(req, min(entered, now), rate)
++            observed[req.rid] = candidate
++            candidate.observe(now)
++        changed = any(req.rid not in self.items for req in pending)
++        self.items = observed
++        if not pending or (now < self.next_decision and not changed):
++            return
++        self.next_decision = now + 0.5
++        # Current GPU occupancy excludes freely evictable radix pages.
++        _, usage, _, _ = scheduler._get_token_info()
++        start = time.perf_counter()
++        waiting = [observed[r.rid] for r in pending]
++        running = [observed[r.rid] for r in active]
++        slots = scheduler.max_running_requests
++        pressure = usage >= 0.9 or len(running) >= slots
++        cap = self.solver.total_available_blocks
++        block = self.solver.get_context_block
++        latency, horizon = self.solver.token_latency, self.solver.delta_t
++        items = running + waiting
++        running_set = set(running)
++        scores = {c: c.get_value(now, latency, horizon, c in running_set) / block(c)
++                  for c in items}
++        slacks = sorted(c.get_slack(now) for c in items)
++        overhead = self.solver.unit_overhead * sum(map(block, items)) / len(items)
++        budget = max(0, int(slacks[int(self.solver.percentile_to_sacrifice * len(items))] // overhead))
++        reconsider = set(sorted(running, key=scores.get)[:budget]) if pressure else set()
++        selected = [c for c in running if c not in reconsider]
++        free = cap - sum(map(block, selected))
++        for item in sorted(waiting + [c for c in running if c in reconsider],
++                           key=scores.get, reverse=True):
++            needed = block(item)
++            if len(selected) < slots and needed <= free:
++                selected.append(item)
++                free -= needed
++        admitted = [c for c in selected if c not in running_set]
++        chosen = set(admitted)
++        victims = {c.req.rid for c in running if c not in selected} if admitted else set()
++        order = admitted + [c for c in sorted(waiting, key=scores.get, reverse=True) if c not in chosen]
++        for rank, candidate in enumerate(order):
++            req = candidate.req
++            req.priority = float(len(order) - rank)
++            req._andes_victim = False
++            req._andes_can_replace = candidate in chosen and bool(victims)
++        for req in active:
++            req._andes_victim = req.rid in victims
++            req.priority = -1.0 if req._andes_victim else float(len(order) + 1)
++        scheduler.waiting_queue = [c.req for c in order]
++        emit("andes_plan", waiting=len(waiting), running=len(running), occupancy=usage,
++             pressure=pressure, refiner_budget=budget, slots=slots,
++             proposed_victims=sorted(victims), selected=[c.req.rid for c in admitted],
++             decision_ms=(time.perf_counter() - start) * 1000)
+diff --git a/python/sglang/srt/andes_reference/LICENSE b/python/sglang/srt/andes_reference/LICENSE
+new file mode 100644
+index 0000000..57bc88a
+--- /dev/null
++++ b/python/sglang/srt/andes_reference/LICENSE
+@@ -0,0 +1,202 @@
++                                 Apache License
++                           Version 2.0, January 2004
++                        http://www.apache.org/licenses/
++
++   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++   1. Definitions.
++
++      "License" shall mean the terms and conditions for use, reproduction,
++      and distribution as defined by Sections 1 through 9 of this document.
++
++      "Licensor" shall mean the copyright owner or entity authorized by
++      the copyright owner that is granting the License.
++
++      "Legal Entity" shall mean the union of the acting entity and all
++      other entities that control, are controlled by, or are under common
++      control with that entity. For the purposes of this definition,
++      "control" means (i) the power, direct or indirect, to cause the
++      direction or management of such entity, whether by contract or
++      otherwise, or (ii) ownership of fifty percent (50%) or more of the
++      outstanding shares, or (iii) beneficial ownership of such entity.
++
++      "You" (or "Your") shall mean an individual or Legal Entity
++      exercising permissions granted by this License.
++
++      "Source" form shall mean the preferred form for making modifications,
++      including but not limited to software source code, documentation
++      source, and configuration files.
++
++      "Object" form shall mean any form resulting from mechanical
++      transformation or translation of a Source form, including but
++      not limited to compiled object code, generated documentation,
++      and conversions to other media types.
++
++      "Work" shall mean the work of authorship, whether in Source or
++      Object form, made available under the License, as indicated by a
++      copyright notice that is included in or attached to the work
++      (an example is provided in the Appendix below).
++
++      "Derivative Works" shall mean any work, whether in Source or Object
++      form, that is based on (or derived from) the Work and for which the
++      editorial revisions, annotations, elaborations, or other modifications
++      represent, as a whole, an original work of authorship. For the purposes
++      of this License, Derivative Works shall not include works that remain
++      separable from, or merely link (or bind by name) to the interfaces of,
++      the Work and Derivative Works thereof.
++
++      "Contribution" shall mean any work of authorship, including
++      the original version of the Work and any modifications or additions
++      to that Work or Derivative Works thereof, that is intentionally
++      submitted to Licensor for inclusion in the Work by the copyright owner
++      or by an individual or Legal Entity authorized to submit on behalf of
++      the copyright owner. For the purposes of this definition, "submitted"
++      means any form of electronic, verbal, or written communication sent
++      to the Licensor or its representatives, including but not limited to
++      communication on electronic mailing lists, source code control systems,
++      and issue tracking systems that are managed by, or on behalf of, the
++      Licensor for the purpose of discussing and improving the Work, but
++      excluding communication that is conspicuously marked or otherwise
++      designated in writing by the copyright owner as "Not a Contribution."
++
++      "Contributor" shall mean Licensor and any individual or Legal Entity
++      on behalf of whom a Contribution has been received by Licensor and
++      subsequently incorporated within the Work.
++
++   2. Grant of Copyright License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      copyright license to reproduce, prepare Derivative Works of,
++      publicly display, publicly perform, sublicense, and distribute the
++      Work and such Derivative Works in Source or Object form.
++
++   3. Grant of Patent License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      (except as stated in this section) patent license to make, have made,
++      use, offer to sell, sell, import, and otherwise transfer the Work,
++      where such license applies only to those patent claims licensable
++      by such Contributor that are necessarily infringed by their
++      Contribution(s) alone or by combination of their Contribution(s)
++      with the Work to which such Contribution(s) was submitted. If You
++      institute patent litigation against any entity (including a
++      cross-claim or counterclaim in a lawsuit) alleging that the Work
++      or a Contribution incorporated within the Work constitutes direct
++      or contributory patent infringement, then any patent licenses
++      granted to You under this License for that Work shall terminate
++      as of the date such litigation is filed.
++
++   4. Redistribution. You may reproduce and distribute copies of the
++      Work or Derivative Works thereof in any medium, with or without
++      modifications, and in Source or Object form, provided that You
++      meet the following conditions:
++
++      (a) You must give any other recipients of the Work or
++          Derivative Works a copy of this License; and
++
++      (b) You must cause any modified files to carry prominent notices
++          stating that You changed the files; and
++
++      (c) You must retain, in the Source form of any Derivative Works
++          that You distribute, all copyright, patent, trademark, and
++          attribution notices from the Source form of the Work,
++          excluding those notices that do not pertain to any part of
++          the Derivative Works; and
++
++      (d) If the Work includes a "NOTICE" text file as part of its
++          distribution, then any Derivative Works that You distribute must
++          include a readable copy of the attribution notices contained
++          within such NOTICE file, excluding those notices that do not
++          pertain to any part of the Derivative Works, in at least one
++          of the following places: within a NOTICE text file distributed
++          as part of the Derivative Works; within the Source form or
++          documentation, if provided along with the Derivative Works; or,
++          within a display generated by the Derivative Works, if and
++          wherever such third-party notices normally appear. The contents
++          of the NOTICE file are for informational purposes only and
++          do not modify the License. You may add Your own attribution
++          notices within Derivative Works that You distribute, alongside
++          or as an addendum to the NOTICE text from the Work, provided
++          that such additional attribution notices cannot be construed
++          as modifying the License.
++
++      You may add Your own copyright statement to Your modifications and
++      may provide additional or different license terms and conditions
++      for use, reproduction, or distribution of Your modifications, or
++      for any such Derivative Works as a whole, provided Your use,
++      reproduction, and distribution of the Work otherwise complies with
++      the conditions stated in this License.
++
++   5. Submission of Contributions. Unless You explicitly state otherwise,
++      any Contribution intentionally submitted for inclusion in the Work
++      by You to the Licensor shall be under the terms and conditions of
++      this License, without any additional terms or conditions.
++      Notwithstanding the above, nothing herein shall supersede or modify
++      the terms of any separate license agreement you may have executed
++      with Licensor regarding such Contributions.
++
++   6. Trademarks. This License does not grant permission to use the trade
++      names, trademarks, service marks, or product names of the Licensor,
++      except as required for reasonable and customary use in describing the
++      origin of the Work and reproducing the content of the NOTICE file.
++
++   7. Disclaimer of Warranty. Unless required by applicable law or
++      agreed to in writing, Licensor provides the Work (and each
++      Contributor provides its Contributions) on an "AS IS" BASIS,
++      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++      implied, including, without limitation, any warranties or conditions
++      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++      PARTICULAR PURPOSE. You are solely responsible for determining the
++      appropriateness of using or redistributing the Work and assume any
++      risks associated with Your exercise of permissions under this License.
++
++   8. Limitation of Liability. In no event and under no legal theory,
++      whether in tort (including negligence), contract, or otherwise,
++      unless required by applicable law (such as deliberate and grossly
++      negligent acts) or agreed to in writing, shall any Contributor be
++      liable to You for damages, including any direct, indirect, special,
++      incidental, or consequential damages of any character arising as a
++      result of this License or out of the use or inability to use the
++      Work (including but not limited to damages for loss of goodwill,
++      work stoppage, computer failure or malfunction, or any and all
++      other commercial damages or losses), even if such Contributor
++      has been advised of the possibility of such damages.
++
++   9. Accepting Warranty or Additional Liability. While redistributing
++      the Work or Derivative Works thereof, You may choose to offer,
++      and charge a fee for, acceptance of support, warranty, indemnity,
++      or other liability obligations and/or rights consistent with this
++      License. However, in accepting such obligations, You may act only
++      on Your own behalf and on Your sole responsibility, not on behalf
++      of any other Contributor, and only if You agree to indemnify,
++      defend, and hold each Contributor harmless for any liability
++      incurred by, or claims asserted against, such Contributor by reason
++      of your accepting any such warranty or additional liability.
++
++   END OF TERMS AND CONDITIONS
++
++   APPENDIX: How to apply the Apache License to your work.
++
++      To apply the Apache License to your work, attach the following
++      boilerplate notice, with the fields enclosed by brackets "[]"
++      replaced with your own identifying information. (Don't include
++      the brackets!)  The text should be enclosed in the appropriate
++      comment syntax for the file format. We also recommend that a
++      file or class name and description of purpose be included on the
++      same "printed page" as the copyright notice for easier
++      identification within third-party archives.
++
++   Copyright [yyyy] [name of copyright owner]
++
++   Licensed under the Apache License, Version 2.0 (the "License");
++   you may not use this file except in compliance with the License.
++   You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++   Unless required by applicable law or agreed to in writing, software
++   distributed under the License is distributed on an "AS IS" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++   See the License for the specific language governing permissions and
++   limitations under the License.
++
+diff --git a/python/sglang/srt/andes_reference/__init__.py b/python/sglang/srt/andes_reference/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/python/sglang/srt/andes_reference/knapsack_solver.py b/python/sglang/srt/andes_reference/knapsack_solver.py
+new file mode 100644
+index 0000000..b8cce15
+--- /dev/null
++++ b/python/sglang/srt/andes_reference/knapsack_solver.py
+@@ -0,0 +1,160 @@
++from typing import Optional, Literal
++from collections import deque
++import time
++from functools import lru_cache 
++
++class KnapSack():
++    def __init__(self, 
++                 block_size = int, 
++                 total_available_blocks = int, 
++                 solver: Literal['greedy', 'dp'] = 'greedy',
++                 delta_t: int = 10,
++                 ) -> None:
++        
++        if solver == 'dp':
++            self.solver_func = KnapSack._dp_knapsack
++        elif solver == 'greedy':
++            self.solver_func = KnapSack._greedy_knapsack
++        else:
++            raise ValueError(f"Solver {self.solver} is not supported")
++
++        self.delta_t = delta_t
++        self.block_size = block_size 
++        self.total_available_blocks = total_available_blocks 
++        self.token_latency = 0.02
++        self.max_num_preempt = 1
++        self.unit_overhead = 3/90000 * self.block_size
++        self.percentile_to_sacrifice = 0.1
++
++    def pick_requests(self, running, waiting, swapped): 
++        # Helper functions to get context block for list and individual requests
++        def get_context_block_list(requests):
++            return [get_context_block(r) for r in requests]
++        
++        @lru_cache(maxsize=150)
++        def get_context_block(request):
++            return round((request.get_len() + 1) / self.block_size + 0.5)
++        
++        if not waiting and not swapped:
++            return running
++        # Convert input lists to mutable lists (if not already)
++        running = list(running)
++        waiting = list(waiting)
++        swapped = list(swapped)
++        now = time.monotonic()
++
++        # ============ online preemption ==============
++        context_block_list = get_context_block_list(running + waiting + swapped) 
++        num_req = len(running) + len(waiting) + len(swapped)
++        slack_list = [r.get_slack(now) for r in running + waiting + swapped]
++        index = int(self.percentile_to_sacrifice * num_req)
++        slack_list = sorted(slack_list)
++        threshold_value = slack_list[index]
++        overhead_per_request = self.unit_overhead * sum(context_block_list) / num_req
++        self.max_num_preempt = int( threshold_value // overhead_per_request) 
++        if self.max_num_preempt < 1:
++            return running + waiting + swapped
++
++        # ============ online preemption ============== 
++        run_value_list = [r.get_value(now, self.token_latency, self.delta_t, True) / get_context_block(r) for r in running] 
++        pause_value_list = [r.get_value(now, self.token_latency, self.delta_t, False) / get_context_block(r) for r in waiting + swapped]
++        threshold_value = max(pause_value_list, default=1)
++        maybe_preempt = [(i, r) for i, r in enumerate(running) if run_value_list[i] <= threshold_value ][:self.max_num_preempt]
++
++        # Use set for efficient index checking when keeping non-preempted running items
++        preempt_indices = {i for i, _ in maybe_preempt}
++        keep_running_idx = [i for i, _ in enumerate(running) if i not in preempt_indices]
++        keep_running = [r for i, r in enumerate(running) if i not in preempt_indices]
++        running = [r for _, r in maybe_preempt]
++ 
++        available_blocks = self.total_available_blocks - sum([context_block_list[i] for i in keep_running_idx])
++        context_block_list = [context_block_list[i] for i in preempt_indices] + context_block_list[-len(waiting + swapped):]
++        value_list = [run_value_list[i] for i in preempt_indices] + pause_value_list 
++        _, best_plan = self.solver_func(available_blocks, context_block_list, value_list)
++        return [(running + waiting + swapped)[i] for i in best_plan] + keep_running
++
++    def get_context_block(self, request):
++        return round((request.get_len() + 1) / self.block_size + 0.5)
++
++    def schedule_requests(self, budget, running, waiting, swapped, utilization, latency_function):
++        # TODO: consider budget
++        if utilization < 0.9:
++            # # sort by value
++            now = time.monotonic()
++            waiting = sorted(waiting, key=lambda x: x.get_value(now, self.token_latency, self.delta_t, False)/self.get_context_block(x), reverse=True)
++            return deque(waiting), deque(swapped), deque()
++        
++        new_running = self.pick_requests(running, waiting, swapped)
++        seq_to_admit = [r for r in new_running if r in waiting]
++        seq_to_swap_in = [r for r in new_running if r in swapped]
++        seq_to_evict = [r for r in running if r not in new_running]
++        
++        return deque(seq_to_admit), deque(seq_to_swap_in), deque(seq_to_evict)
++
++    @staticmethod
++    def _greedy_knapsack(capacity: int,  weights: list, values: list) -> tuple:
++        """
++        Greedy algorithm for the fractional knapsack problem.
++
++        Args:
++        capacity (int): Maximum weight the knapsack can carry.
++        weights (list): List of weights of the items.
++        values (list): List of values of the items.
++
++        Returns:
++        tuple: Total value of the picked items and the list of indices of the picked items.
++        """
++        # Calculate value-to-weight ratio and sort items by this ratio in descending order
++        items = [(v / w, w, v, i) for i, (v, w) in enumerate(zip(values, weights))]
++        items.sort(reverse=True, key=lambda x: x[0]) 
++        current_weight = current_value = 0
++        picked_items = [] 
++        for _, weight, value, index in items:
++            if current_weight + weight <= capacity:  
++                current_weight += weight
++                current_value += value
++                picked_items.append(index)
++            else:
++                # if current_weight / capacity < 0.9:
++                #     continue
++                # else:
++                break
++        return current_value, picked_items
++
++    @staticmethod
++    def _dp_knapsack(capacity: int, weights: list, values: list) -> tuple:
++        """
++        Dynamic programming solution for the 0/1 Knapsack problem.
++
++        Args:
++        capacity (int): Maximum weight the knapsack can carry.
++        weights (list): List of weights of the items.
++        values (list): List of values of the items.
++
++        Returns:
++        tuple: Maximum value of the picked items and the list of indices of the picked items.
++        """
++        n = len(weights)
++        # dp[i][w] will store the maximum value with the first i items and weight limit w
++        dp = [[0] * (capacity + 1) for _ in range(n + 1)]
++        
++        # Fill the dp array
++        for i in range(1, n + 1):
++            for w in range(capacity + 1):
++                if weights[i - 1] <= w:  # if the current item can fit in the remaining weight
++                    dp[i][w] = max(dp[i - 1][w], dp[i - 1][w - weights[i - 1]] + values[i - 1])
++                else:
++                    dp[i][w] = dp[i - 1][w]
++        
++        # Traceback to find the items to include in the knapsack
++        picked_items = []
++        w = capacity
++        for i in range(n, 0, -1):
++            if dp[i][w] != dp[i - 1][w]:  # Item i-1 is included
++                picked_items.append(i - 1)
++                w -= weights[i - 1]
++        
++        # The maximum value is stored in dp[n][capacity]
++        max_value = dp[n][capacity]
++        return max_value, picked_items[::-1]
++
+diff --git a/python/sglang/srt/andes_reference/qoe_tracker.py b/python/sglang/srt/andes_reference/qoe_tracker.py
+new file mode 100644
+index 0000000..58e968a
+--- /dev/null
++++ b/python/sglang/srt/andes_reference/qoe_tracker.py
+@@ -0,0 +1,135 @@
++class ServiceTracker():
++    def __init__(self, qoe_required: dict = None):
++        pass
++
++    def add(self, time_stamp):
++        pass
++
++    def get_priority(self, time_stamp: float, running: bool) -> float:
++        pass
++
++    def get_QoE(self, token_timestamp: list) -> float:
++        pass
++
++    def activate_status(self, time_stamp: float):
++        pass
++    
++    def can_be_preempted(self) -> bool:
++        pass
++
++class QoETracker(ServiceTracker):
++    def __init__(self, qoe_required: dict,  prompt_len: int = 0, obj_func: str = 'avg'):
++        self.buffer_size = 0
++        self.qoe_required = qoe_required
++        self.prompt_len = prompt_len
++        self.display_rate = 1 / self.qoe_required['latency']
++        self.buffer_size_list = [0]
++        self.last_time = self.qoe_required['ttft']
++        self.token_timestamp = [] # offset to 0  
++        self.ttft_penalty = 1
++        self.value = None
++        if obj_func == 'avg':
++            self.obj_func = AvgQoEOptimizer(qoe_required)
++        elif obj_func == 'min':
++            self.obj_func = MinQoEOptimizer(qoe_required)
++        else:
++            raise ValueError(f"Unsupported objective function: {obj_func}") 
++            
++    def add(self, time_stamp):   
++        self.token_timestamp.append(time_stamp) 
++ 
++    def get_value(self, cur_time: float, token_latency: float, delta_t: float, running: bool = False) -> float:
++        # return 10 if self.preemption_times and running or len(self.token_timestamp) > 500 \
++        #          else self.obj_func.get_value(self.token_timestamp, cur_time, token_latency, delta_t, running)
++        # return 10 if len(self.token_timestamp) > 500 \
++        #          else self.obj_func.get_value(self.token_timestamp, cur_time, token_latency, delta_t, running)
++
++        return self.obj_func.get_value(self.token_timestamp, cur_time, token_latency, delta_t, running)
++
++    def get_QoE(self, token_timestamp: list = None, buffer_size_list: tuple = None, predict: bool = False) -> float:
++        # TODO: add current time
++        if not token_timestamp:
++            token_timestamp = self.token_timestamp
++        
++        s_gap = 0
++        y = list(range(len(token_timestamp)))
++        expected_timeline = [yi * self.qoe_required['latency'] + self.qoe_required['ttft'] for yi in y]
++        
++        user_ts = token_timestamp[0]
++
++        for i in range( len(token_timestamp)):
++            s_gap += max(user_ts - expected_timeline[i], 0)
++            user_ts = max(token_timestamp[i], user_ts + self.qoe_required['latency'])
++        s_target = (2 * user_ts - 2*self.qoe_required['ttft'] - len(token_timestamp) * self.qoe_required['latency']) * len(token_timestamp)  / 2
++        return min(1, 1- s_gap / s_target)
++
++    def analyze_QoE(self, token_timestamp: list) -> float: 
++        return self.get_QoE(token_timestamp)
++    
++    def get_slack(self, cur_time: float) -> float:
++        response_len = len(self.token_timestamp)  
++        expected_ts = response_len * self.qoe_required['latency'] + self.qoe_required['ttft']
++        return expected_ts - cur_time
++    
++class QoEOptimizer():
++    def __init__(self, qoe_required) -> None:
++        self.qoe_required = qoe_required 
++        self.display_rate = 1 / self.qoe_required['latency']
++        self.recorded_value = 1
++    
++    def cal_qoe_serve(self, token_timestamp, cur_time: float, token_latency: float, delta_t: float) -> float:
++        pass
++                      
++
++    def cal_qoe_preempt(self, token_timestamp, cur_time: float,  delta_t: float = None) -> float:
++        pass
++
++    def get_value(self, token_timestamp, cur_time: float, token_latency: float, delta_t: float, running: bool = True ) -> float:
++        pass
++
++ 
++class AvgQoEOptimizer(QoEOptimizer):  
++    def get_value(self, token_timestamp, cur_time: float, token_latency: float, delta_t: float, running: bool = False) -> float:
++        expected_response_len = (cur_time + delta_t) * self.display_rate
++        length = len(token_timestamp) 
++
++        if length > 0 and token_timestamp[-1] < self.qoe_required['ttft'] + length * self.qoe_required['latency']:
++            qoe_serve = 1
++        else:
++            actual_response_len = length + delta_t / max(self.qoe_required['latency'], token_latency)
++            qoe_serve = min(1, (actual_response_len / expected_response_len) ** 2)
++
++        if length == 0:
++            qoe_preempt = (cur_time + delta_t ) <= self.qoe_required['ttft']  
++        elif expected_response_len <= length:
++            qoe_preempt = 1
++        else:
++            qoe_preempt =  1 - ((expected_response_len - length) / expected_response_len) ** 2
++        return (qoe_serve - qoe_preempt) * (1 + running*0.1)
++
++ 
++class MinQoEOptimizer(QoEOptimizer):  
++    def get_value(self, token_timestamp, cur_time: float, token_latency: float, delta_t: float, running: bool = False) -> float:
++        if self.recorded_value == 0:
++            return 0
++
++        length = len(token_timestamp) 
++        # check if there is hope
++        if length == 0 and cur_time > self.qoe_required['ttft']:
++            self.recorded_value = 0
++            return 0
++        elif length > 0 and (cur_time - self.qoe_required['ttft']) * self.display_rate > length:
++            self.recorded_value = 0
++            return 0
++
++        expected_response_len = (cur_time + delta_t) * self.display_rate
++        # still have hope
++        if length == 0:
++            qoe_preempt = (cur_time + delta_t ) <= self.qoe_required['ttft']  
++        elif expected_response_len <= length:
++            qoe_preempt = 1
++        else:
++            qoe_preempt =  1 - ((expected_response_len - length) / expected_response_len) ** 2
++
++        return 1 - qoe_preempt
++
+diff --git a/python/sglang/srt/managers/schedule_policy.py b/python/sglang/srt/managers/schedule_policy.py
+index 1265e50..4a46b1d 100644
+--- a/python/sglang/srt/managers/schedule_policy.py
++++ b/python/sglang/srt/managers/schedule_policy.py
+@@ -2,6 +2,8 @@ from __future__ import annotations
+ 
+ import logging
+ 
++from sglang.srt import andes_adapter as _andes
++from sglang.srt.track_b_trace import emit as _tb_event
+ from sglang.srt.managers.prefill_delayer import PrefillDelayerSinglePassExecutor
+ from sglang.srt.mem_cache.base_prefix_cache import DecLockRefParams
+ from sglang.srt.utils import get_bool_env_var
+@@ -1232,6 +1234,8 @@ class PrefillAdder:
+         Preempt running requests to serve the new request if the priority threshold is met and token count sum is verified.
+         Returns True if preemption was committed, and the new request can be scheduled.
+         """
++        if _andes.ENABLED and not getattr(req, "_andes_can_replace", False):
++            return False
+         # Iterate running requests to find preemptible requests
+         priority_sign = 1 if server_args.schedule_low_priority_values_first else -1
+ 
+@@ -1245,6 +1249,7 @@ class PrefillAdder:
+             r
+             for r in self.running_batch.reqs
+             if r not in self.preempt_list and not r.finished()
++            and (not _andes.ENABLED or getattr(r, "_andes_victim", False))
+         )
+ 
+         sorted_valid_running_reqs = sorted(
+@@ -1277,8 +1282,15 @@ class PrefillAdder:
+ 
+         # Check max token count limit can be met
+         if len(preemptible_reqs) == 0 or min_tokens_to_remove > 0:
++            if _andes.ENABLED:
++                _tb_event("andes_rejected", by=req.rid, shortfall=max(0, min_tokens_to_remove),
++                          eligible=len(preemptible_reqs))
+             return False
+ 
++        if _andes.ENABLED:
++            _tb_event("andes_preempt", by=req.rid, victims=[r.rid for r in preemptible_reqs],
++                      recompute_prefix_tokens=sum(len(r.origin_input_ids) + len(r.output_ids)
++                                                  for r in preemptible_reqs))
+         # Preempt running requests. Release allocated resources for immediate usage.
+         preemptible_reqs = set(preemptible_reqs)
+         keep_indices = []
+diff --git a/python/sglang/srt/managers/scheduler.py b/python/sglang/srt/managers/scheduler.py
+index d4550fe..c731d4b 100644
+--- a/python/sglang/srt/managers/scheduler.py
++++ b/python/sglang/srt/managers/scheduler.py
+@@ -25,6 +25,8 @@ from dataclasses import dataclass
+ from http import HTTPStatus
+ from typing import Any, Deque, Dict, List, Optional, Set, Tuple, Union
+ 
++from sglang.srt import andes_adapter as _andes
++from sglang.srt.track_b_trace import emit as _tb_event
+ from sglang.srt.utils.common import suppress_noisy_warnings
+ 
+ suppress_noisy_warnings()
+@@ -2402,6 +2404,10 @@ class Scheduler(
+         return ret
+ 
+     def _maybe_apply_offload_reschedule_policy(self, trigger_point: str) -> None:
++        if _andes.ENABLED:
++            if not hasattr(self, "_andes_controller"):
++                self._andes_controller = _andes.Controller(self.max_total_num_tokens)
++            self._andes_controller.step(self)
+         if self.offload_reschedule_policy is None:
+             return
+         # If no decode batch between two consecutive offload reschedules,
+@@ -2649,6 +2655,10 @@ class Scheduler(
+                 if len(adder.can_run_list) >= self.req_to_token_pool.available_size():
+                     self.running_batch.batch_is_full = True
+ 
++            if _andes.ENABLED and getattr(req, "_andes_can_replace", False):
++                req.init_next_round_input(self.tree_cache)
++                if adder.preempt_to_schedule(req, self.server_args):
++                    self.running_batch.batch_is_full = False
+             if self.running_batch.batch_is_full:
+                 if (
+                     not self.enable_priority_preemption
+diff --git a/python/sglang/srt/track_b_trace.py b/python/sglang/srt/track_b_trace.py
+new file mode 100644
+index 0000000..6bb2c97
+--- /dev/null
++++ b/python/sglang/srt/track_b_trace.py
+@@ -0,0 +1,16 @@
++"""Optional per-rank JSONL mechanism trace for functional tests."""
++import json
++import os
++import time
++
++PREFIX = os.getenv("TOKENFLOW_TRACK_B_TRACE")
++_stream = None
++
++
++def emit(event, **values):
++    global _stream
++    if not PREFIX:
++        return
++    if _stream is None:
++        _stream = open(f"{PREFIX}.{os.getpid()}.jsonl", "a", buffering=1)
++    _stream.write(json.dumps({"event": event, "t": time.monotonic(), **values}) + "\n")

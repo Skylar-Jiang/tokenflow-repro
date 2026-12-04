@@ -1,0 +1,70 @@
+{
+  "completed": 5,
+  "trigger_tokens": 650,
+  "trigger": {
+    "progress": {
+      "warm-0": 650,
+      "warm-3": 650,
+      "warm-2": 650,
+      "warm-1": 650
+    },
+    "offset_s": 2.968463385000007
+  },
+  "plans_with_victims": [
+    {
+      "event": "andes_plan",
+      "t": 305.528219435,
+      "waiting": 1,
+      "running": 4,
+      "occupancy": 0.81787109375,
+      "pressure": true,
+      "refiner_budget": 21,
+      "slots": 4,
+      "proposed_victims": [
+        "warm-1"
+      ],
+      "selected": [
+        "urgent"
+      ],
+      "decision_ms": 0.029785000037918508
+    },
+    {
+      "event": "andes_plan",
+      "t": 306.032206785,
+      "waiting": 1,
+      "running": 4,
+      "occupancy": 0.6895751953125,
+      "pressure": true,
+      "refiner_budget": 136,
+      "slots": 4,
+      "proposed_victims": [
+        "warm-2"
+      ],
+      "selected": [
+        "warm-1"
+      ],
+      "decision_ms": 0.031545000013011304
+    }
+  ],
+  "preemptions": [
+    {
+      "event": "andes_preempt",
+      "t": 305.52830274,
+      "by": "urgent",
+      "victims": [
+        "warm-1"
+      ],
+      "recompute_prefix_tokens": 1675
+    },
+    {
+      "event": "andes_preempt",
+      "t": 306.03238981,
+      "by": "warm-1",
+      "victims": [
+        "warm-2"
+      ],
+      "recompute_prefix_tokens": 1799
+    }
+  ],
+  "rejected": []
+}
