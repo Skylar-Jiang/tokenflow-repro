@@ -1,0 +1,13 @@
+{
+  "burst-smoke": {
+    "requests": 6,
+    "p99_ttft_s": 0.08818416774996933,
+    "p99_rebuffer_s": 0.0,
+    "mean_rebuffer_s": 0.0,
+    "worst_ttft_s": 0.08837356099996896,
+    "raw_tput": 200.6656519556509,
+    "queue_samples": 24,
+    "requests_with_rebuffer": 0,
+    "completed": 6
+  }
+}

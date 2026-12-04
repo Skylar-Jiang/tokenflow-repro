@@ -1,6 +1,9 @@
 """Replay immutable request fixtures and retain SSE token timestamps."""
 import argparse
 import asyncio
+import hashlib
+import math
+import re
 import json
 from pathlib import Path
 import time
@@ -9,7 +12,7 @@ import aiohttp
 import numpy as np
 
 
-async def request(session, url, row, origin, records):
+async def request(session, url, row, origin, records, on_token=None):
     target = origin + row["arrival_offset_s"]
     await asyncio.sleep(max(0.0, target - time.perf_counter()))
     start = time.perf_counter()
@@ -56,6 +59,8 @@ async def request(session, url, row, origin, records):
                 record["retractions"].append(meta.get("total_retractions", 0))
                 record["cached_tokens"].append(meta.get("cached_tokens", 0))
                 record["output_len"] = n
+                if on_token is not None:
+                    on_token(row["rid"], n)
                 if meta.get("prompt_tokens") != record["prompt_len"]:
                     raise ValueError(f"Server prompt length {meta.get('prompt_tokens')} != fixture {record['prompt_len']}")
         record["success"] = done and record["output_len"] == row["output_len"] and bool(record["chunks"])
@@ -69,8 +74,51 @@ async def request(session, url, row, origin, records):
     return record
 
 
-async def replay(fixtures, output, base, speed, tag):
+def fingerprint(rows, compression):
+    schedule = [(r["rid"], r["arrival_offset_s"], len(r["input_ids"]),
+                 r["output_len"], r["output_speed"]) for r in rows]
+    return hashlib.sha256(json.dumps([compression,schedule],separators=(",",":")).encode()).hexdigest()
+
+
+async def sample_queues(client, base, origin, cadence, finish, output):
+    patterns = {key:re.compile(r"^sglang:" + name + r"(?:[{].*?[}])? +([^ ]+)$",re.M)
+                for key,name in (("waiting","num_queue_reqs"),("running","num_running_reqs"))}
+    with output.open("x") as out:
+        while True:
+            try:
+                async with client.get(base+"/metrics",timeout=2) as response:
+                    response.raise_for_status()
+                    body=await response.text()
+                values={}
+                for key,pat in patterns.items():
+                    matches=pat.findall(body)
+                    if matches:
+                        values[key]=sum(map(float,matches))
+                if len(values)==2:
+                    out.write(json.dumps(dict(t=time.monotonic()-origin,**values))+"\n")
+                    out.flush()
+            except (aiohttp.ClientError, asyncio.TimeoutError):
+                pass
+            if finish.is_set():
+                break
+            try:
+                await asyncio.wait_for(finish.wait(),cadence)
+            except asyncio.TimeoutError:
+                pass
+
+
+async def replay(fixtures, output, base, speed, tag, compression=1., cadence=0.):
+
     rows = [json.loads(line) for line in fixtures.read_text().splitlines() if line]
+    if not math.isfinite(compression) or compression<=0:
+        raise ValueError("compression must be finite and positive")
+    offsets=[r["arrival_offset_s"] for r in rows]
+    if not rows or any(not math.isfinite(x) or x<0 for x in offsets) or offsets!=sorted(offsets):
+        raise ValueError("fixture offsets must be nonempty and nondecreasing")
+    if len({r["rid"] for r in rows})!=len(rows):
+        raise ValueError("repeated request ID")
+    signature=fingerprint(rows,compression)
+    rows=[dict(r,arrival_offset_s=r["arrival_offset_s"]/compression) for r in rows]
     timeout = aiohttp.ClientTimeout(total=1200)
     async with aiohttp.ClientSession(timeout=timeout, connector=aiohttp.TCPConnector(limit=0)) as client:
         async with client.post(base + "/flush_cache", params={"timeout": 30}) as res:
@@ -78,12 +126,20 @@ async def replay(fixtures, output, base, speed, tag):
                 raise RuntimeError(f"Cache flush failed ({res.status}): {await res.text()}")
         with (output / "requests.jsonl").open("x") as file:
             origin = time.perf_counter()
-            results = await asyncio.gather(*(request(client, base + "/generate", row, origin, file) for row in rows))
-            duration = time.perf_counter() - origin
+            finish=asyncio.Event()
+            sampling=asyncio.create_task(sample_queues(client, base, origin, cadence, finish, output/"queue.jsonl")) if cadence else None
+            try:
+                results = await asyncio.gather(*(request(client, base + "/generate", row, origin, file) for row in rows))
+                duration = time.perf_counter() - origin
+            finally:
+                finish.set()
+                if sampling:
+                    await sampling
     good = [r for r in results if r["success"]]
     ttft = [r["ttft"] for r in good]
     itls = [v for r in good for v in r["itl"]]
-    summary = dict(tag=tag, completed=len(good), num_prompts=len(rows), duration=duration, origin=origin,
+    summary = dict(tag=tag, compression=compression, schedule_sha256=signature,
+                   fixture_sha256=hashlib.sha256(fixtures.read_bytes()).hexdigest(), completed=len(good), num_prompts=len(rows), duration=duration, origin=origin,
                    output_speed=speed, output_throughput=sum(r["output_len"] for r in good)/duration,
                    mean_ttft_ms=1000*float(np.mean(ttft)) if ttft else None,
                    p99_ttft_ms=1000*float(np.quantile(ttft,.99)) if ttft else None,
@@ -102,5 +158,9 @@ if __name__ == "__main__":
     parser.add_argument("url")
     parser.add_argument("tag")
     parser.add_argument("--speed", type=float, default=20)
+    parser.add_argument("--compression",type=float,default=1.)
+    parser.add_argument("--queue-cadence",type=float,default=0.)
     args = parser.parse_args()
-    asyncio.run(replay(args.fixture, args.output, args.url, args.speed, args.tag))
+    if not math.isfinite(args.queue_cadence) or args.queue_cadence<0:
+        parser.error("queue cadence must be nonnegative")
+    asyncio.run(replay(args.fixture, args.output, args.url, args.speed, args.tag,args.compression,args.queue_cadence))

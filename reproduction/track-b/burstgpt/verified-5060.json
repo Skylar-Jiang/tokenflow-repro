@@ -1,0 +1,17 @@
+{
+  "tag": "burst-smoke",
+  "compression": 20.0,
+  "schedule_sha256": "85bc0e1f77f98d2396e980edff45add7f07ba1f06dc4c61c27271e70a292364c",
+  "fixture_sha256": "8d814f33b526ab38be8b30832823650d2cda1b01dc7c9826e55d6d6b06227ebd",
+  "completed": 6,
+  "num_prompts": 6,
+  "duration": 5.810660611999992,
+  "origin": 313.160366096,
+  "output_speed": 20,
+  "output_throughput": 200.6656519556509,
+  "mean_ttft_ms": 55.15182999999032,
+  "p99_ttft_ms": 88.18416774996933,
+  "mean_itl_ms": 4.525938363793187,
+  "p99_itl_ms": 13.182073909991072,
+  "queue_samples": 24
+}
