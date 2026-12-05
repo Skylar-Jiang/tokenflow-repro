@@ -3,7 +3,7 @@
 Owner: Track A. Branch: `repro/track-a-4090` (never force-pushed; `main` untouched).
 Track B (RTX 5060 Laptop / WSL2 / Qwen2.5-0.5B) works on `repro/track-b-development`.
 This file is edited by Track A only; Track B keeps its own file in this directory.
-Last update: 2026-12-05 13:20.
+Last update: 2026-12-05 22:00.
 
 ## Rules followed
 - 8B / RTX 4090 results are never mixed with 0.5B / WSL2 results; every table states model, GPU, KV budget.
@@ -17,18 +17,15 @@ Last update: 2026-12-05 13:20.
 | Fig. 16/17 matrix, 8B, lab (24 GB-equivalent) + HPC (true 24 GB) | burst +10…32 % eff. thpt, Poisson ≈ 0; priority scheduling alone reproduces the gain | `notes/stage4_*.md`, `results/stage4`, `results/hpc4090` | `662873363` |
 | Fig. 18 traces, ablations, Fig. 19/20 | see notes | `notes/stage5_mechanism.md`, `notes/stage6_results.md` | earlier |
 | **Table 2 ablation, 8B, clean** (GPU1 x4, KV 37225, 3 reps) | **not reproduced**: full / w/o offload / w/o write-through / w/o overlap all within ±1.5 % (253 / 250 / 255 / 253 s; paper 66 / 127 / 83 / 74 s). Host tier is used (~60 k reused tokens/run) but saves only seconds; write-back and serial-I/O switches keep the reuse. Overnight +14 % gaps were GPU-sharing artefacts | `notes/table2_8b.md`, `results/table2_clean/` | see git log |
+| **Table 2 on dedicated 24 GB x16 4090** (Paratera job 1925389) | confirms lab: all ablations within −4…0 % of full (266 / 258 / 262 / 255 s); server-to-server spread ~6 % | `notes/table2_8b.md`, `results/hpc_t2/` | see git log |
+| **P1 Andes on 8B** (HPC, 4 workloads × 3) | eff. vs SGLang: burst short +26 %, burst long +2 %, Poisson ≈ 0; official TokenFlow is 2.5–6.5 % above Andes everywhere | `notes/p1p2_8b.md`, `results/hpc_p2/` | see git log |
+| **P2 Fig. 19 / 22 / 23 on 8B** | mixed rates: TF +27 % eff., no rate-aware differentiation; Δt 0.5–1.5 s flat; cons 20 −2…3 % | `notes/p1p2_8b.md`, `results/hpc_p2/`, `results/p2_clean/` | see git log |
 | **P0 buffer-aware preemption check (Fig. 6-style)**, 8 systems × 3 caps × 3 reps = 72 runs | **official TokenFlow never preempts by buffer** (0 preemptions in all official/variant runs); diagnostic buffer priority reproduces Fig. 6 (8 preemptions/run, victims 18 s buffer, 0 rebuffered, late TTFT 13.8 → 0.9 s); memory-path admission never tries preemption | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` | see git log |
 
 ## Current task
-The lab GPU1 clean chain ended 16:28 (2026-12-05). Done clean: Table 2, Track B TokenFlow Δt 1 s baseline and cons20
-(both workloads × 3). cons2: 4/6 runs shared. Not run: Andes matrix, Fig. 19, Δt 0.5/1.5 s, extra Table 2 reps.
-Reason: another tenant took ~20 GB of GPU1 from ~15:00, so the servers OOMed.
-
-Moved to a dedicated, true 24 GB RTX 4090 (Paratera `gpu_4090`, PCIe x16, KV 37,215, HiCache 20 GB), code
-`366f866bf`, script `env/hpc/track_a_hpc_job.sh`:
-- job 1925389 (`MODE=t2`): Table 2, 6 systems × 3 reps → `results/hpc_t2`;
-- job 1925390 (`MODE=p2`): Andes on 4 workloads → Fig. 19 mixed rates → Δt 1 / 0.5 / 1.5 s → `results/hpc_p2`.
-Both started 18:15 CST; the servers came up healthy with the expected KV pool.
+None running. Open items: BurstGPT high-load replay (needs Track B's tool); clean cons-2 burst-long point; clean
+baseline for the Track B extensions on the same platform; optional higher-pressure Table 2 variant.
+HPC spend this round: jobs 1925389 + 1925390 ≈ 11.05 CNY (recorded in `D:esearch-competitions\hpc\jobs.tsv`).
 
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)

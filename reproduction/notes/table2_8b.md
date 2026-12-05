@@ -1,4 +1,4 @@
-# Table 2 ablation on Llama-3-8B (RTX 4090, lab GPU1) — clean run, 2026-12-05
+# Table 2 ablation on Llama-3-8B (RTX 4090) — lab GPU1 (x4) and dedicated Paratera 4090 (x16), 2026-12-05
 
 ## Setup (formal run)
 | item | value |
@@ -30,8 +30,8 @@ Systems (functions in `configs/systems.env`):
 | SGLang (chunked) | 3 | 257.1 ± 0.0 | +1.5 % | 242.5 | 78.1 | 22.3 |
 
 All three full runs, including the two shared ones: 263.0 ± 8.7 s. The shared runs (r1: 1.3 GB, r2: up to 18.5 GB
-foreign process on GPU1 around 11:40–11:50) are 12–17 s slower. Two extra clean reps (r3, r4) are queued
-(`scripts/track_a_clean_fixup.sh`).
+foreign process on GPU1 around 11:40–11:50) are 12–17 s slower. The planned extra lab reps could not run (see the
+dedicated-GPU section below, which replaces them).
 
 Paper Table 2 (completion time): full 66 s, w/o offload 127 s (+92 %), w/o write-through 83 s (+26 %),
 w/o overlap 74 s (+12 %).
@@ -59,7 +59,39 @@ w/o overlap 74 s (+12 %).
 5. **The earlier overnight numbers are wrong.** There, w/o offload +14 % and w/o write-through +14.9 %, but those runs
    shared GPU1 with another tenant's process. They should not be cited.
 
-## Status / next
-- r3/r4 of the full system queued after the clean chain (results appended here).
-- To probe the regime: a higher-pressure variant (smaller KV pool or more requests) where retraction volume rises.
-- A true x16, 24 GB GPU would remove the x4 PCIe caveat for the I/O-sensitive variants.
+## Confirmation on a dedicated, true 24 GB RTX 4090 with PCIe Gen4 x16 (Paratera, job 1925389)
+The extra lab reps (r3/r4) never ran: another tenant took ~20 GB of GPU1 from ~15:00. The whole table was instead
+repeated on an exclusive card.
+
+| item | value |
+| --- | --- |
+| hardware | RTX 4090 24,564 MiB, PCIe Gen4 x16 (from `nvidia-smi`), node exclusive to the job; 0 foreign MiB in every run |
+| config | KV pool 37,215 tokens (`MEM_FRAC=0.875`, cap), HiCache 20 GB; everything else as above |
+| code | `366f866bf` (`REPRO_SRC_COMMIT`); Track B trees rebuilt from it with the unmodified scripts |
+| job | Slurm 1925389, 1 h 52 min, ≈ 4.70 CNY; script `env/hpc/track_a_hpc_job.sh MODE=t2` |
+| data | raw `data_raw_track_a\hpc_trackA_1205.tgz` (sha256 `e627abc9…402df7`); compact `results/hpc_t2/` |
+
+| system | reps | completion (s) | Δ vs full | eff. thpt | mean TTFT (s) | reuse > 100 cached tok (3 reps) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| full (`tokenflow_trackb`) | 3 | 265.9 ± 3.8 | — | 251.6 | 70.4 | 112 prefills, 177 k tok |
+| w/o offload | 3 | 258.3 ± 2.7 | −2.8 % | 253.5 | 67.1 | 16 prefills, 15 k tok |
+| w/o write-through | 3 | 262.4 ± 3.6 | −1.3 % | 256.3 | 69.5 | 115 prefills, 180 k tok |
+| w/o overlap | 3 | 254.8 ± 1.8 | −4.1 % | 254.5 | 68.2 | 114 prefills, 180 k tok |
+| official TokenFlow | 3 | 257.9 ± 3.1 | −3.0 % | 261.9 | 67.4 | 112 prefills, 117 k tok |
+| SGLang (chunked) | 3 | 261.8 ± 0.0 | −1.5 % | 241.2 | 79.5 | 6 prefills, 4 k tok |
+
+Readings:
+- The same picture as on lab GPU1 (PCIe x4). Removing offload, write-through or overlap does **not** make the system
+  slower; every variant is within −4 %…+0 % of full. So the x4 link was not what hid the paper's effect.
+- Sizing the noise: the identical full configuration on a server that first ran `burst_short` (Δt-1 s block in
+  `results/hpc_p2`, job 1925390) finished `burst_long` in 251.0 ± 1.1 s, against 265.9 s here. Differences between
+  server instances are therefore up to ~6 %, larger than any ablation gap. Single-digit percentages in this table are
+  not meaningful.
+- Conclusion for the report: on Llama-3-8B and one 4090, with the README configuration and Track B's ablation
+  switches, Table 2 is not reproduced. The host KV tier is exercised (about 60 k reused tokens per run, ~36
+  retractions per run), but recompute is cheap enough at this scale that avoiding it does not change completion time.
+
+## Next
+- A higher-pressure variant (smaller KV pool or more requests), where retraction volume and recompute cost rise.
+- Ask Track B whether her 0.5B Table 2 runs show the gap; if so, the regime (model size vs. PCIe bandwidth) is the
+  likely explanation.

@@ -17,11 +17,13 @@ lives on the branches `repro/os-course-2026fall` / `repro/track-a-4090` of the p
 | **Fig. 18** token timelines + preemption / KV-migration evidence | done (traced runs) | `notes/stage5_mechanism.md`, `results/stage5/figs/` |
 | Ablation: where does the gain come from? (priority sched. ± preemption, HiCache, active policy) | done (extra, 3 reps) | `notes/stage6_results.md` |
 | Fig. 20 (20/25/30 tok/s), 3 reps | done: +32.0 / +15.7 / +22.8 % eff. thpt (paper ≈ +50 %) | `notes/stage6_results.md` |
-| Fig. 19 multi-rate (40 % 15 tok/s, 60 % 20 tok/s), 1 rep | done: no per-rate differentiation observed | same |
+| Fig. 19 multi-rate (40 % 15 tok/s, 60 % 20 tok/s) | done (1 rep earlier; 3 reps on dedicated 24 GB 4090): TokenFlow +27 % eff., no per-rate differentiation | `notes/p1p2_8b.md` |
 | Wall-clock buffer-decay variant (our labelled modification), 3 reps | done: same as official TokenFlow | same |
-| Table 2 ablation (w/o offload / write-through / overlap) | **not reproduced on 8B** (Track B switches, clean GPU1 x4 runs): all variants within ±1.5 % of full; paper +92/+26/+12 % | `notes/table2_8b.md` |
+| Table 2 ablation (w/o offload / write-through / overlap) | **not reproduced on 8B** (Track B switches; lab GPU1 x4 and dedicated Paratera 4090 x16): all variants within ±1.5 % of full; paper +92/+26/+12 % | `notes/table2_8b.md` |
 | Fig. 22/23 (Δt, buffer conservativeness) | **partly**: Δt via interval 5000 vs 50 ticks; conservativeness flag is a **no-op** in this code | `notes/stage5_mechanism.md` |
-| BurstGPT trace, H200/A6000/Ascend, 32B, production traces, Andes | **not done** (out of scope / not released / hardware) | – |
+| Andes baseline (Track B port, unmodified) | done on 8B, 4 workloads × 3: TokenFlow 2.5–6.5 % above Andes; Andes ≈ TokenFlow gain on burst short | `notes/p1p2_8b.md` |
+| Fig. 22 Δt / Fig. 23 conservativeness (Track B TokenFlow) | done: Δt 0.5–1.5 s flat; cons 20 −2…3 % eff.; cons 2 burst long missing (shared GPU) | `notes/p1p2_8b.md` |
+| BurstGPT trace, H200/A6000/Ascend, 32B, production traces | **not done** (tool not available / not released / hardware) | – |
 | **P0: buffer-aware proactive preemption (Fig. 6-style), 72 traced runs** | done: official TokenFlow never preempts by buffer (objective sign + preemption only at the request-count limit); a diagnostic buffer priority reproduces Fig. 6 | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` |
 | True 24 GB RTX 4090 (Paratera HPC) replication, SGLang vs TokenFlow, 4 workloads × 3 reps | done (48 runs incl. ablation + chunked baseline): burst +13.4 % / +12.2 % eff. thpt, Poisson ≈ 0; SGLang + priority scheduling alone again matches TokenFlow | `notes/stage4_hpc4090.md` |
 

@@ -1,0 +1,3 @@
+#Input tokens: 30513
+#Output tokens: 62248
+trace done: 60/60 ok, total preemptions(retractions)=10, out=requests.jsonl
