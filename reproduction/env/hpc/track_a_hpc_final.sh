@@ -16,6 +16,8 @@ export ANDES2_SRC=$REPRO_ROOT/andes_v2/python
 export TRACKB_TOOLS=$REPRO_ROOT/trackb_tools BURST_FIXTURES=$REPRO_ROOT/burst_fixtures
 export HICACHE_SIZE_GB=20 POISSON_N=200
 unset SGLANG_REPRO_TRACE_FILE SGLANG_KV_OFFLOAD_POLICY_DEBUG_LOG TOKENFLOW_TRACK_B_TRACE
+# per-job port: two gpu_4090 jobs can land on the same node (1926254/1926255 did) and must not share a port
+export PORT=$((30000 + ${SLURM_JOB_ID:-1000} % 5000))
 source "$R/configs/common.env"   # PORT, MODEL_*, ... (job.sbatch overrides MEM_FRAC / MAX_TOTAL_TOKENS first)
 cat TokenFlow/REPRO_SRC_COMMIT; free -g | head -2
 
