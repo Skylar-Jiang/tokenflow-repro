@@ -67,8 +67,9 @@ p1)
   ;;
 burst)
   export RAW_DIR=$REPRO_ROOT/results/hpc_burst; mkdir -p "$RAW_DIR/_servers"
-  for s in ${BURST_SYSTEMS:?}; do
-    bash "$R/scripts/burstgpt_block.sh" "$s" "${BURST_FIXTURES_RUN:?}" "${BURST_REPS:-0 1 2}" "${BURST_COMP:-1}" "${BURST_TAG:-}"
+  # lists are comma-separated (submit.sh passes the command through ssh without quoting)
+  for s in ${BURST_SYSTEMS//,/ }; do
+    bash "$R/scripts/burstgpt_block.sh" "$s" "${BURST_FIXTURES_RUN//,/ }" "$(echo ${BURST_REPS:-0,1,2} | tr , " ")" "${BURST_COMP:-1}" "${BURST_TAG:-}"
   done
   ;;
 esac
