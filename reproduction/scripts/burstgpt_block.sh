@@ -64,7 +64,12 @@ EOF
   tail -c +$((LOG_OFF + 1)) "$SD/server.log" > server.log
   mv replay/requests.jsonl replay/summary.jsonl . 2>/dev/null; rmdir replay 2>/dev/null
   echo "$(date -Is) rc=$rc" > replay_rc.txt
-  (( rc == 0 )) && date -Is > DONE || log "replay rc=$rc for $RUN_ID (kept, no DONE)"
+  # replay.py exits 1 if any stream is incomplete. Keep the run if every fixture request has a record (failures are
+  # counted by the analysis as n_failed and reported); no records at all (e.g. server gone) -> no DONE.
+  nrec=$(grep -c . requests.jsonl 2>/dev/null || echo 0); nfix=$(grep -c . "$FIX")
+  nfail=$(grep -c '"success": false' requests.jsonl 2>/dev/null || echo 0)
+  echo "records=$nrec fixture=$nfix failed=$nfail" >> replay_rc.txt
+  if (( nrec == nfix )) && kill -0 "$SP" 2>/dev/null; then date -Is > DONE; else log "replay incomplete for $RUN_ID (kept, no DONE)"; fi
   tail -1 replay.log | cut -c1-300
 done; done
 bash "$R/scripts/server_ctl.sh" stop "$SD"; gzip -f "$SD/server.log" 2>/dev/null
