@@ -3,7 +3,7 @@
 Owner: Track A. Branch: `repro/track-a-4090` (never force-pushed; `main` untouched).
 Track B (RTX 5060 Laptop / WSL2 / Qwen2.5-0.5B) works on `repro/track-b-development`.
 This file is edited by Track A only; Track B keeps its own file in this directory.
-Last update: 2026-12-05.
+Last update: 2026-12-05 13:20.
 
 ## Rules followed
 - 8B / RTX 4090 results are never mixed with 0.5B / WSL2 results; every table states model, GPU, KV budget.
@@ -16,20 +16,17 @@ Last update: 2026-12-05.
 | --- | --- | --- | --- |
 | Fig. 16/17 matrix, 8B, lab (24 GB-equivalent) + HPC (true 24 GB) | burst +10…32 % eff. thpt, Poisson ≈ 0; priority scheduling alone reproduces the gain | `notes/stage4_*.md`, `results/stage4`, `results/hpc4090` | `662873363` |
 | Fig. 18 traces, ablations, Fig. 19/20 | see notes | `notes/stage5_mechanism.md`, `notes/stage6_results.md` | earlier |
+| **Table 2 ablation, 8B, clean** (GPU1 x4, KV 37225, 3 reps) | **not reproduced**: full / w/o offload / w/o write-through / w/o overlap all within ±1.5 % (253 / 250 / 255 / 253 s; paper 66 / 127 / 83 / 74 s). Host tier is used (~60 k reused tokens/run) but saves only seconds; write-back and serial-I/O switches keep the reuse. Overnight +14 % gaps were GPU-sharing artefacts | `notes/table2_8b.md`, `results/table2_clean/` | see git log |
 | **P0 buffer-aware preemption check (Fig. 6-style)**, 8 systems × 3 caps × 3 reps = 72 runs | **official TokenFlow never preempts by buffer** (0 preemptions in all official/variant runs); diagnostic buffer priority reproduces Fig. 6 (8 preemptions/run, victims 18 s buffer, 0 rebuffered, late TTFT 13.8 → 0.9 s); memory-path admission never tries preemption | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` | see git log |
 
 ## Current task
-P0 — Table 2 ablation on 8B (long burst, 80 × 1024/2048, 20 tok/s), running on lab GPU1 (PCIe x4):
-`tokenflow_trackb` (full), `t2_nooffload`, `t2_nowritethrough`, `t2_nooverlap`, plus official `tokenflow` and
-`sglang_chunked` as references, 3 reps each. Uses Track B's adaptation + host-eviction fix (unmodified scripts).
-Results → `notes/table2_8b.md`.
+Clean re-run chain on lab GPU1 (`scripts/track_a_clean_rerun.sh`, log `logs/clean_1205.log`, started 11:23):
+Table 2 (done) → Track B TokenFlow Δt 1 s baseline + conservativeness 20/2 (burst short/long) → Andes + references on
+4 workloads → Fig. 19 mixed rates → Δt 0.5/1.5 s. Then `scripts/track_a_clean_fixup.sh` adds full-system Table 2 reps
+r3/r4. Every run waits for and logs foreign GPU processes (`gpu_foreign.log`); shared runs are kept but excluded.
 
-## Queued on the lab server (GPU1, started 2026-12-05 01:58, `scripts/track_a_overnight.sh`, log `logs/overnight_1205.log`)
-1. Table 2 (running) → 2. P1 Andes + same-GPU SGLang/TokenFlow references, 4 workloads × 3 reps →
-3. Andes on the Fig. 6 harness → 4. P2 Fig. 19 mixed rates (3 systems × 3 reps) → 5. Fig. 22 Δt 0.5/1/1.5 s and
-Fig. 23 conservativeness 1/2/20 (Track B paper-buffer TokenFlow, burst short/long × 3 reps) → 6. Track B
-hysteresis / aging / combined on 8B. Guards: GPU1 ≥ 26 GB free to start, host ≥ 25 GB available per run; all servers
-stopped and `/dev/shm` copies removed at the end. Results: `results/table2_gpu1`, `results/p2_gpu1`, `results/fig6_v2`.
+The overnight chain (`track_a_overnight.sh`, 111 runs, 0 failures) shared GPU1 with another tenant's process until
+~07:13; its numbers are preliminary only (`results/table2_gpu1`, `results/p2_gpu1` on the server, not in reports).
 
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)
@@ -50,20 +47,21 @@ Full list with line numbers: `notes/p0_preemption_mechanism.md` §4 (I1–I9).
 ## Needs from Track B
 1. A policy patch addressing I1 + I2 (+ I5, I6), behind an env flag, so Track A can run it on 8B with the Fig. 6
    harness and then on the Fig. 16/17 workloads. Track A will not write its own policy (diagnostic switch only).
-2. The Andes adapter as a self-contained patch/system function (currently `source/andes-adapter.diff` has bare file
-   names and no launcher entry) — needed for P1.
+2. (resolved) Andes: `prepare_andes.py` builds a working tree; used unmodified.
 3. The BurstGPT replay tool + trace slice to use for the high-load replay (P1).
 
 ## Patches needed for later experiments
 | experiment | patch | status |
 | --- | --- | --- |
-| Table 2 | Track B `prepare_adaptation.py` + `prepare_ablation.py` (env `SGLANG_REPRO_WRITE_BACK`, `SGLANG_REPRO_SERIAL_KV_IO`) | applied unmodified, running |
-| Andes (P1) | `integration/.../source/andes-adapter.diff` | waiting for launcher-ready version |
+| Table 2 | Track B `prepare_adaptation.py` + `prepare_ablation.py` (env `SGLANG_REPRO_WRITE_BACK`, `SGLANG_REPRO_SERIAL_KV_IO`) | applied unmodified, done |
+| Andes (P1) | Track B `prepare_andes.py` + `andes_adapter.py` (built by `env/build_trackb_adapted.sh`, unmodified) | applied, `system_andes`; Fig. 6 harness done, 4-workload matrix running |
 | Fixed buffer-aware policy | to be provided by Track B | open |
 
 ## Blockers
 - Paratera HPC (true 24 GB, x16) token expired; only the account owner can log in again. Lab GPU0 (x16) busy with
   another tenant, so I/O-sensitive runs currently use GPU1 (x4).
+- GPU1 is not exclusive either: foreign processes appear without notice (overnight until 07:13, 11:40–11:50). A
+  dedicated 24 GB x16 GPU would remove both caveats.
 
 ## Next
-Table 2 analysis → P1 (Andes on 8B when patch ready; BurstGPT high-load replay) → P2 (Fig. 19/22/23 on 8B).
+Analyse clean Andes matrix, Fig. 19, Fig. 22/23 → P1 BurstGPT replay (needs Track B tool) → higher-pressure Table 2 variant.

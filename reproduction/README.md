@@ -19,7 +19,7 @@ lives on the branches `repro/os-course-2026fall` / `repro/track-a-4090` of the p
 | Fig. 20 (20/25/30 tok/s), 3 reps | done: +32.0 / +15.7 / +22.8 % eff. thpt (paper ≈ +50 %) | `notes/stage6_results.md` |
 | Fig. 19 multi-rate (40 % 15 tok/s, 60 % 20 tok/s), 1 rep | done: no per-rate differentiation observed | same |
 | Wall-clock buffer-decay variant (our labelled modification), 3 reps | done: same as official TokenFlow | same |
-| Table 2 ablation (w/o offload / write-through / overlap) | **not done**: no switches in the official code; would need source changes not equivalent to the paper's | – |
+| Table 2 ablation (w/o offload / write-through / overlap) | **not reproduced on 8B** (Track B switches, clean GPU1 x4 runs): all variants within ±1.5 % of full; paper +92/+26/+12 % | `notes/table2_8b.md` |
 | Fig. 22/23 (Δt, buffer conservativeness) | **partly**: Δt via interval 5000 vs 50 ticks; conservativeness flag is a **no-op** in this code | `notes/stage5_mechanism.md` |
 | BurstGPT trace, H200/A6000/Ascend, 32B, production traces, Andes | **not done** (out of scope / not released / hardware) | – |
 | **P0: buffer-aware proactive preemption (Fig. 6-style), 72 traced runs** | done: official TokenFlow never preempts by buffer (objective sign + preemption only at the request-count limit); a diagnostic buffer priority reproduces Fig. 6 | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` |
