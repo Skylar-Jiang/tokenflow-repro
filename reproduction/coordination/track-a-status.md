@@ -20,13 +20,15 @@ Last update: 2026-12-05 13:20.
 | **P0 buffer-aware preemption check (Fig. 6-style)**, 8 systems × 3 caps × 3 reps = 72 runs | **official TokenFlow never preempts by buffer** (0 preemptions in all official/variant runs); diagnostic buffer priority reproduces Fig. 6 (8 preemptions/run, victims 18 s buffer, 0 rebuffered, late TTFT 13.8 → 0.9 s); memory-path admission never tries preemption | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` | see git log |
 
 ## Current task
-Clean re-run chain on lab GPU1 (`scripts/track_a_clean_rerun.sh`, log `logs/clean_1205.log`, started 11:23):
-Table 2 (done) → Track B TokenFlow Δt 1 s baseline + conservativeness 20/2 (burst short/long) → Andes + references on
-4 workloads → Fig. 19 mixed rates → Δt 0.5/1.5 s. Then `scripts/track_a_clean_fixup.sh` adds full-system Table 2 reps
-r3/r4. Every run waits for and logs foreign GPU processes (`gpu_foreign.log`); shared runs are kept but excluded.
+The lab GPU1 clean chain ended 16:28 (2026-12-05). Done clean: Table 2, Track B TokenFlow Δt 1 s baseline and cons20
+(both workloads × 3). cons2: 4/6 runs shared. Not run: Andes matrix, Fig. 19, Δt 0.5/1.5 s, extra Table 2 reps.
+Reason: another tenant took ~20 GB of GPU1 from ~15:00, so the servers OOMed.
 
-The overnight chain (`track_a_overnight.sh`, 111 runs, 0 failures) shared GPU1 with another tenant's process until
-~07:13; its numbers are preliminary only (`results/table2_gpu1`, `results/p2_gpu1` on the server, not in reports).
+Moved to a dedicated, true 24 GB RTX 4090 (Paratera `gpu_4090`, PCIe x16, KV 37,215, HiCache 20 GB), code
+`366f866bf`, script `env/hpc/track_a_hpc_job.sh`:
+- job 1925389 (`MODE=t2`): Table 2, 6 systems × 3 reps → `results/hpc_t2`;
+- job 1925390 (`MODE=p2`): Andes on 4 workloads → Fig. 19 mixed rates → Δt 1 / 0.5 / 1.5 s → `results/hpc_p2`.
+Both started 18:15 CST; the servers came up healthy with the expected KV pool.
 
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)
