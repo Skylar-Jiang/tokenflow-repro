@@ -20,7 +20,9 @@ for f in $FIXES; do for rep in $REPS; do
 SD="$RAW_DIR/_servers/${SYSTEM}${TAG:+_$TAG}_$(date +%H%M%S)"
 log "start server $SYSTEM $TAG"
 bash "$R/scripts/server_ctl.sh" start "$SYSTEM" "$SD" || { bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 3; }
-SP=$(cat "$SD/server.pid"); grep -a -m1 "max_total_num_tokens" "$SD/server.log"
+SP=$(cat "$SD/server.pid")
+grep -a -m1 "max_total_num_tokens" "$SD/server.log" || { log "no KV pool line in our server log -> not our server, abort"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 3; }
+kill -0 "$SP" 2>/dev/null || { log "server process gone -> abort"; exit 3; }
 # warm-up fixture: 8 short requests at t=0 (synthetic ids), then the replay flushes the cache itself
 WARM="$RAW_DIR/_warm.jsonl"
 [[ -f "$WARM" ]] || "$PY" -c "
