@@ -25,8 +25,7 @@ Last update: 2026-12-05 22:00.
 ## Current task
 None running. Open items: BurstGPT high-load replay (needs Track B's tool); clean cons-2 burst-long point; clean
 baseline for the Track B extensions on the same platform; optional higher-pressure Table 2 variant.
-HPC spend this round: jobs 1925389 + 1925390 ≈ 11.05 CNY (recorded in `D:
-esearch-competitions\hpc\jobs.tsv`).
+HPC spend this round: jobs 1925389 + 1925390 ≈ 11.05 CNY (recorded in the shared HPC ledger `research-competitions/hpc/jobs.tsv`).
 
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)
