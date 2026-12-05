@@ -12,7 +12,7 @@ now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 row_prefix="$now	TokenFlow-repro:$DESC	OS-course-TokenFlow	bscc-n56r5"
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$row_prefix" "PENDING" "reserved" \
   "1x RTX 4090; 6 CPU; default 250GB RAM" "$TL" "$cost" "$BAL" "$now (user-confirmed in chat)" "" "" "" "" "$P/logs" >> "$HPC/jobs.tsv"
-jid=$(papp_cloud ssh scxn595@bscc-n56r5 "cd $P && sbatch --parsable --time=$TL TokenFlow/reproduction/env/hpc/job.sbatch $*" 2>/dev/null | grep -E '^[0-9]+$' | tail -1 || true)
+jid=$(papp_cloud ssh scxn595@bscc-n56r5 "cd $P && sbatch --parsable --time=$TL ${SBATCH_EXTRA:-} TokenFlow/reproduction/env/hpc/job.sbatch $*" 2>/dev/null | grep -E '^[0-9]+$' | tail -1 || true)
 if [[ -n "$jid" ]]; then
   sed -i "s#^$now\tTokenFlow-repro:$DESC\(.*\)\tPENDING\treserved#$now\tTokenFlow-repro:$DESC\1\t$jid\tsubmitted#" "$HPC/jobs.tsv"
   echo "submitted $jid (max $cost CNY)"
