@@ -3,7 +3,7 @@
 Owner: Track A. Branch: `repro/track-a-4090` (never force-pushed; `main` untouched).
 Track B (RTX 5060 Laptop / WSL2 / Qwen2.5-0.5B) works on `repro/track-b-development`.
 This file is edited by Track A only; Track B keeps its own file in this directory.
-Last update: 2026-12-05 22:00.
+Last update: 2026-12-06 01:30.
 
 ## Rules followed
 - 8B / RTX 4090 results are never mixed with 0.5B / WSL2 results; every table states model, GPU, KV budget.
@@ -21,11 +21,14 @@ Last update: 2026-12-05 22:00.
 | **P1 Andes on 8B** (HPC, 4 workloads × 3) | eff. vs SGLang: burst short +26 %, burst long +2 %, Poisson ≈ 0; official TokenFlow is 2.5–6.5 % above Andes everywhere | `notes/p1p2_8b.md`, `results/hpc_p2/` | see git log |
 | **P2 Fig. 19 / 22 / 23 on 8B** | mixed rates: TF +27 % eff., no rate-aware differentiation; Δt 0.5–1.5 s flat; cons 20 −2…3 % | `notes/p1p2_8b.md`, `results/hpc_p2/`, `results/p2_clean/` | see git log |
 | **P0 buffer-aware preemption check (Fig. 6-style)**, 8 systems × 3 caps × 3 reps = 72 runs | **official TokenFlow never preempts by buffer** (0 preemptions in all official/variant runs); diagnostic buffer priority reproduces Fig. 6 (8 preemptions/run, victims 18 s buffer, 0 rebuffered, late TTFT 13.8 → 0.9 s); memory-path admission never tries preemption | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` | see git log |
+| **P0 BurstGPT high-load replay on 8B** (paper Fig. 12–15 adaptation; Track B tools 8070c0f unmodified), 2 windows × 5 systems × 3 reps on dedicated HPC 4090s + same-node control | KV 88–98 %, queue up to 46. TokenFlow vs chunked SGLang: window A (long answers) **+12.7 %** eff., all of it from priority scheduling (priority-only +12.1 %); window B (many short answers) **+6 %…+16 %** (node-dependent), priority-only +0…1 %, i.e. buffer-aware priorities matter here. TokenFlow: **0 priority preemptions**; TTFT/rebuffering gains of Fig. 13–15 not reproduced. Andes v2 +13.6 % / +9.0 % | `notes/burstgpt_8b.md`, `results/hpc_burst/` | see git log |
+| **P1 gaps** (HPC, 3 reps) | clean Fig. 23: cons 2 −0.7…−1.5 %, cons 20 −2.9…−3.5 %; hyst150 / aging4 / combined (old `policy_ext`) within ±1.2 % of the same-platform baseline (no effect, policy never preempts); Andes v2 vs TokenFlow (same node) −2.4 % / −0.1 % | `notes/p1p2_8b.md` §5, `results/hpc_p2/` | see git log |
 
 ## Current task
-None running. Open items: BurstGPT high-load replay (needs Track B's tool); clean cons-2 burst-long point; clean
-baseline for the Track B extensions on the same platform; optional higher-pressure Table 2 variant.
-HPC spend this round: jobs 1925389 + 1925390 ≈ 11.05 CNY (recorded in the shared HPC ledger `research-competitions/hpc/jobs.tsv`).
+None running. Final round done (P0 BurstGPT, P1 gaps). Not done: Track B `20-innovation.patch` on 8B, P2 policy-fix
+verification (no fix delivered), optional higher-pressure Table 2.
+HPC spend: jobs 1925389 + 1925390 ≈ 11.05 CNY; final round (jobs 1926086…1926633, incl. invalid/cancelled ones)
+≈ 17.3 CNY. All in the shared ledger `research-competitions/hpc/jobs.tsv`.
 
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)
@@ -47,20 +50,33 @@ Full list with line numbers: `notes/p0_preemption_mechanism.md` §4 (I1–I9).
 1. A policy patch addressing I1 + I2 (+ I5, I6), behind an env flag, so Track A can run it on 8B with the Fig. 6
    harness and then on the Fig. 16/17 workloads. Track A will not write its own policy (diagnostic switch only).
 2. (resolved) Andes: `prepare_andes.py` builds a working tree; used unmodified.
-3. The BurstGPT replay tool + trace slice to use for the high-load replay (P1).
+3. (resolved) BurstGPT replay tool (8070c0f): used unmodified with fixtures built by her `prepare.py`.
+4. **Andes v2 (`10-andes.patch`, 122f7c1) ping-pong on 8B:** in the directed check (`max-running 4`) the urgent request
+   enters in 0.11 s, but then victims cascade warm-3 → warm-2 → warm-1 → warm-0 → warm-2 … every ~0.5 s (10
+   `andes_preempt` events, each recomputing ~1 700 tokens; her 5060 run had 2). A re-admitted incumbent can be
+   chosen as the next victim immediately; some hysteresis / victim-cooldown is needed. Evidence:
+   `results/hpc_burst_calib/runs/andes2_directed/`.
+5. Her new `20-innovation.patch` (`SGLANG_TB_*` env) is a different implementation from the old `policy_ext`
+   (`SGLANG_REPRO_HYSTERESIS_MS` / `AGING_S`) that all our 8B extension runs used. Not run on 8B yet.
+6. Still open: an I1/I2 policy fix (no patch in her branch touches the `paper_v1` objective or memory-path
+   preemption), so the P2 Fig. 6 verification could not be done.
 
 ## Patches needed for later experiments
 | experiment | patch | status |
 | --- | --- | --- |
 | Table 2 | Track B `prepare_adaptation.py` + `prepare_ablation.py` (env `SGLANG_REPRO_WRITE_BACK`, `SGLANG_REPRO_SERIAL_KV_IO`) | applied unmodified, done |
 | Andes (P1) | Track B `prepare_andes.py` + `andes_adapter.py` (built by `env/build_trackb_adapted.sh`, unmodified) | applied, `system_andes`; Fig. 6 harness done, 4-workload matrix running |
-| Fixed buffer-aware policy | to be provided by Track B | open |
+| Andes v2 | Track B `10-andes.patch` (122f7c1) on clean 2f2ec646a, unmodified; plus our bench-only fix 5b308c95e on `bench_serving.py` (client output saving) | done (`system_andes2`) |
+| BurstGPT | Track B `trackb_tools/burstgpt` (8070c0f), unmodified | done |
+| Fixed buffer-aware policy | to be provided by Track B | open (not delivered) |
 
 ## Blockers
-- Paratera HPC (true 24 GB, x16) token expired; only the account owner can log in again. Lab GPU0 (x16) busy with
-  another tenant, so I/O-sensitive runs currently use GPU1 (x4).
-- GPU1 is not exclusive either: foreign processes appear without notice (overnight until 07:13, 11:40–11:50). A
-  dedicated 24 GB x16 GPU would remove both caveats.
+None. HPC pitfalls met in the final round (all handled and recorded in the notes):
+- Two `gpu_4090` jobs can land on one node, so each job derives its own server port.
+- Nodes `wqd10nae09g3` and `wqd10naf06g3` expose a 23 028-MiB 4090 (KV 31 819). A KV-pool guard aborts such runs,
+  and the nodes are excluded.
+- One job's node decoded at half speed (calibration job 1926133). Its data is used for calibration only.
+- Effective throughput on BurstGPT window B differs by ~7 % between nodes for the same config, so compare on one node.
 
 ## Next
-Analyse clean Andes matrix, Fig. 19, Fig. 22/23 → P1 BurstGPT replay (needs Track B tool) → higher-pressure Table 2 variant.
+Final data audit, report writing and delivery (no further scope expansion).

@@ -21,9 +21,13 @@ lives on the branches `repro/os-course-2026fall` / `repro/track-a-4090` of the p
 | Wall-clock buffer-decay variant (our labelled modification), 3 reps | done: same as official TokenFlow | same |
 | Table 2 ablation (w/o offload / write-through / overlap) | **not reproduced on 8B** (Track B switches; lab GPU1 x4 and dedicated Paratera 4090 x16): all variants within ±1.5 % of full; paper +92/+26/+12 % | `notes/table2_8b.md` |
 | Fig. 22/23 (Δt, buffer conservativeness) | **partly**: Δt via interval 5000 vs 50 ticks; conservativeness flag is a **no-op** in this code | `notes/stage5_mechanism.md` |
-| Andes baseline (Track B port, unmodified) | done on 8B, 4 workloads × 3: TokenFlow 2.5–6.5 % above Andes; Andes ≈ TokenFlow gain on burst short | `notes/p1p2_8b.md` |
-| Fig. 22 Δt / Fig. 23 conservativeness (Track B TokenFlow) | done: Δt 0.5–1.5 s flat; cons 20 −2…3 % eff.; cons 2 burst long missing (shared GPU) | `notes/p1p2_8b.md` |
-| BurstGPT trace, H200/A6000/Ascend, 32B, production traces | **not done** (tool not available / not released / hardware) | – |
+| Andes baseline (Track B port, unmodified) | done on 8B, 4 workloads × 3: TokenFlow 2.5–6.5 % above Andes v1. Andes v2 (`10-andes.patch`): −2.4 % / −0.1 % vs TokenFlow on burst short/long (same node), +0.8 % / +2.6 % on BurstGPT; directed check shows a preemption ping-pong (10 preemptions) | `notes/p1p2_8b.md` §1, §5 |
+| Fig. 22 Δt / Fig. 23 conservativeness (Track B TokenFlow) | done (HPC, clean): Δt 0.5–1.5 s flat; cons 2 −0.7…−1.5 %, cons 20 −2.9…−3.5 % eff. | `notes/p1p2_8b.md` §3, §5 |
+| Track B extensions (hysteresis 150 ms / aging 4 s / combined, old `policy_ext`) | done (HPC, same-platform baseline): all within ±1.2 %, no effect, because the policy never preempts by buffer. Her newer `20-innovation.patch` not run | `notes/p1p2_8b.md` §5 |
+| **Fig. 12–15 adaptation: BurstGPT public trace** (2 high-load 180 s windows at original timing, 5 systems × 3 reps, dedicated 24 GB 4090, + same-node control) | done: KV 88–98 %, real queueing. TokenFlow vs chunked SGLang +12.7 % eff. (long-answer window A; priority-only gives the same) and +6…16 % (short-answer window B; priority-only ≈ 0, so the buffer-aware priorities carry it); 0 buffer-driven preemptions; TTFT/rebuffering gains of the paper **not reproduced** | `notes/burstgpt_8b.md`, `results/hpc_burst/` |
+| H200/A6000/Ascend, 32B, production traces | **not done** (hardware / traces not available) | – |
+| Buffer-aware policy fix for I1/I2 (P2) | **not done**: no fix delivered by Track B | – |
+| Higher-pressure Table 2 variant | optional, skipped | – |
 | **P0: buffer-aware proactive preemption (Fig. 6-style), 72 traced runs** | done: official TokenFlow never preempts by buffer (objective sign + preemption only at the request-count limit); a diagnostic buffer priority reproduces Fig. 6 | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` |
 | True 24 GB RTX 4090 (Paratera HPC) replication, SGLang vs TokenFlow, 4 workloads × 3 reps | done (48 runs incl. ablation + chunked baseline): burst +13.4 % / +12.2 % eff. thpt, Poisson ≈ 0; SGLang + priority scheduling alone again matches TokenFlow | `notes/stage4_hpc4090.md` |
 
