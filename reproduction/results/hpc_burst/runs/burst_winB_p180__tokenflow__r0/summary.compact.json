@@ -1,0 +1,16 @@
+{
+ "tag": "burst_winB_p180__tokenflow__r0",
+ "compression": 1.0,
+ "schedule_sha256": "04c308528b85dfbbb783b375e84ad0c3738c8ea5a56ff9d21220de03aeb658a7",
+ "fixture_sha256": "398c94205a062ddb4db272d9cf4fe052f4496a2e6f21c3366dc9d95183bb4649",
+ "completed": 448,
+ "num_prompts": 448,
+ "duration": 209.11680986499414,
+ "origin": 3919883.234284353,
+ "output_speed": 20,
+ "output_throughput": 818.1599562008257,
+ "mean_ttft_ms": 4049.8930422753415,
+ "p99_ttft_ms": 16134.17822563089,
+ "mean_itl_ms": 30.379331719690043,
+ "p99_itl_ms": 206.2370891775936
+}

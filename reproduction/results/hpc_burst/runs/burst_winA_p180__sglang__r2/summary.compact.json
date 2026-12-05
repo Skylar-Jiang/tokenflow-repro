@@ -1,0 +1,16 @@
+{
+ "tag": "burst_winA_p180__sglang__r2",
+ "compression": 1.0,
+ "schedule_sha256": "d7d1977150f5c2f1c531577a3184eb5660d31b5b9811b00a2d85b21638f8619c",
+ "fixture_sha256": "a092730bb4624473fbb237496a731fe9ec9617cbb17e77f8d74380ba629b417f",
+ "completed": 61,
+ "num_prompts": 61,
+ "duration": 238.93066815286875,
+ "origin": 31301073.981632367,
+ "output_speed": 20,
+ "output_throughput": 540.579411586303,
+ "mean_ttft_ms": 10320.139146364125,
+ "p99_ttft_ms": 37439.389055967324,
+ "mean_itl_ms": 21.9931567973067,
+ "p99_itl_ms": 23.777428567409512
+}

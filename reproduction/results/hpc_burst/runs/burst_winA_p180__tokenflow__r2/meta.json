@@ -1,0 +1,8 @@
+{"run_id": "burst_winA_p180__tokenflow__r2", "system": "tokenflow", "workload": "burst_winA_p180", "rep": 2, "extra_tag": "",
+ "fixture": "winA_p180", "fixture_sha256": "a092730bb4624473fbb237496a731fe9ec9617cbb17e77f8d74380ba629b417f", "compression": 1,
+ "gpu_host": "wqd10naf05g3", "gpu_id": "0", "gpu_name": "NVIDIA GeForce RTX 4090, 24564 MiB",
+ "model": "Meta-Llama-3-8B-Instruct", "dtype": "bfloat16", "output_speed": 20, "seed": 2026,
+ "mem_frac": 0.875, "max_total_tokens": 37215, "max_running": 128,
+ "server_args": "--model-path /data/run01/scxn595/tokenflow-repro/models/Meta-Llama-3-8B-Instruct --served-model-name Meta-Llama-3-8B-Instruct --host 127.0.0.1 --port 31279 --tp-size 1 --dtype bfloat16 --mem-fraction-static 0.875 --max-total-tokens 37215 --max-running-requests 128 --random-seed 2026 --log-level info --disable-piecewise-cuda-graph --cuda-graph-max-bs 24 --chunked-prefill-size 2048 --enable-hierarchical-cache --hicache-size 20 --kv-offload-policy paper_v1 --kv-offload-default-output-speed 20 ", "pythonpath": "/data/run01/scxn595/tokenflow-repro/TokenFlow/python",
+ "src_commit": "2673aa3bb", "replay_tool": "track-b 8070c0f replay.py",
+ "wall_start": "1796483536.498668103", "started": "2026-12-05T23:12:16+08:00"}

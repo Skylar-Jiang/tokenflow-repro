@@ -1,0 +1,16 @@
+{
+ "tag": "burst_winA_p180__andes2__r2",
+ "compression": 1.0,
+ "schedule_sha256": "d7d1977150f5c2f1c531577a3184eb5660d31b5b9811b00a2d85b21638f8619c",
+ "fixture_sha256": "a092730bb4624473fbb237496a731fe9ec9617cbb17e77f8d74380ba629b417f",
+ "completed": 61,
+ "num_prompts": 61,
+ "duration": 236.8123517371714,
+ "origin": 3921108.088719565,
+ "output_speed": 20,
+ "output_throughput": 545.4149627437957,
+ "mean_ttft_ms": 3785.658494882347,
+ "p99_ttft_ms": 32958.73725367709,
+ "mean_itl_ms": 24.69574953817512,
+ "p99_itl_ms": 24.928728854283683
+}

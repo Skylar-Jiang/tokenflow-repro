@@ -30,12 +30,13 @@ LINE = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (Prefill|Decode) batch
 RETRACT = re.compile(r"#retracted_reqs: (\d+)")
 
 
-def timeline(run_dir, wall_start):
+def timeline(run_dir, wall_start, tz=None):
+    # server-log timestamps are node-local wall time: interpret them in the node's zone (from meta "started")
     rows, retracted = [], 0
     for line in (run_dir / "server.log").read_text(errors="replace").splitlines():
         m = LINE.match(line)
         if m:
-            t = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").timestamp() - wall_start
+            t = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=tz).timestamp() - wall_start
             rows.append((t, float(m.group(3)), int(m.group(4)), int(m.group(5))))
         r = RETRACT.search(line)
         if r:
@@ -61,7 +62,7 @@ def main(raw, out):
         m, df = analyze_run(d)
         recs = read_requests(d)
         requeues = sum((r.get("retractions") or [0])[-1] for r in recs)
-        tl, dec = timeline(d, float(meta["wall_start"]))
+        tl, dec = timeline(d, float(meta["wall_start"]), datetime.fromisoformat(meta["started"]).tzinfo)
         tl.to_csv(out / f"timeline_{d.name}.csv", index=False)
         tls[d.name] = (meta, tl)
         m.update(decode_retractions=dec, total_requeues=requeues, priority_preemptions=requeues - dec,

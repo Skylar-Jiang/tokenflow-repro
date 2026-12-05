@@ -29,6 +29,8 @@ run_block() {  # system tag "workloads" "reps"  (persistent server, Stage-4 work
   log "start server $s $tag"
   bash "$R/scripts/server_ctl.sh" start "$s" "$SD" || { bash "$R/scripts/server_ctl.sh" stop "$SD"; return; }
   grep -a -m1 "max_total_num_tokens" "$SD/server.log"
+  grep -a -q "max_total_num_tokens=$MAX_TOTAL_TOKENS," "$SD/server.log" || {
+    log "KV pool != $MAX_TOTAL_TOKENS -> abort block"; bash "$R/scripts/server_ctl.sh" stop "$SD"; return; }
   for wl in $wls; do for rep in $reps; do
     log "$wl $s $tag r$rep"
     EXTERNAL_SERVER_DIR="$SD" bash "$R/scripts/run_experiment.sh" "$s" "$wl" "$rep" "$tag" 2>&1 | tail -1
@@ -66,6 +68,15 @@ p1)
   ( export SGLANG_REPRO_AGING_S=4; run_block tokenflow_trackb "aging4" "burst_short burst_long" "0 1 2" )
   ( export SGLANG_REPRO_HYSTERESIS_MS=150 SGLANG_REPRO_AGING_S=4; run_block tokenflow_trackb "combined" "burst_short burst_long" "0 1 2" )
   run_block andes2 "" "burst_short burst_long" "0 1 2"
+  ;;
+p1b)
+  # Andes v2 rerun: the clean-upstream andes_v2 tree lacked the bench-only fix 5b308c95e (--save-request-outputs
+  # wrote nothing), so the p1 andes2 runs have aggregates only. Rerun with the fix applied to bench_serving.py
+  # (no scheduler change), paired on the same node with the Track B ablation-tree TokenFlow baseline (cons1, Δt 1 s).
+  export RAW_DIR=$REPRO_ROOT/results/hpc_p2 RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
+  grep -q "repro fix" "$ANDES2_SRC/sglang/bench_serving.py" || { log "andes_v2 bench fix missing -> abort"; exit 5; }
+  run_block andes2 "benchfix" "burst_short burst_long" "0 1 2"
+  run_block tokenflow_trackb "pair" "burst_short burst_long" "0 1 2"
   ;;
 burst)
   export RAW_DIR=$REPRO_ROOT/results/hpc_burst; mkdir -p "$RAW_DIR/_servers"

@@ -1,0 +1,1 @@
+Andes v2 run from job 1926088: the clean-upstream andes_v2 tree lacked bench fix 5b308c95e, so --save-request-outputs wrote no requests.jsonl. Aggregates only (summary.compact.json); effective throughput cannot be computed. Superseded by the __benchfix runs (job 1926633).
