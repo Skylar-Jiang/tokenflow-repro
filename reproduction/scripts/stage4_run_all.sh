@@ -33,6 +33,14 @@ for s in $SYSTEMS; do
       free_mib=$(nvidia-smi -i "${GPU_ID:-0}" --query-gpu=memory.free --format=csv,noheader,nounits)
       if (( free_mib < ${GPU_MIN_HEADROOM:-4000} )); then echo "GPU ${GPU_ID:-0} headroom ${free_mib} MiB < ${GPU_MIN_HEADROOM:-4000} MiB -> stop to avoid OOM"; bash "$R/scripts/server_ctl.sh" stop "$SD"; exit 7; fi
       foreign=$(bash "$R/scripts/gpu_guard.sh" "$(cat "$SD/server.pid")" 2>>"$RAW_DIR/_gpu_guard.log")
+      # optional strict mode: wait (up to FOREIGN_WAIT_MIN minutes) until no other tenant's process is on the GPU
+      if [[ -n "${FOREIGN_WAIT_MIN:-}" ]]; then
+        for _ in $(seq $((FOREIGN_WAIT_MIN * 2))); do
+          (( foreign == 0 )) && break
+          echo "[$(date -Is)] foreign GPU process (${foreign} MiB) -> waiting"; sleep 30
+          foreign=$(bash "$R/scripts/gpu_guard.sh" "$(cat "$SD/server.pid")" 2>>"$RAW_DIR/_gpu_guard.log")
+        done
+      fi
       echo "[$(date -Is)] foreign GPU memory before run: ${foreign} MiB (logged, run continues)"
       echo "[$(date -Is)] $wl $s r$rep"
       EXTERNAL_SERVER_DIR="$SD" bash "$R/scripts/run_experiment.sh" "$s" "$wl" "$rep" 2>&1 | tail -1
