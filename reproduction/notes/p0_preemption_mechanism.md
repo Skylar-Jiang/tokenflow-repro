@@ -9,7 +9,9 @@ resource is KV memory (the paper's actual scenario), no variant preempts, the di
 admission never calls the preemption routine on the memory path. Every preemption we observed under memory pressure is
 an SGLang decode-OOM retraction that ignores buffers; half of those victims rebuffered.
 
-Function-verification runs (tracing on), not performance runs. Do not compare their absolute times with Stage 4.
+Function-verification runs (tracing on), not performance runs. **GPU sharing:** another tenant's process (3.2 GB,
+~15–17 % GPU utilisation) was resident on GPU1 during all of these runs (logged per run in `gpu_apps_end.csv`); it
+affects absolute latencies equally for all systems but not the preemption/retraction counts this report is about. Do not compare their absolute times with Stage 4.
 
 ## 1. Setup
 
@@ -38,6 +40,7 @@ Systems (official vs modified kept apart):
 | `tf_wall` | our wall-clock decay variant, Δt = 1000 ms | modified (Track A) |
 | `tf_trackb` | Track B adapted tree, "wall1000" config (paper buffer drained from the first token, preempted KV inserted into the tree, SyncCache on) | modified (Track B) |
 | `tf_diag` | `tf_wall` + SyncCache + **priority = −(buffered seconds)** (`SGLANG_REPRO_DIAG_BUFFER_PRIORITY=1`) | **diagnostic only** |
+| `andes` | Track B Andes port (QoE tracker + knapsack selector driving priority admission/preemption; chunked + priority, threshold 0, no HiCache); `count` and `memtight` only, run 2026-12-05 05:21 | port, not the Andes authors' system |
 
 How the client measures buffer: playback starts at the first token and consumes 20 tok/s; when the generated count is
 reached, playback stalls (rebuffering). Buffer = generated − played tokens. A victim "rebuffered" if its playback stalls
@@ -90,7 +93,7 @@ between the preemption/retraction and its resumption.
     is appended on every policy run (thousands of writes per second while idle); `extra_delay` uses the interval value
     as seconds (5000 s × 20 tok/s penalty).
 
-## 3. Results (3 reps each, means; 72 runs, 16/16 requests successful in every run)
+## 3. Results (3 reps each, means; 78 runs incl. Andes, 16/16 requests successful in every run)
 
 Columns: early TTFT (s); late TTFT mean / max (s); total stall of early / late requests per run (s, client playback);
 priority preemptions and OOM retractions per run; memory-blocked admission checks per run; victims that rebuffered /
@@ -105,6 +108,7 @@ all victims (3 reps); victim buffer at the event / pause (median, s); server-sid
 | count | tf_wall | 0.28 | 13.9 / 14.0 | 1.0 | 0.7 | 0 | 0 | 0 | – | – | −7 |
 | count | tf_sync | 0.27 | 13.9 / 14.0 | 1.0 | 0.7 | 0 | 0 | 0 | – | – | −14,312 |
 | count | tf_trackb | 0.27 | 13.6 / 13.7 | 0.9 | 0.7 | 0 | 0 | 0 | – | – | 0 |
+| count | andes | 0.42 | 21.4 / 21.6 | 1.2 | 0.9 | 0 | 0 | 0 | – | – | |
 | count | **tf_diag** | 0.36 | **0.9 / 1.0** | 1.2 | 1.0 | **8** | 0 | 0 | **0 / 24** | **18.1 / 8.5** | −10 |
 | mem | sglang | 0.34 | 0.4 / 0.5 | 0.8 | 0.8 | 0 | 4 | 6 | 0 / 12 | 7.7 / 4.9 | |
 | mem | priority | 0.34 | 0.3 / 0.5 | 0.8 | 0.7 | 0 | 4 | 348 | 0 / 12 | 8.0 / 3.7 | |
@@ -121,6 +125,7 @@ all victims (3 reps); victim buffer at the event / pause (median, s); server-sid
 | memtight | tf_wall | 0.38 | 10.5 / 14.1 | 0.8 | 12.5 | 0 | 4 | 667 | 6 / 12 | 15.2 / 8.6 | −7 |
 | memtight | tf_sync | 0.43 | 9.9 / 13.3 | 0.9 | 11.3 | 0 | 4 | 652 | 6 / 12 | 15.3 / 8.2 | −13,508 |
 | memtight | tf_trackb | 0.37 | 9.9 / 13.2 | 0.7 | 11.3 | 0 | 4 | 647 | 6 / 12 | 15.1 / 8.1 | 0 |
+| memtight | andes | 0.45 | 12.9 / 17.4 | 0.8 | 15.8 | 0 | 4 | 718 | 6 / 12 | 14.7 / 10.0 | |
 | memtight | tf_diag | 0.38 | 10.5 / 14.1 | 0.8 | 11.4 | 0 | 4 | 669 | 6 / 12 | 15.1 / 8.5 | −7 |
 
 Figures: `results/p0_fig6/fig6_timeline_{count,mem,memtight}.png` (top: tokens generated per request; bottom: client
@@ -142,6 +147,11 @@ buffer in seconds; red = priority preemption, gray = OOM retraction).
   earlier (late TTFT ≈ 10 s mean), then hits decode OOM and retracts 4 requests, mostly **late** requests holding
   3–6 s of buffer → 6 / 12 victims rebuffer, 11–14 s total late-request stall per run. Same mechanism we found in
   Stage 6: the TokenFlow gain comes from SGLang's priority-preemption mode, not from the buffer-aware policy.
+- **Andes port**: no preemption either. Its knapsack selector chose the late requests for admission but proposed no
+  victim at 28 % KV occupancy (Andes preempts only under memory pressure), and under `memtight` the memory path is
+  the same as for the other systems (4 OOM retractions, 6 / 12 victims rebuffered). With tracing on, its per-step
+  QoE bookkeeping lowered the per-request decode rate at batch 8 from 51 to 37 tok/s, so in `count` the late
+  requests started only at 33 s (TTFT 21 s, makespan 44 s vs 32 s for SGLang).
 - **KV migration**: D2H write-through 14–21 k tokens per run in every HiCache system; H2D load-back only after OOM
   retractions (3.6–6.3 k tokens per run; prompt prefixes). No priority-preemption victim was reloaded from host.
 
