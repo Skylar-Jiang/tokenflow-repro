@@ -58,6 +58,14 @@ burst20)
     bash "$R/scripts/burstgpt_block.sh" "$s" "winB_20m" "${BURST_REPS:-0}" 1 "${BURST_TAG:-}"
   done
   ;;
+fig6)
+  # Fig. 6 mechanism harness (traced function check, not performance): count / mem / memtight, same node for all
+  # systems. GPU0 = the job's GPU; 24 GB card -> lower the free-memory guard.
+  : "${TFFIX_SRC:?set TFFIX_SRC to the immutable fix tree}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
+  export OUT=$REPRO_ROOT/results/r3_fig6${FIG6_TAG:+_$FIG6_TAG} GPU_ID=0 MIN_FREE_MIB=22000 HICACHE_SIZE_GB=16
+  export SYSTEMS=${FIG6_SYSTEMS:-"sglang=sglang_chunked priority=sglang_priority tf=tokenflow tf_diag=tokenflow_diag tf_fix=tf_fix tf_fix_nomem=tf_fix_nomem tf_fix_noinsert=tf_fix_noinsert"}
+  bash "$R/scripts/fig6_mechanism.sh"
+  ;;
 *) log "unknown MODE"; exit 2 ;;
 esac
 log "TRACK_A_R3_${MODE}_DONE"

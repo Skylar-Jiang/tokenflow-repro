@@ -478,6 +478,10 @@ def preempt(policy: FixPolicy, adder, req, server_args, memory_path: bool) -> bo
     if not victims:
         return False
     policy.commit(req, victims, memory_path)
+    from sglang.srt import repro_trace as _rt   # same event as the official path, so fig6_analyze.py counts both
+    if _rt.ENABLED:
+        _rt.trace("preempt", by=req.rid, by_priority=req.priority, path="mem" if memory_path else "count",
+                  victims=[(r.rid, r.priority, len(r.output_ids)) for r in victims])
     vset = set(victims)
     keep, released = [], 0
     for i, r in enumerate(adder.running_batch.reqs):

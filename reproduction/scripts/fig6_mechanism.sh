@@ -8,7 +8,7 @@
 #                     arrives -> admission blocked by KV memory, the paper's Fig. 6 situation), max-running 128
 #   SYSTEMS: label=system_fn[+extra server args]
 set -uo pipefail
-R="${REPRO_ROOT:-$HOME/tokenflow-repro}/TokenFlow/reproduction"
+R="${REPO:-${REPRO_ROOT:-$HOME/tokenflow-repro}/TokenFlow}/reproduction"   # REPO = immutable snapshot on HPC
 OUT=${OUT:-${REPRO_ROOT:-$HOME/tokenflow-repro}/results/fig6}
 PHASES=${PHASES:-"8@0:512/1200,8@12:512/400"}
 REPS=${REPS:-"0 1 2"}
@@ -32,7 +32,7 @@ for cap in $CAPS; do
     free_mib=$(nvidia-smi -i "$GPU_ID" --query-gpu=memory.free --format=csv,noheader,nounits)
     avail=$(free -m | awk '/^Mem:|^内存/{print $7}')
     echo "[$(date -Is)] $cap $label: GPU$GPU_ID free ${free_mib} MiB, host avail ${avail} MiB"
-    (( free_mib >= 26000 )) || { echo "not enough GPU memory -> skip"; continue; }
+    (( free_mib >= ${MIN_FREE_MIB:-26000} )) || { echo "not enough GPU memory -> skip"; continue; }
     (( avail >= 30000 )) || { echo "not enough host memory -> skip"; continue; }
     export SGLANG_REPRO_TRACE_FILE="$D/trace.jsonl" EXTRA_SERVER_ARGS="$extra"
     ( cd "$D" && bash "$R/scripts/server_ctl.sh" start "$sys" "$D/server" ) || { bash "$R/scripts/server_ctl.sh" stop "$D/server"; continue; }
@@ -52,6 +52,7 @@ for cap in $CAPS; do
  "max_total_tokens": $MAX_TOTAL_TOKENS, "mem_frac": "$MEM_FRAC", "hicache_gb": $HICACHE_SIZE_GB, "gpu_id": $GPU_ID,
  "phases": "$PHASES", "seed": $SEED, "model": "$MODEL_PATH", "host": "$(hostname)", "date": "$(date -Is)"}
 EOF
+    gzip -f "$D"/server/server.log 2>/dev/null
     touch "$D/DONE"
   done
 done

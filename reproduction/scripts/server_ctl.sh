@@ -18,6 +18,7 @@ SERVER_ARGS=(--model-path "$MODEL_PATH" --served-model-name "$MODEL_NAME" --host
   ${COMMON_EXTRA_ARGS} "${SYSTEM_ARGS[@]}" ${EXTRA_SERVER_ARGS:-})
 mkdir -p "$DIR"; cd "$DIR"
 printf '%s\n' "${SERVER_ARGS[@]}" > server_args.txt
+env | grep -E '^(SGLANG_|PYTHONPATH=)' | sort > server_env.txt   # provenance: code tree and switches
 export CUDA_VISIBLE_DEVICES="$GPU_ID"
 # guard (added 2026-12-05 after HPC job 1926086): a leftover server on the port would answer /health for the new one
 if curl -sf "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then echo "port $PORT already serving -> refuse to start"; exit 4; fi
