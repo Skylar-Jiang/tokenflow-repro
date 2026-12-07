@@ -86,7 +86,7 @@ def main():
                          reuse_ratio_min=rdf.reuse_ratio.min() if len(rdf) else None,
                          host_hit_tokens=int(rdf.host_hit.sum()) if len(rdf) else 0,
                          victim_buffer_at_resume_min_s=rdf.buffer_at_resume_s.min() if len(rdf) else None,
-                         **{k: v for k, v in c.items() if k not in ("ev", "t", "mu", "cfg")}))
+                         **{"c_" + k: v for k, v in c.items() if k not in ("ev", "t", "mu", "cfg")}))
         pd.DataFrame(reuse).to_csv(os.path.join(a.out_dir, f"resume_{cap}__{label}.csv"), index=False)
     # output consistency against the reference label, rep by rep
     victims_by = defaultdict(set)

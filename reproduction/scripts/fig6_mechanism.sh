@@ -6,7 +6,7 @@
 #            mem   = --max-total-tokens $MEM_CAP_TOKENS (16000: decode growth forces OOM retractions later), max-running 128
 #            memtight = --max-total-tokens $MEM_TIGHT_TOKENS (11000: the GPU is already full when the late phase
 #                     arrives -> admission blocked by KV memory, the paper's Fig. 6 situation), max-running 128
-#   SYSTEMS: label=system_fn[+extra server args]
+#   SYSTEMS: label=system_fn[+extra server args][@VAR=VAL@VAR=VAL] (env only for that server, e.g. tf_fix parameters)
 set -uo pipefail
 R="${REPO:-${REPRO_ROOT:-$HOME/tokenflow-repro}/TokenFlow}/reproduction"   # REPO = immutable snapshot on HPC
 OUT=${OUT:-${REPRO_ROOT:-$HOME/tokenflow-repro}/results/fig6}
@@ -22,7 +22,9 @@ source "$R/configs/common.env"
 mkdir -p "$OUT"
 for cap in $CAPS; do
   for sd in $SYSTEMS; do
-    label=${sd%%=*}; rest=${sd#*=}; sys=${rest%%+*}; extra=""; [[ "$rest" == *+* ]] && extra=${rest#*+}
+    label=${sd%%=*}; rest=${sd#*=}; envs=()
+    if [[ "$rest" == *@* ]]; then IFS=@ read -r -a _p <<< "${rest#*@}"; envs=("${_p[@]}"); rest=${rest%%@*}; fi
+    sys=${rest%%+*}; extra=""; [[ "$rest" == *+* ]] && extra=${rest#*+}
     D="$OUT/${cap}__${label}"
     if [[ -f "$D/DONE" ]]; then echo "skip $D"; continue; fi
     rm -rf "$D"; mkdir -p "$D"
@@ -38,7 +40,7 @@ for cap in $CAPS; do
     (( free_mib >= ${MIN_FREE_MIB:-26000} )) || { echo "not enough GPU memory -> skip"; continue; }
     (( avail >= 30000 )) || { echo "not enough host memory -> skip"; continue; }
     export SGLANG_REPRO_TRACE_FILE="$D/trace.jsonl" EXTRA_SERVER_ARGS="$extra"
-    ( cd "$D" && bash "$R/scripts/server_ctl.sh" start "$sys" "$D/server" ) || { bash "$R/scripts/server_ctl.sh" stop "$D/server"; continue; }
+    ( cd "$D" && env "${envs[@]}" bash "$R/scripts/server_ctl.sh" start "$sys" "$D/server" ) || { bash "$R/scripts/server_ctl.sh" stop "$D/server"; continue; }
     # warmup (different seed/phases, not analysed) + flush
     "$ENV_PREFIX/bin/python" "$R/scripts/fig6_client.py" --port "$PORT" --phases "4@0:256/64" --seed 7 --out "$D/warmup.jsonl" >/dev/null
     curl -s -X POST "http://127.0.0.1:$PORT/flush_cache" >/dev/null; sleep 2
@@ -51,7 +53,7 @@ for cap in $CAPS; do
     nvidia-smi --query-compute-apps=pid,used_memory --format=csv > "$D/gpu_apps_end.csv"
     bash "$R/scripts/server_ctl.sh" stop "$D/server"
     cat > "$D/meta.json" <<EOF
-{"cap": "$cap", "label": "$label", "system": "$sys", "extra_args": "$extra", "max_running": $MAX_RUNNING,
+{"cap": "$cap", "label": "$label", "system": "$sys", "extra_args": "$extra", "env": "${envs[*]}", "max_running": $MAX_RUNNING,
  "max_total_tokens": $MAX_TOTAL_TOKENS, "mem_frac": "$MEM_FRAC", "hicache_gb": $HICACHE_SIZE_GB, "gpu_id": $GPU_ID,
  "phases": "$PHASES", "seed": $SEED, "model": "$MODEL_PATH", "host": "$(hostname)", "date": "$(date -Is)"}
 EOF

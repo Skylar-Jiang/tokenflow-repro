@@ -307,3 +307,22 @@ def test_trace_errors_are_counted_not_raised(m, tmp_path):
     p._trace = open(tmp_path / "t.jsonl", "a")
     p.trace_safe(lambda: dict(ev="x", bad=bool(TensorLike(3))))
     assert p.counters["trace_errors"] == 1
+
+
+def test_sync_pending_writes_waits_for_events_then_releases_locks(m):
+    calls = []
+
+    class Ev:
+        def synchronize(self):
+            calls.append("sync")
+
+    class TC:
+        cache_controller = SimpleNamespace(ack_write_queue=[(0, Ev(), [1]), (1, Ev(), [2])])
+
+        def writing_check(self, write_back=False):
+            calls.append(("check", write_back))
+    p = policy(m, Clock())
+    m.sync_pending_writes(TC(), p)
+    assert calls == ["sync", "sync", ("check", False)] and p.counters["sync_evict_calls"] == 1
+    m.sync_pending_writes(SimpleNamespace(), p)           # plain radix cache: no-op
+    assert p.counters["sync_evict_calls"] == 1

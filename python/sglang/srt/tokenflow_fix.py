@@ -65,6 +65,7 @@ class Config:
     mem_preempt: bool = True         # I2
     retract_by_buffer: bool = True   # I7
     insert_preempted: bool = True    # I6
+    sync_evict: bool = False         # memory path: wait for pending write-through copies so freed KV is usable now
     working_set: bool = True         # W_static cap
     schedulability: bool = False     # §4.3 FCFS fallback (optional, see design note)
     sched_slack: float = 1.0
@@ -94,6 +95,7 @@ class Config:
         c.mem_preempt = _b("SGLANG_TF_FIX_MEMPREEMPT", True)
         c.retract_by_buffer = _b("SGLANG_TF_FIX_RETRACT_BUFFER", True)
         c.insert_preempted = _b("SGLANG_TF_FIX_INSERT_PREEMPTED", True)
+        c.sync_evict = _b("SGLANG_TF_FIX_SYNC_EVICT", False)
         c.working_set = _b("SGLANG_TF_FIX_WORKING_SET", True)
         c.schedulability = _b("SGLANG_TF_FIX_SCHEDULABILITY", False)
         c.sched_slack = _f("SGLANG_TF_FIX_SCHED_SLACK", c.sched_slack)
@@ -527,4 +529,21 @@ def preempt(policy: FixPolicy, adder, req, server_args, memory_path: bool) -> bo
             keep.append(i)
     adder.running_batch.filter_batch(keep_indices=keep)
     adder.preempt_list.extend(victims)
+    if memory_path and policy.cfg.sync_evict:
+        sync_pending_writes(adder.tree_cache, policy)
     return True
+
+
+def sync_pending_writes(tree_cache, policy: FixPolicy):
+    """HiRadix write-through locks a node until its D2H copy completes (hiradix_cache.write_backup / writing_check),
+    so a victim's freshly inserted KV is not evictable in the same scheduling pass. Wait for the queued write events
+    (CPU-side wait, the compute stream keeps running) and let writing_check release the locks. TP = 1 only."""
+    cc = getattr(tree_cache, "cache_controller", None)
+    if cc is None or not hasattr(tree_cache, "writing_check"):
+        return
+    t = time.perf_counter()
+    for _, ev, _ in list(cc.ack_write_queue):
+        ev.synchronize()
+    tree_cache.writing_check()
+    policy.counters["sync_evict_calls"] += 1
+    policy.counters["sync_evict_us"] += int((time.perf_counter() - t) * 1e6)
