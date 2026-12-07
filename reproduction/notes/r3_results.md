@@ -51,21 +51,35 @@ optionally (c) cooldown / minimum run time / hysteresis. Whether `tf_fix` shows 
 
 ## 4. Fixed TokenFlow on the Fig. 6 harness — job 1937411 (tree `tffix_ac892eaf5`)
 
-### 4.1 memtight (KV 11,000 tokens: the late phase arrives while the GPU is full), 3 reps — preliminary
+### 4.1 memtight (KV 11,000 tokens: the late phase arrives while the GPU is full), 3 reps, same node
 
-Same-node baselines from this job are still running. The comparison column below is round 2 (lab GPU1, shared, x4),
-so only the size of the effect is meaningful, not the absolute times.
+Job 1937411 (node wqd10nba07g7) for all systems in the first table; calibration job 1937429 (node wqd10naf13g7) for the
+second. Workload fingerprint `7b358484761908ea` in every run.
 
-| metric | **tf_fix** (v2) | official tf (r2) | priority (r2) | sglang (r2) |
-|---|---:|---:|---:|---:|
-| requests ok | 16/16 ×3 | 16/16 | 16/16 | 16/16 |
-| late TTFT mean / max (s) | **1.42 / 3.20** | 10.4 / 14.0 | 9.9 / 13.3 | 13.1 / 13.3 |
-| late-request stall (s, sum) | **0.12** | 12.6 | 14.1 | 2.0 |
-| early-request stall (s, sum) | 0.78 | 0.65 | 0.55 | 0.92 |
-| requests that stalled | 0.33 | 3.3 | 6.0 | 0 |
-| makespan (s) | 31.2 | 34.4 | 33.5 | 48.1 |
-| buffer-aware preemptions / rep | 13.7 (memory path) | 0 | 0 | 0 |
-| victims resumed before their buffer ran out | 15.7 / 16 | 2 / 4 (retractions) | 2 / 4 | 1 / 1 |
+| metric | sglang (chunked) | priority only | **tf_fix** | tf_fix w/o memory-path preemption | tf_fix w/o KV insert |
+|---|---:|---:|---:|---:|---:|
+| requests ok | 16/16 | 16/16 | 16/16 | 16/16 | 16/16 |
+| late TTFT mean / max (s) | 10.42 / 10.75 | 9.25 / 10.69 | **1.42 / 3.20** | 8.94 / 10.77 | 0.47 / 0.97 |
+| late-request stall (s) | 2.46 | 7.24 | **0.12** | 0.85 | 0.59 |
+| early-request stall (s) | 0.96 | 0.44 | 0.78 | 0.53 | 0.79 |
+| requests that stalled | 1.33 | 5.0 | 0.33 | 0 | 0.33 |
+| makespan (s) | 43.3 | 30.2 | 31.2 | 30.3 | 31.5 |
+| buffer-aware preemptions / rep | 0 | 0 | 13.7 | 0 | 17.0 |
+| victims resumed before their buffer ran out | 1/1 (retract) | 2/3 (retract) | 15.7/16 | 2/2 (retract) | 20.3/20.7 |
+| host→GPU tokens / rep | 0 | 0 | 21.6 k | 2.1 k | 22.7 k |
+
+Same tree on another node (calibration job): tf_fix late TTFT 1.40 / 3.20 s, late stall 0.06 s. **The effect
+reproduces across nodes.** Round-2 official TokenFlow on memtight: 10.4 s (§4 of `p0_preemption_mechanism.md`).
+
+Reading:
+- **I2 is the decisive fix.** Without preemption on the KV-shortage path, the buffer-aware utility alone gives 8.94 s,
+  the same as priority-only. With it, late TTFT drops by 85–86 % against both baselines while early requests stay
+  within 0.8 s of stall.
+- **KV insert (I6) is not what makes resume cheap under SyncCache.** Without the insert, resume still matches 87 %
+  of the victim's KV (median), because SyncCache had already backed up most of it during decode. Without the insert
+  the freed KV is also immediately usable (no write-through lock, §5 finding 6). The incoming request is admitted in
+  the same pass, so late TTFT is even lower, at the price of more preemptions (17 vs 13.7 / rep). The `sync`
+  variant below gets the same TTFT benefit while keeping the insert.
 
 Fix-specific checks (`scripts/fig6_fix_check.py`, fix trace):
 - every preemption came from the **memory path** (41 events, 44 victims over 3 reps); 0 from the count path (none
@@ -74,7 +88,11 @@ Fix-specific checks (`scripts/fig6_fix_check.py`, fix trace):
   tokens loaded from the host tier;
 - smallest server-side buffer of a victim at resume: 15.0 s (no victim ran dry);
 - no crash, no OOM, no lost request (16/16 in every rep; `requeue_without_admission` 32: victims put back because the
-  incoming request was not admitted in the same pass, see below).
+  incoming request was not admitted in the same pass, see below);
+- **output consistency (greedy decoding)** against the unpreempted SGLang run of the same rep: tf_fix 24/24 victims
+  and 24/24 non-victims token-identical. Over all variants, 2 of 216 compared requests differ, both `fig6-001` at
+  output token 4. That is seconds before any preemption, so it is bf16 batch-composition noise, not KV restore.
+  **0 of 72 victim outputs changed because of preemption / restore.**
 
 Two findings that the formal runs must keep in view:
 1. **Freed KV is not usable in the same pass.** Every memory-path retry of `add_one_req` returned NO_TOKEN
