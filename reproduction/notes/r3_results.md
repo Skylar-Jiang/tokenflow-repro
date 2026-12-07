@@ -145,3 +145,35 @@ Findings:
 6. **Write-through delays eviction.** HiRadix locks a node from `write_backup` until `writing_check` sees its finish
    event (`hiradix_cache.py:641-644, 704-712`). Freshly written KV is therefore not evictable in the same pass. §4.1
    finding 1 is this effect.
+
+## 6. Innovation variants — calibration (memtight Fig. 6 harness), then frozen
+
+Calibration job 1937429 (node wqd10naf13g7, tree `tffix_7112d0480`), memtight, 3 reps per variant, all 16/16. The
+calibration workload (Fig. 6 harness) is separate from the formal evaluation workloads (Table 1, BurstGPT).
+
+| variant (switch) | preemptions / rep | victims / rep | host→GPU tokens / rep | late TTFT mean / max (s) | early / late stall (s) | requests stalled | makespan (s) | min victim buffer at resume (s) |
+|---|---:|---:|---:|---|---|---:|---:|---:|
+| tf_fix (reference) | 14.0 | 16.7 | 22.9 k | 1.40 / 3.20 | 0.74 / 0.06 | 0.33 | 31.2 | 15.2 |
+| hysteresis 0.5 (`_HYST`) | **4.7** | 6.7 | **7.0 k** | 1.41 / 3.20 | 1.00 / 0.05 | 0.67 | 30.4 | 12.9 |
+| hysteresis 1.0 | 4.7 | 6.7 | 7.0 k | 1.40 / 3.19 | 1.00 / 0.05 | 0.67 | 30.4 | 13.0 |
+| cost-aware κ = 50 / s (`_COST_AWARE`) | 4.3 | 6.3 | 7.0 k | 1.41 / 3.19 | 0.75 / 0.05 | 0.33 | 30.3 | 12.9 |
+| cooldown 5 s (`_COOLDOWN_S`) | 12.0 | 14.0 | 19.1 k | 1.41 / 3.20 | 0.74 / 0.05 | 0.33 | 30.4 | 15.3 |
+| minimum run 3 s (`_MIN_RUN_S`) | 13.3 | 15.7 | 21.8 k | 1.41 / 3.19 | 0.48 / 0.06 | 0 | 30.5 | 15.3 |
+| combined (hyst 0.5, aging 0.2/s cap 3, cooldown 5, κ 50) | 11.0 | 16.3 | 17.1 k | 1.40 / 3.19 | 1.00 / 0.05 | 0.67 | 31.0 | **3.9** |
+| sync-evict (`_SYNC_EVICT`) | 14.3 | 17.0 | 20.1 k | **0.49 / 1.17** | 0.98 / 0.27 | 0.67 | 32.5 | 13.0 |
+
+Reading:
+- **Hysteresis and the cost-aware margin remove ~2/3 of all preemptions and ~70 % of the reload traffic at unchanged
+  late TTFT.** They suppress the rotation among early requests (small utility gains) but not the admission of new,
+  urgent requests (gain ≈ 1 + γ). 0.5 and 1.0 behave identically because the gains are bimodal. The cost is a slightly
+  higher early-request stall (0.74 → 1.00 s, summed over 8 requests) and a smaller safety margin at resume (≥ 12.9 s).
+- Cooldown and minimum run time act only on recently resumed requests: −5 … −14 % preemptions. Minimum run time gives
+  the lowest early stall.
+- **The combined variant is worse than its parts.** Aging raises preempted waiting requests and re-creates rotation
+  (11 preemptions, 16.3 victims), and one victim resumed with only 3.9 s of buffer. With fewer preemptions alone it
+  would have looked successful; we therefore do not carry it forward.
+- **Sync-evict is the only variant that changes late TTFT** (−65 %): the freed KV becomes usable in the same pass
+  (§4.1 finding 1). It costs ~1.3 s of makespan (CPU waits for copy events) and slightly more early stall.
+
+**Frozen for the formal evaluation (no further tuning):** `h05` (hysteresis 0.5), `sync` (sync-evict), and `hs`
+(both), each against `tf_fix` on the same node.

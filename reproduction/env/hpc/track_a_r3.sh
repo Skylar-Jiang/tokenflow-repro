@@ -74,7 +74,7 @@ p1fix)
   # tag and innovation env: "tf_fix_hyst:h05:TF_HYST=0.5" (system:tag:VAR=VAL+VAR=VAL; specs comma-separated).
   : "${TFFIX_SRC:?set TFFIX_SRC}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
   : "${P1_SYSTEMS:=sglang_chunked,tokenflow,tf_fix}" "${P1_WORKLOADS:=burst_short,burst_long,poisson2,poisson4}" "${P1_REPS:=0,1,2}"
-  export RAW_DIR=$REPRO_ROOT/results/r3_p1 RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
+  export RAW_DIR=$REPRO_ROOT/results/${P1_DIR:-r3_p1} RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"   # P1_DIR: separate job, separate dir
   P1_WORKLOADS=${P1_WORKLOADS//,/ }; P1_REPS=${P1_REPS//,/ }
   for spec in ${P1_SYSTEMS//,/ }; do
     IFS=: read -r s tag kv <<< "$spec"
