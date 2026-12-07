@@ -217,7 +217,12 @@ def main():
         ev_all = load_trace(d)
         for p in sorted(glob.glob(os.path.join(d, "requests_r*.jsonl"))):
             rep = int(p.rsplit("_r", 1)[1].split(".")[0])
-            out, req, victims, bufs, ev, t0 = analyse_rep(d, rep, ev_all)
+            try:
+                out, req, victims, bufs, ev, t0 = analyse_rep(d, rep, ev_all)
+            except ValueError as e:          # rep without any streamed token (server died): reported, not analysed
+                print(f"skip {cap}__{label} r{rep}: {e}")
+                rows.append(dict(cap=cap, system=label, rep=rep, failed_rep=True))
+                continue
             rows.append(dict(cap=cap, system=label, **out))
             vic_rows += [dict(cap=cap, system=label, rep=rep, **v) for v in victims]
             req.assign(cap=cap, system=label, rep=rep).to_csv(

@@ -1,0 +1,10 @@
+cap,system,preempt_events,preempt_mem,victims,resumes,reuse_ratio_median,reuse_ratio_min,host_hit_tokens,victim_buffer_at_resume_min_s,c_preempt_count,c_preempt_denied_cooldown,c_preempt_denied_cost,c_preempt_denied_hyst,c_preempt_denied_rate,c_preempt_denied_sched,c_preempt_denied_unsafe,c_preempt_denied_ws,c_preempt_mem,c_preempt_rounds,c_preempt_victims,c_retract_buffer_order,c_victim_tokens,c_mem_retry_NO_TOKEN,c_requeue_without_admission,c_counters,c_mem_retry_OTHER,c_mem_retry_ok
+count,tf_fix,26,0,26,26,0.9991680532445923,0.9642262895174709,0,13.145,17.0,0.0,0.0,0.0,216.0,0.0,176.0,0.0,0.0,5.0,17.0,0.0,20064.0,,,,,
+count,tf_fix_noinsert,28,0,28,28,0.8836206896551724,0.8527454242928453,0,13.151,19.0,0.0,0.0,0.0,325.0,0.0,149.0,0.0,0.0,7.0,19.0,0.0,22895.0,,,,,
+count,tf_fix_nomem,28,0,28,28,1.0,0.9633943427620633,0,13.124,19.0,0.0,0.0,0.0,325.0,0.0,149.0,0.0,0.0,7.0,19.0,0.0,22897.0,,,,,
+mem,tf_fix,6,6,7,7,0.9993364299933643,0.8481742472773863,6655,20.878,0.0,0.0,0.0,0.0,88.0,0.0,0.0,0.0,5.0,5.0,6.0,61.0,8734.0,5.0,5.0,,,
+mem,tf_fix_noinsert,7,7,8,8,0.7383013691539199,0.6566303651505445,6661,21.877,,,,,,,,,,,,,,,,"{'preempt_rounds': 5, 'preempt_victims': 8, 'preempt_mem': 7, 'preempt_count': 0, 'preempt_denied_unsafe': 0, 'preempt_denied_rate': 74, 'preempt_denied_ws': 0, 'preempt_denied_sched': 0, 'preempt_denied_cost': 0, 'preempt_denied_cooldown': 0, 'preempt_denied_hyst': 0, 'retract_buffer_order': 61, 'victim_tokens': 11693, 'mem_retry_NO_TOKEN': 5, 'requeue_without_admission': 2, 'mem_retry_ok': 2}",,
+mem,tf_fix_nomem,0,0,0,0,,,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,90.0,0.0,,,,,
+memtight,tf_fix,41,41,44,44,0.9650850263663492,0.3121951219512195,59871,14.968,0.0,0.0,0.0,0.0,1634.0,0.0,461.0,0.0,35.0,35.0,38.0,30.0,51870.0,35.0,32.0,,,
+memtight,tf_fix_noinsert,51,51,59,59,0.8712871287128713,0.41524736415247365,65111,12.81,0.0,0.0,0.0,0.0,1577.0,0.0,723.0,0.0,49.0,36.0,57.0,36.0,77106.0,25.0,,,1.0,23.0
+memtight,tf_fix_nomem,0,0,0,0,,,0,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,51.0,0.0,,,,,

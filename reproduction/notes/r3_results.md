@@ -8,17 +8,21 @@ Every number states its job, node and code tree. Raw archives: `D:\2026fall\os\p
 Workload: N requests at t = 0, 512 prompt / 1024 output tokens (`burst<N>` in `configs/workloads.env`), reading speed
 20 tok/s, KV pool 37,215 tokens, 3 reps. Analyzer: `scripts/fig2_analyze.py`.
 
-Preliminary (SGLang without chunked prefill, burst 10–100; final table after the job ends):
+Final (job complete, 2 systems × 8 burst sizes × 3 reps, all requests succeeded; `results/r3_fig2/fig2_4090.png`):
 
-| N | TTFT mean (s) | TTFT P99 (s) | share TTFT > 1.3 s | speed mean (tok/s) | speed P10 | unread at finish |
-|---:|---:|---:|---:|---:|---:|---:|
-| 10 | 0.41 | 0.45 | 0 % | 54.5 | 54.4 | 63 % |
-| 20 | 0.68 | 0.92 | 0 % | 47.6 | 47.0 | 58 % |
-| 30 | 3.52 | 21.4 | 13 % | 44.7 | 42.2 | 56 % |
-| 40 | 7.76 | 25.3 | 36 % | 44.4 | 41.0 | 55 % |
-| 60 | 15.0 | 30.5 | 59 % | 39.8 | 35.6 | 50 % |
-| 80 | 23.2 | 53.4 | 70 % | 39.4 | 34.8 | 49 % |
-| 100 | 31.7 | 76.2 | 77 % | 38.6 | 33.0 | 48 % |
+| N | SGLang TTFT mean / P99 (s) | chunked TTFT mean / P99 (s) | share TTFT > 1.3 s (SGLang / chunked) | speed mean (tok/s) | speed P10 | unread at finish |
+|---:|---|---|---|---:|---:|---:|
+| 10 | 0.41 / 0.45 | 0.33 / 0.45 | 0 / 0 % | 54.5 | 54.4 | 63 % |
+| 20 | 0.68 / 0.92 | 0.56 / 0.92 | 0 / 0 % | 47.6 | 47.0 | 58 % |
+| 30 | 3.52 / 21.4 | 1.53 / 16.8 | 13 / 17 % | 44.7 | 42.2 | 56 % |
+| 40 | 7.76 / 25.3 | 7.27 / 25.8 | 36 / 38 % | 44.4 | 41.0 | 55 % |
+| 60 | 15.0 / 30.5 | 14.8 / 37.2 | 59 / 58 % | 39.8 | 35.6 | 50 % |
+| 80 | 23.2 / 53.4 | 23.6 / 53.8 | 70 / 72 % | 39.4 | 34.8 | 49 % |
+| 100 | 31.7 / 76.2 | 31.3 / 76.0 | 77 / 75 % | 38.6 | 33.0 | 48 % |
+| 120 | 37.5 / 80.0 | 38.9 / 81.6 | 81 / 80 % | 36.2 | 20.9 | 46 % |
+
+(speed / unread columns: SGLang; chunked within ±3 tok/s and ±2 points.) Chunked prefill does not change the
+picture: it only helps around N = 30, where admission is at the edge of the KV pool.
 
 **Reproduced (trend):** both halves of the paper's motivation. (1) Head-of-line blocking: TTFT explodes once the burst
 exceeds what the KV pool admits at once (37,215 / 1,536 ≈ 24 requests). (2) Over-generation: even at N = 100 the
@@ -49,7 +53,11 @@ rule (the victim's buffer must cover μ·(τ_evict + τ_load + Δt)), (b) one pr
 optionally (c) cooldown / minimum run time / hysteresis. Whether `tf_fix` shows any re-victimisation is checked in
 §4 (`n_preempt` > 1 in the fix trace).
 
-## 4. Fixed TokenFlow on the Fig. 6 harness — job 1937411 (tree `tffix_ac892eaf5`)
+## 4. Fixed TokenFlow on the Fig. 6 harness — job 1937411 (tree `tffix_ac892eaf5`, pre-I11)
+
+**Tree status.** These runs use a tree without the I11 fix (prefix lock on the memory path, `tf_fix_design.md` §7).
+One run in this job (`mem tf_fix_noinsert` rep 2) hit the I11 abort. The rerun on the corrected tree
+`tffix_75c994771` is job 1937671 (`results/r3_fig6_v3`, count / mem / memtight, plus no-offload / write-back / sync).
 
 ### 4.1 memtight (KV 11,000 tokens: the late phase arrives while the GPU is full), 3 reps, same node
 
@@ -104,6 +112,30 @@ Two findings that the formal runs must keep in view:
    per second. Each early request was preempted 5–7 times. Some were re-preempted 0.1–0.5 s after resuming. This is
    the intended Fig. 6/7 behaviour (buffers stay ≥ 15 s), but each switch costs an evict/load of ~1.3 k tokens. It is
    the case for the hysteresis / cooldown / minimum-run variants (§6).
+
+### 4.2 count (max-running 8) and mem (KV 16,000 tokens) caps, same job, 3 reps
+
+| cap | metric | sglang | priority | tf (official) | tf_diag | **tf_fix** | tf_fix nomem | tf_fix noinsert |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| count | late TTFT mean / max (s) | 10.59 / 10.70 | 10.59 / 10.70 | 10.81 / 10.92 | 0.83 / 0.94 | **0.76 / 1.27** | 1.00 / 1.58 | 1.00 / 1.58 |
+| count | preemptions / rep (all count path) | 0 | 0 | 0 | 8.0 | 8.7 | 9.3 | 9.3 |
+| count | victims resumed in time | – | – | – | 8/8 | 8.7/8.7 | 9.3/9.3 | 9.3/9.3 |
+| count | late stall (s) | 0.72 | 0.72 | 0.81 | 0.80 | **0** | 0 | 0 |
+| mem | late TTFT mean (s) | 0.36 | 0.36 | 0.38 | 0.36 | 0.37 | 0.38 | 0.36 |
+| mem | preemptions / rep | 0 | 0 | 0 | 0 | 2.0 (mem path) | 0 | 3.5 |
+
+- **count:** the fix reproduces Fig. 6 on the count limit too: late TTFT 10.6 → 0.76 s, no stall, every victim
+  resumed before its buffer ran out (server buffer at resume ≥ 13.1 s). Official TokenFlow does nothing (I1). The
+  diagnostic `priority = -buffered_seconds` switch (tf_diag) gets close (0.83 s) on this simple case. That switch is
+  not the paper's algorithm and is not presented as such: it has no safety rule, no memory path and no utility. It is
+  kept only as a diagnostic.
+- **mem:** with 16 k tokens the late phase fits after ordinary retraction. All systems are at 0.36–0.38 s, so this
+  cap does not discriminate. The fix preempts 2 times / rep on the memory path instead of retracting.
+- KV reuse at resume (count): median 0.999, min 0.96; with no insert 0.88.
+- Output consistency: all count victims identical (26 / 26 for tf_fix). In mem, one tf_fix victim (`fig6-001`) differs
+  at token 4, the same bf16 noise as in every other system. One non-victim of `mem tf_fix_noinsert` rep 1 (`fig6-000`)
+  differs at token 1,002. That is the run whose next rep hit the I11 abort, so stale prefix slots are a possible cause.
+  It is re-checked on the corrected tree (job 1937671).
 
 ## 5. §5 memory management on the GPU timeline (Nsight Systems) — job 1937370, node wqd10naf05g8
 
@@ -208,3 +240,26 @@ Reading:
 - Compared with the 180 s window B (`hpc_burst`, +16 % for TokenFlow), the 20-minute gain is a third of that. The
   short window is dominated by one large burst. The long one contains long quiet periods where all systems are equal.
 - Fixed TokenFlow on the same BurstGPT windows (180 s A/B, mixed rates) runs in job 1937483 (§8, pending).
+
+## 8. §7.6 scheduling overhead — job 1937432 (node wqd10naf05g7, fix tree `tffix_7112d0480` for all systems)
+
+All three systems run from the fix tree (blob-identical to the official tree except the three env-gated files), with
+per-function timers (`oh`) and without (`plain`), on burst_short and poisson4, 1 rep. Analyzer
+`scripts/overhead_analyze.py`; `results/r3_overhead/`.
+
+| system | busy scheduling iterations | get_next_batch, busy (µs) | prefill admission (µs) | policy per busy iteration (µs) | model step (ms) | policy / model step |
+|---|---:|---:|---:|---:|---:|---:|
+| SGLang chunked | 10,120 | 271 | 1,428 | 0.07 (priority calc) | 18.9 | ≈ 0 |
+| official TokenFlow (`paper_v1` + tracker) | 9,143 | 599 | 2,707 | **1,491** | 22.2 | **6.7 %** |
+| Fixed TokenFlow (refresh + preempt) | 9,365 | 1,187 | 3,364 | **456** | 20.5 | **2.2 %** |
+
+Instrumentation cost: end-to-end duration with timers vs without differs by ≤ 5 % (official TokenFlow, poisson4:
+196.5 vs 192.6 s; others ≤ 1 %). The wrapper itself costs 0.35 µs per call (≈ 8 s over 24 M calls in the server's
+whole lifetime, mostly idle polls).
+
+Reading: the paper reports its scheduling overhead as small. On the 4090 it is measurable but not dominant. The
+official policy costs 1.5 ms per busy iteration (6.7 % of a model step), mostly `paper_v1_policy`'s candidate search.
+The fix costs 0.46 ms (2.2 %), and its admission path is slower (3.4 ms vs 1.4 ms for SGLang) because it computes
+utilities for every live request. The same runs (pre-I11 tree) also gave the first end-to-end comparison:
+burst_short effective throughput 598 (fix) vs 340 (official) vs 267 (SGLang chunked) tok/s, mean TTFT 4.5 vs 13.2 vs
+15.0 s; poisson4 719 vs 421 vs 429 tok/s. Formal numbers with 3 reps on the corrected tree: job 1937670 (`r3_p1b`).

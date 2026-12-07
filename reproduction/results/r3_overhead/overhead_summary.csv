@@ -1,0 +1,4 @@
+system,busy_iterations,get_next_batch_busy_mean_us,prefill_admission_mean_us,policy_components,policy_total_s,policy_per_busy_iteration_us,run_batch_mean_ms,wrapped_calls,wrapper_cost_s_est
+sglang_chunked,10120,271.11321761320704,1428.1828250539932,manager.calc_priority,0.0006977804005146027,0.06895063246191727,18.916756515873907,19232628,6.731419799999999
+tf_fix,9365,1187.3119780709255,3364.3883090835434,"fix.refresh,fix.preempt,manager.calc_priority",4.268288627266884,455.7702752020164,20.464503207008786,24086531,8.430285849999999
+tokenflow,9143,599.4327484511787,2706.690762063553,"scheduler.paper_v1_policy,tracker.on_tokens,tracker.decay,manager.calc_priority",13.634107403457165,1491.2071971406722,22.201956320065843,20779573,7.272850549999999
