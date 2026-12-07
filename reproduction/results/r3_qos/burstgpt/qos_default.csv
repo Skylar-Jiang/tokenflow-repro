@@ -1,0 +1,9 @@
+label,burst_winA_p180,burst_winB_p180
+andes2,147.2,125.9
+sglang,92.4,134.8
+sglang_chunked,109.8,132.9
+sglang_chunked[samenode],110.3,135.3
+sglang_priority,143.3,132.7
+sglang_priority[samenode],142.6,125.5
+tokenflow,143.9,116.4
+tokenflow[samenode],139.2,115.9

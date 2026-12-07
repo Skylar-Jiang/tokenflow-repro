@@ -40,6 +40,7 @@ async def one(session, url, idx, r, t0):
                target_output_len=r["output_len"], output_speed=r["speed"], send_offset=r["delay"],
                success=False, chunks=[], retractions=[], cached_tokens=[])
     rec["start_time"] = time.perf_counter()
+    last_ids = None
     try:
         async with session.post(url, json=payload) as resp:
             async for raw in resp.content:
@@ -58,7 +59,10 @@ async def one(session, url, idx, r, t0):
                 rec["chunks"].append((now, n))
                 rec["retractions"].append(m.get("total_retractions", 0))
                 rec["cached_tokens"].append(m.get("cached_tokens", 0))
+                if "output_ids" in d:          # non-incremental streaming: every chunk carries all ids so far
+                    last_ids = d["output_ids"]
         rec["success"] = bool(rec["chunks"]) and rec["chunks"][-1][1] == r["output_len"]
+        rec["output_ids"] = last_ids   # greedy decoding -> output-consistency check against an unpreempted reference
     except Exception as e:  # noqa
         rec["error"] = repr(e)
     return rec

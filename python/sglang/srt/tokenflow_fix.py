@@ -264,6 +264,8 @@ class FixPolicy:
                              preempt_denied_sched=0, preempt_denied_cost=0, preempt_denied_cooldown=0,
                              preempt_denied_hyst=0, retract_buffer_order=0, victim_tokens=0)
         self._trace = open(cfg.trace_path, "a", buffering=1) if cfg.trace_path else None
+        self._last_counters: Optional[tuple] = None
+        self._last_counters_t = -1e18
         self.fcfs_mode = False
         self.rate_fn = lambda req: 20.0     # scheduler sets its output-speed resolver
         self.pass_now: float = clock()      # one timestamp per scheduling pass
@@ -311,6 +313,13 @@ class FixPolicy:
     def refresh(self, waiting: List, running: List, extra_live: Iterable = ()):
         now = self.pass_now = self.clock()
         self.tracker.advance(now)
+        if self._trace is not None and now - self._last_counters_t >= 10.0:
+            # servers are stopped with SIGTERM (atexit may not run): write changed counters every 10 s
+            cur = tuple(sorted(self.counters.items()))
+            if cur != self._last_counters:
+                self.trace("counters", **dict(cur))
+                self._last_counters = cur
+            self._last_counters_t = now
         live = [r.rid for r in waiting] + [r.rid for r in running] + [r.rid for r in extra_live if r is not None]
         self.tracker.forget(live)
         for r in waiting:

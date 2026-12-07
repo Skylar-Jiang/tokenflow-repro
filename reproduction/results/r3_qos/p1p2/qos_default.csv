@@ -1,0 +1,15 @@
+label,burst_long,burst_short,poisson2,poisson4
+andes,-332.2,73.8,-189.1,-666.6
+andes2[benchfix],-328.1,80.7,,
+sglang_chunked[mixed15x20],,2.6,,
+tokenflow[mixed15x20],,61.3,,
+tokenflow_trackb[aging4],-359.2,71.9,,
+tokenflow_trackb[combined],-362.3,71.8,,
+tokenflow_trackb[cons20],-356.0,61.9,,
+tokenflow_trackb[cons2],-360.5,71.3,,
+tokenflow_trackb[dt1000],-364.0,69.4,,
+tokenflow_trackb[dt1500],-360.7,69.9,,
+tokenflow_trackb[dt500],-357.4,69.9,,
+tokenflow_trackb[hyst150],-357.6,71.3,,
+tokenflow_trackb[mixed15x20],,65.6,,
+tokenflow_trackb[pair],-356.0,71.0,,

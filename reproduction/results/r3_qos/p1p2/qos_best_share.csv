@@ -1,0 +1,5 @@
+workload,andes,andes2[benchfix],sglang_chunked[mixed15x20],tokenflow[mixed15x20],tokenflow_trackb[aging4],tokenflow_trackb[combined],tokenflow_trackb[cons2],tokenflow_trackb[dt1500],tokenflow_trackb[dt500],tokenflow_trackb[mixed15x20]
+burst_long,0.542,0.146,0.0,0.0,0.208,0.062,0.0,0.042,0.0,0.0
+burst_short,0.0,0.688,0.021,0.083,0.0,0.104,0.021,0.0,0.062,0.021
+poisson2,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+poisson4,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

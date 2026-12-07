@@ -1,0 +1,5 @@
+label,burst_long,burst_short,poisson2,poisson4
+sglang,-393.5,-0.1,-210.0,-681.3
+sglang_chunked,-385.7,-2.3,-203.4,-679.4
+sglang_priority,-350.2,63.6,-168.8,-663.3
+tokenflow,-351.4,60.7,-199.9,-668.1
