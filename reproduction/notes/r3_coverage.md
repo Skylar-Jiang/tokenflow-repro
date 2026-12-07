@@ -13,9 +13,9 @@ Track B tree, diagnostic switch) · **negative** (ran, paper's claim not reprodu
 | Paper item | Status | Evidence | Notes / difference from the paper |
 |---|---|---|---|
 | Fig. 1 (motivation, burst TTFT) | trend | Fig. 2 scan below | same mechanism (HOL blocking), smaller model |
-| Fig. 2 (SGLang under bursts: TTFT, speed vs 2× reading speed) | running (job 1937248) | `results/r3_fig2` | x-axis = burst size 10–120 instead of "load 0.5–1.0" on H200 |
+| Fig. 2 (SGLang under bursts: TTFT, speed vs 2× reading speed) | **trend** (HOL blocking: TTFT 0.4 → 32 s; speed ≈ 2× reading, ~50 % of tokens unread at finish) | `r3_results.md` §1, `results/r3_fig2` | x-axis = burst size 10–120 instead of "load 0.5–1.0" on H200 |
 | Fig. 3–5 (concepts, QoS factors) | – | `scripts/qos_eq12.py` | QoS Eq. 1–2 implemented, see §3 |
-| Fig. 6 (buffer-aware preemption example) | official: **negative** (round 2, 0 preemptions); fix: **running** (job 1937312) | `notes/p0_preemption_mechanism.md`, `results/r3_fig6` | |
+| Fig. 6 (buffer-aware preemption example) | official: **negative** (0 preemptions); **modified (Fixed TokenFlow): mechanism reproduced** on memtight: late TTFT 10.4 → 1.4 s, victims resumed in time 15.7/16, KV reused (median 96.5 %), outputs identical | `r3_results.md` §4, `results/r3_fig6_v2` | |
 | Fig. 7–10 (design figures: two-step scheduling, write strategies, sync chunked write, load–evict overlap) | mapped; Fig. 8–10 profiled | `notes/paper_mapping.md`, `notes/tf_fix_design.md`, `results/r3_prof` | |
 | Fig. 11 (trace distribution) | adapted (BurstGPT window statistics) | `notes/burstgpt_8b.md` | |
 | Fig. 12 / 13 (end-to-end on H200 / A6000, real traces) | adapted on 4090 (BurstGPT public trace) | `notes/burstgpt_8b.md` | different GPUs and traces; same metrics |
@@ -26,8 +26,8 @@ Track B tree, diagnostic switch) · **negative** (ran, paper's claim not reprodu
 | Fig. 20 (rates 20/25/30) | trend | `notes/stage6_results.md` | |
 | Fig. 21 (Huawei Ascend 910B) | not done | – | no Ascend hardware (user decision) |
 | Fig. 22 / 23 (Δt, conservativeness) | ran (Track B tree): flat / −1…−3.5 % | `notes/p1p2_8b.md` | conservativeness is a no-op in official code (I9) |
-| Table 2 (ablation) | **negative** (all within ±1.5 %) | `notes/table2_8b.md` | switch behaviour profiled with nsys: job 1937370 |
-| §5 memory management (write-through, overlap, PCIe) | **running** (nsys, job 1937370) | `results/r3_prof` | physical overlap from GPU timeline, not code inspection |
+| Table 2 (ablation) | **negative** (all within ±1.5 %); explained by nsys: KV copies < 0.3 % of GPU time and 99 % overlapped; the "w/o overlap" switch does not remove the overlap | `notes/table2_8b.md`, `r3_results.md` §5 | |
+| §5 memory management (write-through, overlap, PCIe) | **mechanism** (physical overlap 99 %, ≈ 22 GB/s copy kernels, write-through 4.3× write-back volume, write-through locks delay eviction); load–evict overlap not observable in these windows | `r3_results.md` §5, `results/r3_prof` | nsys 2025.5, profiling runs only |
 | §7.6 scheduling overhead (text, no figure) | ready (overhead timers; wrapper cost 0.35 µs/call on local CPU) | `tokenflow_fix.Overhead` | |
 
 ## 2. Scheduler mechanisms (official vs Fixed TokenFlow)

@@ -82,6 +82,18 @@ p1fix)
       run_block "$s" "$tag" "${P1_WORKLOADS:-burst_short burst_long poisson2 poisson4}" "${P1_REPS:-0 1 2}" )
   done
   ;;
+burstfix)
+  # Fixed TokenFlow on the BurstGPT 180 s windows (A: long answers, B: many short answers, original timing) and the
+  # Fig. 19 mixed-rate burst (40 % 15 tok/s, 60 % 20 tok/s), with same-node controls.
+  : "${TFFIX_SRC:?set TFFIX_SRC}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
+  export RAW_DIR=$REPRO_ROOT/results/r3_burstfix RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
+  for s in ${BF_SYSTEMS//,/ }; do
+    bash "$R/scripts/burstgpt_block.sh" "$s" "winA_p180 winB_p180" "${BF_REPS:-0 1 2}" 1 ""
+  done
+  for s in ${BF_SYSTEMS//,/ }; do
+    ( export CLIENT=trace MIXED_SPEEDS="15:0.4,20:0.6"; run_block "$s" "mixed15x20" "burst_short" "0 1 2" )
+  done
+  ;;
 overhead)
   # §7.6: per-function timers (SGLANG_TF_OVERHEAD_FILE, relative to the server dir) with and without instrumentation.
   # All systems run from the fix tree so that the timers exist; with SGLANG_TF_FIX unset it is the official code
