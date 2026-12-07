@@ -21,7 +21,7 @@ import sqlite3
 import sys
 from collections import defaultdict
 
-XFER = re.compile(r"transfer_kv|kvcacheio|transfer_page|io_kernel", re.I)
+XFER = re.compile(r"hicache_transfer|transfer_kv|kvcacheio|transfer_page|io_kernel", re.I)   # sgl-kernel HiCache: hicache_transfer_all_layer / _per_layer
 
 
 def union(iv):

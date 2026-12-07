@@ -63,17 +63,22 @@ fig6)
   # systems. GPU0 = the job's GPU; 24 GB card -> lower the free-memory guard.
   : "${TFFIX_SRC:?set TFFIX_SRC to the immutable fix tree}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
   export OUT=$REPRO_ROOT/results/r3_fig6${FIG6_TAG:+_$FIG6_TAG} GPU_ID=0 MIN_FREE_MIB=22000 HICACHE_SIZE_GB=16
+  # lists are comma-separated in the submission (spaces do not survive submit.sh's command line)
+  [[ -n "${FIG6_CAPS:-}" ]] && export CAPS=${FIG6_CAPS//,/ }
+  [[ -n "${FIG6_SYSTEMS:-}" ]] && FIG6_SYSTEMS=${FIG6_SYSTEMS//,/ }
   export SYSTEMS=${FIG6_SYSTEMS:-"sglang=sglang_chunked priority=sglang_priority tf=tokenflow tf_diag=tokenflow_diag tf_fix=tf_fix tf_fix_nomem=tf_fix_nomem tf_fix_noinsert=tf_fix_noinsert"}
   bash "$R/scripts/fig6_mechanism.sh"
   ;;
 p1fix)
   # Formal Table 1 workloads: Fixed TokenFlow (+ variants) with same-node controls. P1_SYSTEMS entries may carry a
-  # tag and innovation env: "tf_fix_hyst:h05:TF_HYST=0.5" (system:tag:VAR=VAL,...).
+  # tag and innovation env: "tf_fix_hyst:h05:TF_HYST=0.5" (system:tag:VAR=VAL+VAR=VAL; specs comma-separated).
   : "${TFFIX_SRC:?set TFFIX_SRC}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
+  : "${P1_SYSTEMS:=sglang_chunked,tokenflow,tf_fix}" "${P1_WORKLOADS:=burst_short,burst_long,poisson2,poisson4}" "${P1_REPS:=0,1,2}"
   export RAW_DIR=$REPRO_ROOT/results/r3_p1 RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
-  for spec in ${P1_SYSTEMS:-sglang_chunked tokenflow tf_fix}; do
+  P1_WORKLOADS=${P1_WORKLOADS//,/ }; P1_REPS=${P1_REPS//,/ }
+  for spec in ${P1_SYSTEMS//,/ }; do
     IFS=: read -r s tag kv <<< "$spec"
-    ( for a in ${kv//,/ }; do export "$a"; done
+    ( for a in ${kv//+/ }; do export "$a"; done
       run_block "$s" "$tag" "${P1_WORKLOADS:-burst_short burst_long poisson2 poisson4}" "${P1_REPS:-0 1 2}" )
   done
   ;;
