@@ -66,6 +66,28 @@ fig6)
   export SYSTEMS=${FIG6_SYSTEMS:-"sglang=sglang_chunked priority=sglang_priority tf=tokenflow tf_diag=tokenflow_diag tf_fix=tf_fix tf_fix_nomem=tf_fix_nomem tf_fix_noinsert=tf_fix_noinsert"}
   bash "$R/scripts/fig6_mechanism.sh"
   ;;
+p1fix)
+  # Formal Table 1 workloads: Fixed TokenFlow (+ variants) with same-node controls. P1_SYSTEMS entries may carry a
+  # tag and innovation env: "tf_fix_hyst:h05:TF_HYST=0.5" (system:tag:VAR=VAL,...).
+  : "${TFFIX_SRC:?set TFFIX_SRC}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
+  export RAW_DIR=$REPRO_ROOT/results/r3_p1 RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
+  for spec in ${P1_SYSTEMS:-sglang_chunked tokenflow tf_fix}; do
+    IFS=: read -r s tag kv <<< "$spec"
+    ( for a in ${kv//,/ }; do export "$a"; done
+      run_block "$s" "$tag" "${P1_WORKLOADS:-burst_short burst_long poisson2 poisson4}" "${P1_REPS:-0 1 2}" )
+  done
+  ;;
+overhead)
+  # §7.6: per-function timers (SGLANG_TF_OVERHEAD_FILE, relative to the server dir) with and without instrumentation.
+  # All systems run from the fix tree so that the timers exist; with SGLANG_TF_FIX unset it is the official code
+  # (blob-identical except the three env-gated files, see notes/tf_fix_design.md).
+  : "${TFFIX_SRC:?set TFFIX_SRC}"; export PYTHONPATH=$TFFIX_SRC
+  export RAW_DIR=$REPRO_ROOT/results/r3_overhead RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
+  for s in ${OH_SYSTEMS:-sglang_chunked tokenflow tf_fix}; do
+    ( export SGLANG_TF_OVERHEAD_FILE=overhead.jsonl; run_block "$s" oh "${OH_WORKLOADS:-burst_short poisson4}" "${OH_REPS:-0}" )
+    run_block "$s" plain "${OH_WORKLOADS:-burst_short poisson4}" "${OH_REPS:-0}"
+  done
+  ;;
 *) log "unknown MODE"; exit 2 ;;
 esac
 log "TRACK_A_R3_${MODE}_DONE"

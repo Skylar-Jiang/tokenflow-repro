@@ -253,3 +253,23 @@ def test_config_from_env_and_validation():
     with pytest.raises(ValueError):
         load({"SGLANG_TF_FIX_HYST": "-1"})
     assert not load({}).ENABLED or os.getenv("SGLANG_TF_FIX") == "1"
+
+
+# ------------------------------------------------------------------------------------------------- overhead (§7.6)
+def test_overhead_timer_splits_idle_calls_and_dumps(m, tmp_path):
+    import json
+    out = tmp_path / "oh.jsonl"
+    oh = m.Overhead(str(out))
+
+    class S:
+        def step(self, busy):
+            return object() if busy else None
+    s = S()
+    oh.wrap(s, "step", "sched", split_none=True)
+    for i in range(10):
+        s.step(i % 5 == 0)
+    oh.dump()
+    rec = json.loads(out.read_text().splitlines()[-1])["components"]
+    assert rec["sched:value"]["calls"] == 2 and rec["sched:none"]["calls"] == 8
+    m.Overhead(str(tmp_path / "empty.jsonl")).dump()      # nothing wrapped -> no file
+    assert not (tmp_path / "empty.jsonl").exists()

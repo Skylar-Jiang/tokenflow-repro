@@ -192,17 +192,24 @@ class Overhead:
         self.last_dump = self.t0
         atexit.register(self.dump)
 
-    def wrap(self, obj, name: str, label: str, dump: bool = False):
+    def wrap(self, obj, name: str, label: str, dump: bool = False, split_none: bool = False):
+        """Time obj.name. split_none: separate accumulators for calls returning None (idle loop iterations) and
+        calls returning a value (label + ':none' / ':value'), so that idle polling does not dilute the mean."""
         fn = getattr(obj, name)
-        acc = self.acc.setdefault(label, [0, 0.0, 0.0])
+        accs = ((self.acc.setdefault(label + ":none", [0, 0.0, 0.0]), self.acc.setdefault(label + ":value", [0, 0.0, 0.0]))
+                if split_none else None)
+        acc1 = None if split_none else self.acc.setdefault(label, [0, 0.0, 0.0])
         clock = time.perf_counter
 
         def timed(*a, **k):
             t = clock()
+            r = None
             try:
-                return fn(*a, **k)
+                r = fn(*a, **k)
+                return r
             finally:
                 d = clock() - t
+                acc = acc1 if accs is None else accs[r is not None]
                 acc[0] += 1
                 acc[1] += d
                 if d > acc[2]:
@@ -218,9 +225,9 @@ class Overhead:
 
     def dump(self):
         self.last_dump = time.perf_counter()
-        if not self.path:
+        if not self.path or not self.acc:   # processes that wrapped nothing (tokenizer, detokenizer) write nothing
             return
-        rec = {"wall": time.time(), "uptime_s": self.last_dump - self.t0,
+        rec = {"wall": time.time(), "pid": os.getpid(), "uptime_s": self.last_dump - self.t0,
                "components": {k: {"calls": v[0], "total_s": v[1], "max_ms": v[2] * 1e3,
                                   "mean_us": (v[1] / v[0] * 1e6) if v[0] else 0.0} for k, v in self.acc.items()}}
         with open(self.path, "a") as f:

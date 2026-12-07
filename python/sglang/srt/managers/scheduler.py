@@ -961,7 +961,9 @@ class Scheduler(
             self._tf.rate_fn = self._resolve_kv_offload_output_speed
         if _tf_fix.OVERHEAD is not None:
             _oh = _tf_fix.OVERHEAD
-            _oh.wrap(self, "get_next_batch_to_run", "scheduler.get_next_batch", dump=True)
+            _oh.wrap(self, "get_next_batch_to_run", "scheduler.get_next_batch", dump=True, split_none=True)
+            _oh.wrap(self, "get_new_batch_prefill", "scheduler.get_new_batch_prefill", split_none=True)
+            _oh.wrap(self, "update_running_batch", "scheduler.update_running_batch")
             _oh.wrap(self, "_maybe_apply_offload_reschedule_policy", "scheduler.paper_v1_policy")
             _oh.wrap(self, "_on_kv_offload_tokens_produced", "tracker.on_tokens")
             _oh.wrap(self, "_decay_kv_offload_request_buffers", "tracker.decay")
