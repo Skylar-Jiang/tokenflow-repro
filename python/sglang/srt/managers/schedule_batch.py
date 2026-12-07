@@ -1924,6 +1924,11 @@ class ScheduleBatch(ScheduleBatchDisaggregationDecodeMixin):
                 ),
                 reverse=True,
             )
+            from sglang.srt import tokenflow_fix as _tf_fix
+
+            if _tf_fix.INSTANCE is not None and _tf_fix.CFG.retract_by_buffer:
+                # [Track A round 3, I7] pop() retracts the request with the largest buffer first
+                sorted_indices.sort(key=lambda i: _tf_fix.INSTANCE.retract_key(self.reqs[i]))
 
         retracted_reqs = []
         first_iter = True
@@ -1976,7 +1981,13 @@ class ScheduleBatch(ScheduleBatchDisaggregationDecodeMixin):
 
         return retracted_reqs, new_estimate_ratio, reqs_to_abort
 
-    def release_req(self, idx: int, remaing_req_count: int, server_args: ServerArgs):
+    def release_req(
+        self,
+        idx: int,
+        remaing_req_count: int,
+        server_args: ServerArgs,
+        cache_preempted: bool = False,
+    ):
         req = self.reqs[idx]
 
         if server_args.disaggregation_mode == "decode":
@@ -1984,7 +1995,9 @@ class ScheduleBatch(ScheduleBatchDisaggregationDecodeMixin):
                 self.req_to_token_pool, self.token_to_kv_pool_allocator
             )
         # TODO (csy): for preempted requests, we may want to insert into the tree
-        release_kv_cache(req, self.tree_cache, is_insert=False)
+        # [Track A round 3, I6] Fixed TokenFlow inserts priority-preempted KV into the (Hi)radix tree so that the
+        # resume hits GPU or host cache instead of recomputing (cache_preempted=False keeps upstream behaviour)
+        release_kv_cache(req, self.tree_cache, is_insert=cache_preempted)
         # NOTE(lsyin): we should use the newly evictable memory instantly.
         num_tokens = remaing_req_count * envs.SGLANG_RETRACT_DECODE_STEPS.get()
         evict_from_tree_cache(self.tree_cache, num_tokens)

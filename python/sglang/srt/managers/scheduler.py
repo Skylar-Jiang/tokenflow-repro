@@ -157,6 +157,7 @@ from sglang.srt.managers.schedule_batch import (
     ScheduleBatch,
 )
 from sglang.srt import repro_trace as _repro_trace
+from sglang.srt import tokenflow_fix as _tf_fix
 from sglang.srt.managers.schedule_policy import (
     AddReqResult,
     OffloadPolicyRuntimeSnapshot,
@@ -951,6 +952,28 @@ class Scheduler(
             self.offload_reschedule_policy = create_offload_reschedule_policy(
                 self.server_args
             )
+        # [Track A round 3] Fixed TokenFlow (SGLANG_TF_FIX=1) and overhead timers (SGLANG_TF_OVERHEAD_FILE);
+        # both off by default, see sglang/srt/tokenflow_fix.py
+        self._tf = _tf_fix.create(self)
+        if self._tf is not None:
+            if self.offload_reschedule_policy is not None:
+                raise ValueError("SGLANG_TF_FIX replaces paper_v1 decisions: use --kv-offload-policy default")
+            self._tf.rate_fn = self._resolve_kv_offload_output_speed
+        if _tf_fix.OVERHEAD is not None:
+            _oh = _tf_fix.OVERHEAD
+            _oh.wrap(self, "get_next_batch_to_run", "scheduler.get_next_batch", dump=True)
+            _oh.wrap(self, "_maybe_apply_offload_reschedule_policy", "scheduler.paper_v1_policy")
+            _oh.wrap(self, "_on_kv_offload_tokens_produced", "tracker.on_tokens")
+            _oh.wrap(self, "_decay_kv_offload_request_buffers", "tracker.decay")
+            _oh.wrap(self.policy, "calc_priority", "manager.calc_priority")
+            _oh.wrap(self, "run_batch", "executor.run_batch")
+            _oh.wrap(self, "process_batch_result", "executor.process_batch_result")
+            for _name, _label in (("sync_batch", "kvmgr.sync_batch"), ("check_hicache_events", "kvmgr.hicache_events")):
+                if hasattr(self.tree_cache, _name):
+                    _oh.wrap(self.tree_cache, _name, _label)
+            if self._tf is not None:
+                _oh.wrap(self._tf, "refresh", "fix.refresh")
+                _oh.wrap(_tf_fix, "preempt", "fix.preempt")
 
     def _resolve_kv_offload_output_speed(self, req: Req) -> float:
         speed = self.server_args.kv_offload_default_output_speed
@@ -982,6 +1005,8 @@ class Scheduler(
         self.offload_request_output_speeds[rid] = self._resolve_kv_offload_output_speed(req)
 
     def _on_kv_offload_tokens_produced(self, req: Req, token_count: int) -> None:
+        if self._tf is not None and token_count > 0:
+            self._tf.on_tokens(req.rid, token_count, self._resolve_kv_offload_output_speed(req))
         if self.offload_reschedule_policy is None or token_count <= 0:
             return
         self._ensure_kv_offload_request_state(req)
@@ -2632,6 +2657,8 @@ class Scheduler(
             return None
 
         # Get priority queue
+        if self._tf is not None:   # I5: utility-based priority for every live request before sorting
+            self._tf.refresh(self.waiting_queue, self.running_batch.reqs, (self.chunked_req,))
         self.policy.calc_priority(self.waiting_queue, self.running_batch)
 
         if TEST_RETRACT and running_bs > TEST_RETRACT_NO_PREFILL_BS:
@@ -2701,9 +2728,10 @@ class Scheduler(
                     self.running_batch.batch_is_full = True
 
             if self.running_batch.batch_is_full:
-                if (
-                    not self.enable_priority_preemption
-                    or not adder.preempt_to_schedule(req, self.server_args)
+                if not self.enable_priority_preemption or not (
+                    _tf_fix.preempt(self._tf, adder, req, self.server_args, memory_path=False)
+                    if self._tf is not None
+                    else adder.preempt_to_schedule(req, self.server_args)
                 ):
                     if _repro_trace.ENABLED:
                         self._repro_trace_batch_full(req, False)
@@ -2727,6 +2755,19 @@ class Scheduler(
                 has_chunked_req=(self.chunked_req is not None),
                 truncation_align_size=self.truncation_align_size,
             )
+            if (
+                res == AddReqResult.NO_TOKEN
+                and self._tf is not None
+                and self._tf.cfg.mem_preempt
+                and _tf_fix.preempt(self._tf, adder, req, self.server_args, memory_path=True)
+            ):
+                # I2: KV memory freed by buffer-aware preemption -> retry the admission once
+                res = adder.add_one_req(
+                    req,
+                    has_chunked_req=(self.chunked_req is not None),
+                    truncation_align_size=self.truncation_align_size,
+                )
+                self._tf.counters["mem_retry_ok" if res == AddReqResult.CONTINUE else "mem_retry_" + res.name] += 1
 
             if self.enable_lora:
                 running_loras.add(req.lora_id)
@@ -2758,6 +2799,12 @@ class Scheduler(
         # Update waiting queue
         can_run_list: List[Req] = adder.can_run_list
         if len(can_run_list) == 0:
+            if self._tf is not None and adder.preempt_list:
+                # [Track A round 3, I10] victims were released but nothing was admitted: re-queue them instead of
+                # dropping them (the upstream count path has the same latent hole; left unchanged when fix is off)
+                for req in adder.preempt_list:
+                    self._add_request_to_queue(req)
+                self._tf.counters["requeue_without_admission"] += len(adder.preempt_list)
             return None
 
         can_run_set = set(can_run_list)
@@ -2780,6 +2827,8 @@ class Scheduler(
         self.running_bs = len(self.running_batch.reqs)
 
         set_time_batch(can_run_list, "set_forward_entry_time")
+        if self._tf is not None:
+            self._tf.on_admitted(can_run_list)
 
         # Create a new batch
         new_batch = ScheduleBatch.init_new(
