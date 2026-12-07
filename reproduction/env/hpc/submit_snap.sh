@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Submit a job that runs from an immutable snapshot of reproduction/ (scripts + configs, no results).
 # Usage (WSL): submit_snap.sh TIME_LIMIT BALANCE_CNY DESC -- ENV=VAL ... (passed to track_a_r3.sh via env)
-# The snapshot lands in $P/snaps/<DESC>_<UTC>/ with REPRO_SRC_COMMIT = local HEAD (+ "-dirty" if uncommitted).
+# The snapshot lands in $P/snaps/<DESC>_<UTC>/ with REPRO_SRC_COMMIT = $SNAP_COMMIT.
 set -euo pipefail
 TL="$1"; BAL="$2"; DESC="$3"; shift 4
 LOCAL=/mnt/d/2026fall/os/paper/TokenFlow; P=/data/run01/scxn595/tokenflow-repro
 STAMP=$(date -u +%Y%m%dT%H%M%SZ); SNAP=snaps/${DESC}_$STAMP
-commit=$(git -C "$LOCAL" rev-parse --short=9 HEAD)
-git -C "$LOCAL" diff --quiet HEAD -- reproduction python || commit="$commit-dirty"
+# git status over /mnt/d is very slow from WSL: the caller passes SNAP_COMMIT (computed on the Windows side,
+# with "-dirty" appended if reproduction/ or python/ differ from HEAD)
+commit=${SNAP_COMMIT:?set SNAP_COMMIT}
 tmp=$(mktemp -d); mkdir -p "$tmp/$SNAP"
 tar -C "$LOCAL" --exclude='reproduction/results' --exclude='__pycache__' -cf - reproduction | tar -C "$tmp/$SNAP" -xf -
 echo "$commit" > "$tmp/$SNAP/REPRO_SRC_COMMIT"
