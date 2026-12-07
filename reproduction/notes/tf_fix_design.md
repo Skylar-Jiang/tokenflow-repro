@@ -85,3 +85,10 @@ reported; parameters are chosen once from calibration runs and then frozen for f
   128 dim × 2 (K, V) × 2 B).
 - The resume path relies on HiRadix prefix matching. If the host pool evicts the inserted prefix before resume, the victim
   recomputes. This is visible as `cached_tokens` < KV length at resume.
+
+## 7. Incidents (kept for the reliability record)
+
+| Date | What | Effect | Fix |
+|---|---|---|---|
+| 2026-12-08 00:08 (job 1937312, tree `tffix_72f7d1800`) | Scheduler exception at the first victim **resume**: trace code evaluated `prefix_indices or []`; `prefix_indices` is a multi-element tensor → `RuntimeError: Boolean value of Tensor ... ambiguous` | server died in rep 0 of `count tf_fix` (1/16 ok; reps 1–2 had no server). The preemption itself had worked: 8 victims with 20.7–22.1 s of server buffer. All `tf_fix*` runs of that job are **invalid** (`results/r3_fig6/INVALID_tf_fix_runs.txt` on HPC); job cancelled after 16 min | `ac892eaf5`: `_len()` helper, every trace event built inside `trace_safe` (errors only counted as `trace_errors`), regression tests with a tensor-like object. Rerun on tree `tffix_ac892eaf5` (job 1937411) |
+| 2026-12-08 00:14 (job 1937394) | list parameters with spaces lost in `submit.sh`'s command line → `count: command not found` | failed after 0 s, no cost | comma-separated list parameters (`6cd3109e6`) |
