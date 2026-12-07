@@ -23,7 +23,8 @@ export CUDA_VISIBLE_DEVICES="$GPU_ID"
 # guard (added 2026-12-05 after HPC job 1926086): a leftover server on the port would answer /health for the new one
 if curl -sf "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then echo "port $PORT already serving -> refuse to start"; exit 4; fi
 date -Is > started
-setsid "$ENV_PREFIX/bin/python" -m sglang.launch_server "${SERVER_ARGS[@]}" > server.log 2>&1 < /dev/null &
+# SERVER_LAUNCH_PREFIX (profiling only), e.g. "nsys launch --session-new=S ..."; empty in every performance run
+setsid ${SERVER_LAUNCH_PREFIX:-} "$ENV_PREFIX/bin/python" -m sglang.launch_server "${SERVER_ARGS[@]}" > server.log 2>&1 < /dev/null &
 P=$!; echo $P > server.pid
 for i in $(seq 1800); do
   curl -sf "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && { echo "healthy after $((i*2))s pid=$P"; date -Is > healthy; exit 0; }

@@ -88,6 +88,44 @@ overhead)
     run_block "$s" plain "${OH_WORKLOADS:-burst_short poisson4}" "${OH_REPS:-0}"
   done
   ;;
+prof)
+  # §5 memory-management profiling with Nsight Systems (system NVHPC 25.11, nsys 2025.5): profiling runs, not
+  # performance runs. Server under "nsys launch"; collection = PROF_WINDOW_S seconds from workload start.
+  NSYS=${NSYS:-/data/apps/nvhpc/25.11/Linux_x86_64/25.11/profilers/12.9/Nsight_Systems/bin/nsys}
+  export TMPDIR=$REPRO_ROOT/tmp_nsys/${SLURM_JOB_ID:-x}; mkdir -p "$TMPDIR"; "$NSYS" --version || exit 7
+  OUTP=$REPRO_ROOT/results/r3_prof; export RAW_DIR=$OUTP/runs RUN_PREFIX=""; mkdir -p "$RAW_DIR"
+  prof_run() {  # label system kind(fig6tight|wl:<workload>) [extra server args]
+    local label=$1 sys=$2 kind=$3 extra=${4:-} D=$OUTP/$1 sess=tf${SLURM_JOB_ID:-x}_$1
+    [[ -f $D/DONE ]] && { log "skip prof $label"; return; }
+    rm -rf "$D"; mkdir -p "$D"
+    ( if [[ $kind == fig6tight ]]; then export MAX_TOTAL_TOKENS=11000 MAX_RUNNING=128; fi
+      export EXTRA_SERVER_ARGS="$extra" SGLANG_REPRO_TRACE_FILE=$D/trace.jsonl
+      export SERVER_LAUNCH_PREFIX="$NSYS launch --session-new=$sess --trace=cuda,nvtx --cuda-graph-trace=node --trace-fork-before-exec=true"
+      log "prof $label: $sys $kind $extra"
+      bash "$R/scripts/server_ctl.sh" start "$sys" "$D/server" || { bash "$R/scripts/server_ctl.sh" stop "$D/server"; exit 1; }
+      grep -a -m1 "max_total_num_tokens" "$D/server/server.log"
+      "$NSYS" start --session="$sess" --output="$D/prof" --force-overwrite=true || exit 1
+      if [[ $kind == fig6tight ]]; then
+        "$ENV_PREFIX/bin/python" "$R/scripts/fig6_client.py" --port "$PORT" --seed "$SEED" --out "$D/requests_r0.jsonl" &
+      else
+        EXTERNAL_SERVER_DIR="$D/server" bash "$R/scripts/run_experiment.sh" "$sys" "${kind#wl:}" 0 "prof_$label" > "$D/client.log" 2>&1 &
+      fi
+      local cp=$!; sleep "${PROF_WINDOW_S:-90}"
+      "$NSYS" stop --session="$sess"
+      bash "$R/scripts/server_ctl.sh" stop "$D/server"; wait $cp   # client of a cut-off run fails: not analysed
+      "$NSYS" export --type sqlite --output "$D/prof.sqlite" "$D/prof.nsys-rep" >/dev/null &&
+        "$ENV_PREFIX/bin/python" "$R/scripts/nsys_overlap.py" "$D/prof.sqlite" "$D/prof" > "$D/overlap.log" 2>&1
+      "$NSYS" stats --report cuda_gpu_kern_sum,cuda_gpu_mem_size_sum,cuda_gpu_mem_time_sum --format csv \
+          --output "$D/stats" "$D/prof.sqlite" >/dev/null 2>&1
+      rm -f "$D/prof.sqlite"; gzip -f "$D/server/server.log"; ls -la "$D"; touch "$D/DONE" )
+  }
+  prof_run t2_full      tokenflow_trackb         wl:burst_long
+  prof_run t2_writeback t2_nowritethrough        wl:burst_long
+  prof_run t2_serialio  t2_nooverlap             wl:burst_long
+  prof_run tf_sync_wt   tokenflow_sync           wl:burst_long
+  prof_run tf_sync_wb   tokenflow_sync           wl:burst_long "--hicache-write-policy write_back"
+  [[ -n "${TFFIX_SRC:-}" ]] && prof_run tffix_tight tf_fix fig6tight
+  ;;
 *) log "unknown MODE"; exit 2 ;;
 esac
 log "TRACK_A_R3_${MODE}_DONE"
