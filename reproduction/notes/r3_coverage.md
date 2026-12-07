@@ -1,0 +1,64 @@
+# Round 3 (Track A independent completion): living task list and paper-coverage matrix
+
+Hardware for all new data: dedicated Paratera RTX 4090 24 GB (PCIe x16), Llama-3-8B-Instruct BF16, KV pool 37,215
+tokens (guarded), HiCache host pool 20 GiB (16 GiB in the Fig. 6 harness, as in round 2). Not reproduced on purpose:
+H200 / A6000 / Ascend / 32B (no hardware, user decision).
+
+Status vocabulary: **ran** (executed, numbers exist) · **trend** (direction of the paper's result reproduced) ·
+**mechanism** (core mechanism observed in traces) · **modified** (only with a labelled modification: Fixed TokenFlow,
+Track B tree, diagnostic switch) · **negative** (ran, paper's claim not reproduced) · **not done** (reason given).
+
+## 1. Paper artifacts
+
+| Paper item | Status | Evidence | Notes / difference from the paper |
+|---|---|---|---|
+| Fig. 1 (motivation, burst TTFT) | trend | Fig. 2 scan below | same mechanism (HOL blocking), smaller model |
+| Fig. 2 (SGLang under bursts: TTFT, speed vs 2× reading speed) | running (job 1937248) | `results/r3_fig2` | x-axis = burst size 10–120 instead of "load 0.5–1.0" on H200 |
+| Fig. 3–5 (concepts, QoS factors) | – | `scripts/qos_eq12.py` | QoS Eq. 1–2 implemented, see §3 |
+| Fig. 6 (buffer-aware preemption example) | official: **negative** (round 2, 0 preemptions); fix: **running** (job 1937312) | `notes/p0_preemption_mechanism.md`, `results/r3_fig6` | |
+| Fig. 7–10 (design figures: two-step scheduling, write strategies, sync chunked write, load–evict overlap) | mapped; Fig. 8–10 profiled | `notes/paper_mapping.md`, `notes/tf_fix_design.md`, `results/r3_prof` | |
+| Fig. 11 (trace distribution) | adapted (BurstGPT window statistics) | `notes/burstgpt_8b.md` | |
+| Fig. 12 / 13 (end-to-end on H200 / A6000, real traces) | adapted on 4090 (BurstGPT public trace) | `notes/burstgpt_8b.md` | different GPUs and traces; same metrics |
+| Fig. 14 / 15 (queued / running requests over 20 min, BurstGPT) | ran 180 s × 3 (round 2); 20-min window B **running** (job 1937251) | `notes/burstgpt_8b.md`, `results/r3_burst20` | 32B/H200 → 8B/4090; window chosen for KV pressure |
+| Fig. 16 / 17, Table 1 (4090 burst, Poisson) | trend (burst), negative (Poisson ≈ 0) | `notes/stage4_*.md`, `results/hpc4090` | priority scheduling alone gives the gain; Fixed TokenFlow formal runs pending |
+| Fig. 18 (token timelines) | mechanism (official: no buffer preemption) | `notes/stage5_mechanism.md` | redo with the fix pending |
+| Fig. 19 (mixed rates) | negative (no per-rate differentiation, official) | `notes/p1p2_8b.md` | the fix's utility is rate-aware (unit test); GPU check pending |
+| Fig. 20 (rates 20/25/30) | trend | `notes/stage6_results.md` | |
+| Fig. 21 (Huawei Ascend 910B) | not done | – | no Ascend hardware (user decision) |
+| Fig. 22 / 23 (Δt, conservativeness) | ran (Track B tree): flat / −1…−3.5 % | `notes/p1p2_8b.md` | conservativeness is a no-op in official code (I9) |
+| Table 2 (ablation) | **negative** (all within ±1.5 %) | `notes/table2_8b.md` | switch behaviour profiled with nsys: job 1937370 |
+| §5 memory management (write-through, overlap, PCIe) | **running** (nsys, job 1937370) | `results/r3_prof` | physical overlap from GPU timeline, not code inspection |
+| §7.6 scheduling overhead (text, no figure) | ready (overhead timers; wrapper cost 0.35 µs/call on local CPU) | `tokenflow_fix.Overhead` | |
+
+## 2. Scheduler mechanisms (official vs Fixed TokenFlow)
+
+See `notes/tf_fix_design.md` §2–3 (I1–I10 and the complete / partial / missing table).
+
+## 3. QoS (Eq. 1–2), offline
+
+`scripts/qos_eq12.py`. τ, α are tied to the §7.1.3 thresholds (λ = μ = 0 equals effective throughput exactly: max
+difference 0.0 over 48 Table 1 runs). λ, μ are in multiples of the reading rate. Grid: 3 τ × 4 λ × 4 μ = 48 points.
+Results in `results/r3_qos/{table1,p1p2,burstgpt}`.
+
+Finding: the ranking of systems **depends on λ and μ**. On Table 1 at the default point (τ = 10/20 % L, λ = μ = r),
+priority-only and official TokenFlow lead the burst workloads (burst short +63.6 / +60.7 vs SGLang −0.1). Across the
+grid, however, plain SGLang is best at 52 % of the points for burst long (heavy TTFT weight favours it), and TokenFlow
+at 52–58 % for Poisson. A single QoS number without stating λ and μ is therefore not a robust comparison. We report the
+grid.
+
+## 4. Task list (round 3)
+
+| # | Task | State |
+|---|---|---|
+| 1 | Fixed TokenFlow: module, hooks, 18 CPU tests, design note | done (`11e30ff4d`, `72f7d1800`, `1fbdfa727`) |
+| 2 | Fix tree deployed on HPC, blob-verified against git (0 mismatches) | done (`tffix_72f7d1800`) |
+| 3 | Fig. 6 validation (count / mem / memtight, + ablations nomem / noinsert) | running 1937312 |
+| 4 | Output consistency after KV restore (client stores ids from now on) | next job |
+| 5 | Fig. 2 scan | running 1937248 |
+| 6 | 20-min BurstGPT, 4 systems | running 1937251 |
+| 7 | §5 nsys profiling (Table 2 switches, write policy, fix preempt path) | running 1937370 |
+| 8 | §7.6 overhead (oh vs plain) | after fix validation |
+| 9 | Formal P1: Table 1 workloads, BurstGPT A/B, mixed rates; fixed vs official vs chunked, same node | after fix validation |
+| 10 | Innovation variants (hyst / aging / cooldown / cost / combined), calibration then frozen | after 9 |
+| 11 | Andes v2 ping-pong analysis | pending |
+| 12 | Fig. 23 timelines, failure / reliability stats, final coverage | pending |

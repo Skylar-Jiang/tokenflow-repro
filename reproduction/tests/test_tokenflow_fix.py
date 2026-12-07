@@ -273,3 +273,37 @@ def test_overhead_timer_splits_idle_calls_and_dumps(m, tmp_path):
     assert rec["sched:value"]["calls"] == 2 and rec["sched:none"]["calls"] == 8
     m.Overhead(str(tmp_path / "empty.jsonl")).dump()      # nothing wrapped -> no file
     assert not (tmp_path / "empty.jsonl").exists()
+
+
+# --------------------------------------------------------------------------- regression: round-3 crash at resume
+class TensorLike:
+    """Mimics a multi-element torch tensor: len() works, truth-testing raises."""
+    def __init__(self, n):
+        self.n = n
+
+    def __len__(self):
+        return self.n
+
+    def __bool__(self):
+        raise RuntimeError("Boolean value of Tensor with more than one value is ambiguous")
+
+
+def test_resume_trace_with_tensor_prefix_does_not_raise(m, tmp_path):
+    import json
+    clk = Clock()
+    p, reqs, inc = setup_running(m, clk, [400], trace_path=str(tmp_path / "t.jsonl"))
+    p._trace = open(p.cfg.trace_path, "a", buffering=1)
+    vs = p.select_victims(inc, reqs, 1); p.commit(inc, vs, False)
+    v = vs[0]; v.prefix_indices = TensorLike(700); v.host_hit_length = 300
+    clk.t += 3; p.refresh([v], [inc]); p.on_admitted([v])
+    ev = [json.loads(l) for l in (tmp_path / "t.jsonl").read_text().splitlines()]
+    res = [e for e in ev if e["ev"] == "resume"]
+    assert res and res[0]["prefix"] == 700 and res[0]["host_hit"] == 300 and res[0]["paused_s"] == pytest.approx(3.0)
+    assert p.counters["trace_errors"] == 0
+
+
+def test_trace_errors_are_counted_not_raised(m, tmp_path):
+    clk = Clock(); p = policy(m, clk)
+    p._trace = open(tmp_path / "t.jsonl", "a")
+    p.trace_safe(lambda: dict(ev="x", bad=bool(TensorLike(3))))
+    assert p.counters["trace_errors"] == 1

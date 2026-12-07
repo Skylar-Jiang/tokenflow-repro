@@ -245,6 +245,11 @@ def _kv_len(req) -> int:
     return len(req.origin_input_ids) + len(req.output_ids)
 
 
+def _len(x) -> int:
+    """len() of a list or tensor that may be None (never truth-test a tensor: multi-element tensors raise)."""
+    return 0 if x is None else len(x)
+
+
 class FixPolicy:
     def __init__(self, cfg: Config, bytes_per_token: float, sync_cache: bool, host_tokens: int, gpu_tokens: int,
                  default_conservativeness: float = 1.0, clock=time.monotonic, clip_max_new_tokens: int = 4096):
@@ -275,6 +280,17 @@ class FixPolicy:
     def trace(self, ev: str, **kw):
         if self._trace is not None:
             self._trace.write(json.dumps({"ev": ev, "t": self.clock(), **kw}) + "\n")
+
+    def trace_safe(self, build):
+        """Instrumentation must never break scheduling (round-3 crash: truth-testing a tensor in a trace argument):
+        the event dict is built inside the try; failures are only counted."""
+        if self._trace is None:
+            return
+        try:
+            kw = build()
+            self.trace(kw.pop("ev"), **kw)
+        except Exception:  # noqa: BLE001
+            self.counters["trace_errors"] += 1
 
     # -- tracker hooks --------------------------------------------------------------------------------------
     def on_tokens(self, rid: str, n: int, rate: float):
@@ -350,9 +366,10 @@ class FixPolicy:
             st = self.tracker.ensure(r.rid, self.rate_fn(r), now)
             if st.n_preempt > 0 and st.preempted_at is not None and (st.resumed_at or -1) < st.preempted_at:
                 st.resumed_at = now
-                self.trace("resume", rid=r.rid, buffer_s=round(st.buffer / st.rate, 3),
-                           paused_s=round(now - st.preempted_at, 3), prefix=len(getattr(r, "prefix_indices", []) or []),
-                           kv_len=_kv_len(r), host_hit=getattr(r, "host_hit_length", 0))
+                self.trace_safe(lambda: dict(ev="resume", rid=r.rid, buffer_s=round(st.buffer / st.rate, 3),
+                                             paused_s=round(now - st.preempted_at, 3),
+                                             prefix=_len(getattr(r, "prefix_indices", None)), kv_len=_kv_len(r),
+                                             host_hit=int(getattr(r, "host_hit_length", 0) or 0)))
             st.admitted_at = now
             st.queued_since = None
 
@@ -433,10 +450,10 @@ class FixPolicy:
             st.preempted_at = now
             st.queued_since = now
             self.counters["victim_tokens"] += _kv_len(r)
-        self.trace("preempt", by=incoming.rid, mem=memory_path,
-                   victims=[dict(rid=r.rid, buffer_s=round(self.tracker.buffer_s(r.rid), 3), kv=_kv_len(r),
-                                 n=self.tracker.s[r.rid].n_preempt) for r in victims],
-                   by_buffer_s=round(self.tracker.buffer_s(incoming.rid), 3))
+        self.trace_safe(lambda: dict(ev="preempt", by=incoming.rid, mem=memory_path,
+                                     victims=[dict(rid=r.rid, buffer_s=round(self.tracker.buffer_s(r.rid), 3),
+                                                   kv=_kv_len(r), n=self.tracker.s[r.rid].n_preempt) for r in victims],
+                                     by_buffer_s=round(self.tracker.buffer_s(incoming.rid), 3)))
 
     # -- I7: retraction order (pop() takes the last element -> sort ascending by buffer) ----------------------
     def retract_key(self, req):
