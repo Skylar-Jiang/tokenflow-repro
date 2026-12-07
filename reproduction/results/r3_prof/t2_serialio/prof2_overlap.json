@@ -1,0 +1,110 @@
+{
+ "window_s": 90.036106451,
+ "compute_busy_s": 26.030239665,
+ "h2d": {
+  "n": 1563,
+  "busy_s": 0.002354627,
+  "bytes": 1163220,
+  "bw_gbps": 0.49401455092462626,
+  "overlap_with_compute": 0.463448775538546
+ },
+ "d2h": {
+  "n": 1276,
+  "busy_s": 0.001860661,
+  "bytes": 159312,
+  "bw_gbps": 0.08562118515946752,
+  "overlap_with_compute": 0.0340180183278953
+ },
+ "load_evict_overlap_s": 0.0,
+ "transfer_kernels": {
+  "29": {
+   "n": 88,
+   "busy_s": 0.202312335,
+   "overlap_with_compute": 0.9894495162640479
+  }
+ },
+ "per_stream": {
+  "41": {
+   "kernels": 8031,
+   "kernel_ns": 68546335,
+   "memcpy": 3281,
+   "memcpy_ns": 25011193,
+   "bytes": 2697636
+  },
+  "13": {
+   "kernels": 503214,
+   "kernel_ns": 26044163427,
+   "memcpy": 3605,
+   "memcpy_ns": 4478522,
+   "bytes": 1034756
+  },
+  "29": {
+   "kernels": 88,
+   "kernel_ns": 202312335,
+   "memcpy": 0,
+   "memcpy_ns": 0,
+   "bytes": 0
+  }
+ },
+ "top_kernels": {
+  "41": [
+   [
+    "vectorized_elementwise_kernel",
+    22747754
+   ],
+   [
+    "index_elementwise_kernel",
+    14007274
+   ],
+   [
+    "unrolled_elementwise_kernel",
+    13537968
+   ],
+   [
+    "CatArrayBatchedCopy_alignedK_contig",
+    11829273
+   ],
+   [
+    "elementwise_kernel_with_index",
+    5835002
+   ],
+   [
+    "write_req_to_token_pool_triton",
+    388132
+   ]
+  ],
+  "13": [
+   [
+    "Kernel2",
+    13290324321
+   ],
+   [
+    "BatchPrefillWithPagedKVCacheKernel",
+    4193948874
+   ],
+   [
+    "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn",
+    3668865081
+   ],
+   [
+    "ampere_bf16_s16816gemm_bf16_64x64_ldg8_f2f_stages_64x5_tn",
+    1041568731
+   ],
+   [
+    "kernel",
+    1040536142
+   ],
+   [
+    "ampere_bf16_s1688gemm_bf16_64x128_sliced1x2_ldg8_f2f_tn",
+    1017609788
+   ]
+  ],
+  "29": [
+   [
+    "hicache_transfer_all_layer",
+    202312335
+   ]
+  ]
+ },
+ "transfer_kernel_stream_pair_overlap_s": {}
+}

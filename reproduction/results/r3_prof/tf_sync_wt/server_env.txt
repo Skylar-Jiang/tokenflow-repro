@@ -1,0 +1,3 @@
+PYTHONPATH=/data/run01/scxn595/tokenflow-repro/TokenFlow/python
+SGLANG_ENABLE_SYNC_CACHE=1
+SGLANG_REPRO_TRACE_FILE=/data/run01/scxn595/tokenflow-repro/results/r3_prof/tf_sync_wt/trace.jsonl

@@ -1,0 +1,5 @@
+PYTHONPATH=/data/run01/scxn595/tokenflow-repro/trackb_adapted/paper-ablation-source/python
+SGLANG_ENABLE_SYNC_CACHE=1
+SGLANG_REPRO_PAPER_BUFFER=1
+SGLANG_REPRO_TRACE_FILE=/data/run01/scxn595/tokenflow-repro/results/r3_prof/t2_full/trace.jsonl
+SGLANG_REPRO_WALLCLOCK_DECAY=1

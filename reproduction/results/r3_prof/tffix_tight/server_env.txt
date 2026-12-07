@@ -1,0 +1,5 @@
+PYTHONPATH=/data/run01/scxn595/tokenflow-repro/tffix_72f7d1800/python
+SGLANG_ENABLE_SYNC_CACHE=1
+SGLANG_REPRO_TRACE_FILE=/data/run01/scxn595/tokenflow-repro/results/r3_prof/tffix_tight/trace.jsonl
+SGLANG_TF_FIX=1
+SGLANG_TF_FIX_TRACE=/data/run01/scxn595/tokenflow-repro/results/r3_prof/tffix_tight/server/tf_fix_trace.jsonl

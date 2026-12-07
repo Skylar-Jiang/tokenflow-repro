@@ -1,0 +1,110 @@
+{
+ "window_s": 13.060750433,
+ "compute_busy_s": 13.015901484,
+ "h2d": {
+  "n": 839,
+  "busy_s": 0.001194768,
+  "bytes": 511968,
+  "bw_gbps": 0.4285082961713069,
+  "overlap_with_compute": 0.36356179609765243
+ },
+ "d2h": {
+  "n": 743,
+  "busy_s": 0.00132181,
+  "bytes": 45392,
+  "bw_gbps": 0.03434079027999486,
+  "overlap_with_compute": 0.00803822031910789
+ },
+ "load_evict_overlap_s": 0.0,
+ "transfer_kernels": {
+  "29": {
+   "n": 32,
+   "busy_s": 0.06098393,
+   "overlap_with_compute": 0.9966668924091969
+  }
+ },
+ "per_stream": {
+  "41": {
+   "kernels": 4324,
+   "kernel_ns": 21418269,
+   "memcpy": 849,
+   "memcpy_ns": 6163206,
+   "bytes": 300744
+  },
+  "13": {
+   "kernels": 278484,
+   "kernel_ns": 13022183960,
+   "memcpy": 2168,
+   "memcpy_ns": 2909614,
+   "bytes": 471912
+  },
+  "29": {
+   "kernels": 32,
+   "kernel_ns": 60983930,
+   "memcpy": 0,
+   "memcpy_ns": 0,
+   "bytes": 0
+  }
+ },
+ "top_kernels": {
+  "41": [
+   [
+    "vectorized_elementwise_kernel",
+    8219338
+   ],
+   [
+    "unrolled_elementwise_kernel",
+    5932240
+   ],
+   [
+    "index_elementwise_kernel",
+    4547352
+   ],
+   [
+    "elementwise_kernel_with_index",
+    1886847
+   ],
+   [
+    "CatArrayBatchedCopy_alignedK_contig",
+    763051
+   ],
+   [
+    "write_req_to_token_pool_triton",
+    34529
+   ]
+  ],
+  "13": [
+   [
+    "Kernel2",
+    11343022246
+   ],
+   [
+    "BatchPrefillWithPagedKVCacheKernel",
+    784633916
+   ],
+   [
+    "ampere_bf16_s1688gemm_bf16_64x128_sliced1x2_ldg8_f2f_tn",
+    289581035
+   ],
+   [
+    "ampere_bf16_s1688gemm_bf16_128x64_sliced1x2_ldg8_f2f_tn",
+    191816814
+   ],
+   [
+    "act_and_mul_kernel",
+    100346230
+   ],
+   [
+    "FusedAddRMSNormKernel",
+    96697947
+   ]
+  ],
+  "29": [
+   [
+    "hicache_transfer_all_layer",
+    60983930
+   ]
+  ]
+ },
+ "transfer_kernel_stream_pair_overlap_s": {}
+}

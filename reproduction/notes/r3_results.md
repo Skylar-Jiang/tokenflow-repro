@@ -86,3 +86,44 @@ Two findings that the formal runs must keep in view:
    per second. Each early request was preempted 5–7 times. Some were re-preempted 0.1–0.5 s after resuming. This is
    the intended Fig. 6/7 behaviour (buffers stay ≥ 15 s), but each switch costs an evict/load of ~1.3 k tokens. It is
    the case for the hysteresis / cooldown / minimum-run variants (§6).
+
+## 5. §5 memory management on the GPU timeline (Nsight Systems) — job 1937370, node wqd10naf05g8
+
+Tool: Nsight Systems 2025.5.1 from the cluster's NVHPC 25.11 (`profilers/12.9/Nsight_Systems`); CUDA 12.4 in our env
+ships no nsys. The server runs under `nsys launch` (`--trace=cuda,nvtx --cuda-graph-trace=node`). Collection covers
+90 s from workload start (`burst_long`, KV 37,215, HiCache 20 GiB). Analysis: `scripts/nsys_overlap.py` on the SQLite
+export, i.e. **physical** GPU intervals, not CPU submission. Profiling runs are not performance runs. Node-level graph
+tracing adds launch overhead: compute is busy only 25–32 % of the window, so ratios are meaningful, absolute times
+are not. Summaries: `results/r3_prof/<label>/prof2_overlap.json` (+ 100 ms timelines). Raw:
+`r3_prof_20261207T163655Z.tgz`. Token counts come from the same runs' Track A traces (`d2h_write`, `gpu_evict_*`).
+
+| label | tree / switch | KV-copy kernels (`hicache_transfer_all_layer`) | copy busy (s / 90 s) | overlap of copies with compute | tokens written to host | evicted (backed up) |
+|---|---|---:|---:|---:|---:|---:|
+| t2_full | Track B ablation tree, full TokenFlow | 86 | 0.197 | **98.9 %** | 41,611 | 7,818 |
+| t2_writeback | + `SGLANG_REPRO_WRITE_BACK` ("w/o write-through") | 13 | 0.030 | 69.6 % | 9,662 | 9,662 |
+| t2_serialio | + `SGLANG_REPRO_SERIAL_KV_IO` ("w/o overlap") | 88 | 0.202 | **98.9 %** | 41,611 | 8,332 |
+| tf_sync_wt | official, SyncCache, write-through (default) | 100 | 0.249 | 99.0 % | 41,061 | 8,858 |
+| tf_sync_wb | official, SyncCache, `--hicache-write-policy write_back` | 100 | 0.248 | 98.8 % | 41,061 | 8,858 |
+| tffix_tight | Fixed TokenFlow, memtight (old tree, crashed at 13 s) | 32 | 0.061 | 99.7 % | 13,793 | 6,286 (1 load: 1,156) |
+
+Findings:
+1. **The KV copy path is a kernel, not a memcpy.** With the default io backend (`kernel`), host↔device KV moves are
+   `hicache_transfer_all_layer` kernels on a dedicated stream. The CUDA memcpys in the trace are metadata only (~1 MB
+   per window). Effective copy rate is ~385 tokens × 128 KiB ≈ 50 MB per kernel in ≈ 2.3 ms, so **≈ 22 GB/s**
+   (PCIe 4.0 x16).
+2. **Compute–I/O overlap is physical.** 98.9–99.7 % of copy time coincides with compute kernels on another stream. The
+   copy engine path and the SMs really run concurrently, not just "submitted asynchronously".
+3. **Write-through vs write-back:** write-through copies ~4.3× more KV to host (41.6 k vs 9.7 k tokens) than is ever
+   evicted. Write-back copies exactly what is evicted (26 writes = 26 backed-up evictions). Both cost < 0.3 % of the
+   window and are almost fully hidden, which is why the Table 2 "w/o write-through" ablation shows no throughput
+   effect at this scale.
+4. **Table 2 "w/o overlap" switch is not what it says.** `SGLANG_REPRO_SERIAL_KV_IO` leaves the copies concurrent
+   with compute (98.9 %, same as full) and moves the same volume, so that ablation never removed the overlap. The
+   upstream `--hicache-write-policy write_back` is a **no-op under SyncCache** (identical 41,061 tokens and 100
+   kernels), consistent with SyncCache forcing write-through.
+5. **Load–evict overlap could not be observed:** these windows contain no host→device loads (KV pressure is relieved
+   by evicting backed-up prefixes, and no request resumed from host inside the window). The resume path (H2D) appears
+   only with preemption: re-profiling Fixed TokenFlow on memtight with the corrected tree is pending.
+6. **Write-through delays eviction.** HiRadix locks a node from `write_backup` until `writing_check` sees its finish
+   event (`hiradix_cache.py:641-644, 704-712`). Freshly written KV is therefore not evictable in the same pass. §4.1
+   finding 1 is this effect.
