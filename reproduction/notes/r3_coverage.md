@@ -13,13 +13,13 @@ Track B tree, diagnostic switch) · **negative** (ran, paper's claim not reprodu
 | Paper item | Status | Evidence | Notes / difference from the paper |
 |---|---|---|---|
 | Fig. 1 (motivation, burst TTFT) | trend | Fig. 2 scan below | same mechanism (HOL blocking), smaller model |
-| Fig. 2 (SGLang under bursts: TTFT, speed vs 2× reading speed) | **trend** (HOL blocking: TTFT 0.4 → 32 s; speed ≈ 2× reading, ~50 % of tokens unread at finish) | `r3_results.md` §1, `results/r3_fig2` | x-axis = burst size 10–120 instead of "load 0.5–1.0" on H200 |
+| Fig. 2 (SGLang under bursts: TTFT, speed vs 2× reading speed) | **trend** (HOL blocking: TTFT 0.4 → 37 s at N = 120; speed ≈ 2× reading, 46–63 % of tokens unread at finish; 2 systems × 8 N × 3 reps) | `r3_results.md` §1, `results/r3_fig2` | x-axis = burst size 10–120 instead of "load 0.5–1.0" on H200 |
 | Fig. 3–5 (concepts, QoS factors) | – | `scripts/qos_eq12.py` | QoS Eq. 1–2 implemented, see §3 |
 | Fig. 6 (buffer-aware preemption example) | official: **negative** (0 preemptions); **modified (Fixed TokenFlow): mechanism reproduced** on memtight: late TTFT 10.4 → 1.4 s, victims resumed in time 15.7/16, KV reused (median 96.5 %), outputs identical | `r3_results.md` §4, `results/r3_fig6_v2` | |
 | Fig. 7–10 (design figures: two-step scheduling, write strategies, sync chunked write, load–evict overlap) | mapped; Fig. 8–10 profiled | `notes/paper_mapping.md`, `notes/tf_fix_design.md`, `results/r3_prof` | |
 | Fig. 11 (trace distribution) | adapted (BurstGPT window statistics) | `notes/burstgpt_8b.md` | |
 | Fig. 12 / 13 (end-to-end on H200 / A6000, real traces) | adapted on 4090 (BurstGPT public trace) | `notes/burstgpt_8b.md` | different GPUs and traces; same metrics |
-| Fig. 14 / 15 (queued / running requests over 20 min, BurstGPT) | ran 180 s × 3 (round 2); 20-min window B **running** (job 1937251) | `notes/burstgpt_8b.md`, `results/r3_burst20` | 32B/H200 → 8B/4090; window chosen for KV pressure |
+| Fig. 14 / 15 (queued / running requests over 20 min, BurstGPT) | ran 180 s × 3 (round 2); **20-min window B done** (job 1937251, `r3_results.md` §7): official TokenFlow +5.1 % eff. throughput, 0 proactive preemptions; Andes +10.5 % with +54 % P99 TTFT | `notes/burstgpt_8b.md`, `results/r3_burst20` | 32B/H200 → 8B/4090; window chosen for KV pressure |
 | Fig. 16 / 17, Table 1 (4090 burst, Poisson) | trend (burst), negative (Poisson ≈ 0) | `notes/stage4_*.md`, `results/hpc4090` | priority scheduling alone gives the gain; Fixed TokenFlow formal runs pending |
 | Fig. 18 (token timelines) | mechanism (official: no buffer preemption) | `notes/stage5_mechanism.md` | redo with the fix pending |
 | Fig. 19 (mixed rates) | negative (no per-rate differentiation, official) | `notes/p1p2_8b.md` | the fix's utility is rate-aware (unit test); GPU check pending |
@@ -28,7 +28,7 @@ Track B tree, diagnostic switch) · **negative** (ran, paper's claim not reprodu
 | Fig. 22 / 23 (Δt, conservativeness) | ran (Track B tree): flat / −1…−3.5 % | `notes/p1p2_8b.md` | conservativeness is a no-op in official code (I9) |
 | Table 2 (ablation) | **negative** (all within ±1.5 %); explained by nsys: KV copies < 0.3 % of GPU time and 99 % overlapped; the "w/o overlap" switch does not remove the overlap | `notes/table2_8b.md`, `r3_results.md` §5 | |
 | §5 memory management (write-through, overlap, PCIe) | **mechanism** (physical overlap 99 %, ≈ 22 GB/s copy kernels, write-through 4.3× write-back volume, write-through locks delay eviction); load–evict overlap not observable in these windows | `r3_results.md` §5, `results/r3_prof` | nsys 2025.5, profiling runs only |
-| §7.6 scheduling overhead (text, no figure) | ready (overhead timers; wrapper cost 0.35 µs/call on local CPU) | `tokenflow_fix.Overhead` | |
+| §7.6 scheduling overhead (text, no figure) | **ran** (job 1937432): policy cost per busy iteration 1.49 ms official (6.7 % of a model step), 0.46 ms fix (2.2 %); timers change end-to-end ≤ 5 % | `r3_results.md` §8, `results/r3_overhead` | |
 
 ## 2. Scheduler mechanisms (official vs Fixed TokenFlow)
 
@@ -48,17 +48,31 @@ grid.
 
 ## 4. Task list (round 3)
 
+Tree labels: `tffix_7112d0480` and older are **pre-I11** (KV-accounting leak on the memory preemption path, see
+`tf_fix_design.md` §7). Formal Fixed TokenFlow results come from `tffix_75c994771` (I11 fixed). All jobs exclude the
+two 23,028-MiB nodes (KV pool 31,819 ≠ 37,215) after job 1937670 hit one.
+
 | # | Task | State |
 |---|---|---|
-| 1 | Fixed TokenFlow: module, hooks, 18 CPU tests, design note | done (`11e30ff4d`, `72f7d1800`, `1fbdfa727`) |
-| 2 | Fix tree deployed on HPC, blob-verified against git (0 mismatches) | done (`tffix_72f7d1800`) |
-| 3 | Fig. 6 validation (count / mem / memtight, + ablations nomem / noinsert) | running 1937312 |
-| 4 | Output consistency after KV restore (client stores ids from now on) | next job |
-| 5 | Fig. 2 scan | running 1937248 |
-| 6 | 20-min BurstGPT, 4 systems | running 1937251 |
-| 7 | §5 nsys profiling (Table 2 switches, write policy, fix preempt path) | running 1937370 |
-| 8 | §7.6 overhead (oh vs plain) | after fix validation |
-| 9 | Formal P1: Table 1 workloads, BurstGPT A/B, mixed rates; fixed vs official vs chunked, same node | after fix validation |
-| 10 | Innovation variants (hyst / aging / cooldown / cost / combined), calibration then frozen | after 9 |
-| 11 | Andes v2 ping-pong analysis | pending |
-| 12 | Fig. 23 timelines, failure / reliability stats, final coverage | pending |
+| 1 | Fixed TokenFlow module, hooks, CPU tests (22), design note | done (I11 fix `75c994771`) |
+| 2 | Fix tree on HPC, blob-verified (0 mismatches) | done (`tffix_75c994771`) |
+| 3 | Fig. 6 validation count / mem / memtight + ablations (pre-I11) | done, job 1937411 (`r3_results.md` §4) |
+| 4 | Fig. 6 v3 on corrected tree + output consistency + Table 2 ablation on memtight (no offload / write-back / sync) | running 1937671 → `r3_fig6_v3` |
+| 5 | Fig. 2 scan | done, job 1937248 (§1) |
+| 6 | 20-min BurstGPT, 4 official systems | done, job 1937251 (§7) |
+| 7 | §5 nsys profiling (Table 2 switches, write policy) | done, job 1937370 (§5) |
+| 7b | §5 re-profile Fixed TokenFlow memtight (H2D on resume, load–evict overlap), plain and sync | queued 1937699 → `r3_prof/tffix2_*` |
+| 8 | §7.6 overhead (oh vs plain) | done, job 1937432 (§8) |
+| 9 | Formal Table 1: chunked, tf_fix, h05, sync, hs × 4 workloads × 3 reps, same node | queued 1937714 → `r3_p1b2` |
+| 9b | Table 1 official TokenFlow + chunked same node | running 1937431 (`r3_p1`; its pre-I11 tf_fix block is cancelled) |
+| 10 | BurstGPT 180 s A/B + Fig. 19 mixed rates: chunked, tf_fix, h05, sync, hs, 2 reps | running 1937691 → `r3_innov_burst` |
+| 10b | BurstGPT 180 s official TokenFlow same node | running 1937483 (`r3_burstfix`; pre-I11 tf_fix block cancelled) |
+| 11 | Table 2 ablation on the fix (burst short/long × 3): tf_fix, no offload, write-back | running 1937695 → `r3_t2fix2` |
+| 12 | Fig. 22 / 23 with the fix: μ ∈ {0.5, 1, 2, 4}, Δt ∈ {0.25, 1, 4} s, burst short/long × 2 | running 1937697 → `r3_sens2` |
+| 13 | Fig. 20 rates 25 / 30 tok/s: chunked vs tf_fix, burst_short × 3 | running 1937698 → `r3_rates2` |
+| 14 | Fig. 23 timelines (`scripts/fig23_timeline.py`) | script done; data from 12 |
+| 15 | Andes v2 ping-pong analysis | done (§3) |
+| 16 | Reliability / failure statistics, final coverage, README | after the jobs |
+
+Cancelled (pre-I11 tree or bad node, no results used): 1937312, 1937569, 1937618, 1937620, 1937623, 1937624–1937628
+(never started), 1937670 (23 GB node). Their result directories on HPC carry `INVALID_*.txt`.
