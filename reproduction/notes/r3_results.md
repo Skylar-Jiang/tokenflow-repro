@@ -177,3 +177,34 @@ Reading:
 
 **Frozen for the formal evaluation (no further tuning):** `h05` (hysteresis 0.5), `sync` (sync-evict), and `hs`
 (both), each against `tf_fix` on the same node.
+
+## 7. 20-minute BurstGPT replay (official trees) — job 1937251, node wqd10naf05g8, commit `f0990dc1f`
+
+Workload `burst_winB_20m`: BurstGPT window B (start 1,973,400 s, 1,200 s, original timing, no compression),
+2,658 requests, fixture SHA256 `33f8661c…`, 1 rep per system, all four systems on the same node, no foreign GPU
+processes (clean = 1). Analyzer `scripts/burstgpt_analyze.py`; tables and timelines in `results/r3_burst20/`.
+
+| system | eff. tput (tok/s) | vs chunked | raw tput | TTFT mean / P50 / P99 (s) | rebuffer mean (s) | req. with ≥100 ms stall | decode retractions | proactive preemptions | failed |
+|---|---:|---:|---:|---|---:|---:|---:|---:|---:|
+| sglang_chunked | 256.2 | — | 739.1 | 2.66 / 0.98 / 15.6 | 0.46 | 1,499 | 46 | 0 | 4 |
+| sglang_priority | 255.8 | −0.2 % | 740.7 | 2.68 / 0.97 / 15.0 | 0.48 | 1,537 | 50 | 0 | 0 |
+| tokenflow (official) | 269.2 | **+5.1 %** | 740.1 | 2.99 / 1.10 / 16.0 | 0.55 | 1,574 | 49 | **0** | 2 |
+| andes2 | 283.1 | **+10.5 %** | 740.6 | 1.93 / 0.91 / **23.9** | 0.70 | 1,605 | 57 | 114 | 0 |
+
+Failed requests are client-side `ServerDisconnectedError` (4 and 2 of 2,658), not server errors. They are excluded from
+the metrics.
+
+Reading:
+- **Over 20 minutes, official TokenFlow still has a small effective-throughput gain (+5.1 %) but no TTFT gain.** Mean
+  TTFT is 12 % worse than chunked SGLang and P99 is about the same. Raw throughput is identical for all systems
+  (≈ 740 tok/s), so the load is not saturating on average. The gains come only from bursts.
+- **Official TokenFlow performs zero proactive preemptions** over 2,658 requests. Every requeue is an ordinary decode
+  retraction (49, the same as SGLang's 46–50). This repeats the finding of the 180 s windows (`results/hpc_burst/
+  analysis_samenode`): the official `paper_v1` path re-orders admission but never preempts (issues I1–I3,
+  `tf_fix_design.md`). The +5 % is a priority-ordering effect, not the paper's preemption mechanism.
+- Andes preempts 114 times (171 requeues on 134 requests) and gets the highest effective throughput. It pays for that
+  with the worst tail (TTFT P99 23.9 s, +54 %) and the most stalled requests. This is the trade-off the paper's QoS
+  metric (Eq. 1–2) is meant to expose: see §2 for how the λ/μ weights change the ranking.
+- Compared with the 180 s window B (`hpc_burst`, +16 % for TokenFlow), the 20-minute gain is a third of that. The
+  short window is dominated by one large burst. The long one contains long quiet periods where all systems are equal.
+- Fixed TokenFlow on the same BurstGPT windows (180 s A/B, mixed rates) runs in job 1937483 (§8, pending).
