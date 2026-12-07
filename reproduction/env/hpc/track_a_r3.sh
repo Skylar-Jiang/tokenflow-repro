@@ -6,6 +6,8 @@
 #   Fixed TokenFlow      : $TFFIX_SRC (snapshot of the fix tree, see configs/systems.env system_tf_fix*)
 # Modes (resumable through DONE markers):
 #   fig2    : Fig. 2 micro-benchmark, burst-size scan, SGLang and SGLang-chunked, 3 reps
+#   prof    : §5 nsys profiling (PROF_SET=fix: only the Fixed TokenFlow memtight re-profile)
+#   p1fix   : formal / sensitivity / ablation runs of Fixed TokenFlow (P1_SYSTEMS specs, P1_DIR)
 #   burst20 : 20-min BurstGPT window B (start 1 973 400 s, 1 200 s, original timing), BURST_SYSTEMS, 1 rep
 set -uo pipefail
 : "${REPO:?run through submit_snap.sh}"
@@ -86,12 +88,13 @@ burstfix)
   # Fixed TokenFlow on the BurstGPT 180 s windows (A: long answers, B: many short answers, original timing) and the
   # Fig. 19 mixed-rate burst (40 % 15 tok/s, 60 % 20 tok/s), with same-node controls.
   : "${TFFIX_SRC:?set TFFIX_SRC}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
-  export RAW_DIR=$REPRO_ROOT/results/r3_burstfix RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
+  export RAW_DIR=$REPRO_ROOT/results/${BF_DIR:-r3_burstfix} RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
+  [[ -n "${BF_REPS:-}" ]] && BF_REPS=${BF_REPS//,/ }   # comma-separated in the submission
   for s in ${BF_SYSTEMS//,/ }; do
     bash "$R/scripts/burstgpt_block.sh" "$s" "winA_p180 winB_p180" "${BF_REPS:-0 1 2}" 1 ""
   done
   for s in ${BF_SYSTEMS//,/ }; do
-    ( export CLIENT=trace MIXED_SPEEDS="15:0.4,20:0.6"; run_block "$s" "mixed15x20" "burst_short" "0 1 2" )
+    ( export CLIENT=trace MIXED_SPEEDS="15:0.4,20:0.6"; run_block "$s" "mixed15x20" "burst_short" "${BF_REPS:-0 1 2}" )
   done
   ;;
 overhead)
@@ -136,12 +139,19 @@ prof)
           --output "$D/stats" "$D/prof.sqlite" >/dev/null 2>&1
       rm -f "$D/prof.sqlite"; gzip -f "$D/server/server.log"; ls -la "$D"; touch "$D/DONE" )
   }
+  if [[ ${PROF_SET:-all} == fix ]]; then
+    # round-3 re-profile with the corrected fix tree: preemption on the memory path -> host->GPU loads on resume
+    : "${TFFIX_SRC:?set TFFIX_SRC}"
+    prof_run tffix2_tight      tf_fix      fig6tight
+    prof_run tffix2_sync_tight tf_fix_sync fig6tight
+  else
   prof_run t2_full      tokenflow_trackb         wl:burst_long
   prof_run t2_writeback t2_nowritethrough        wl:burst_long
   prof_run t2_serialio  t2_nooverlap             wl:burst_long
   prof_run tf_sync_wt   tokenflow_sync           wl:burst_long
   prof_run tf_sync_wb   tokenflow_sync           wl:burst_long "--hicache-write-policy write_back"
   [[ -n "${TFFIX_SRC:-}" ]] && prof_run tffix_tight tf_fix fig6tight
+  fi
   ;;
 *) log "unknown MODE"; exit 2 ;;
 esac
