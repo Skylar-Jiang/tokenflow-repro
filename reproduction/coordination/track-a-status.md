@@ -3,7 +3,7 @@
 Owner: Track A. Branch: `repro/track-a-4090` (never force-pushed; `main` untouched).
 Track B (RTX 5060 Laptop / WSL2 / Qwen2.5-0.5B) works on `repro/track-b-development`.
 This file is edited by Track A only; Track B keeps its own file in this directory.
-Last update: 2026-12-08 01:05 (round 3 in progress).
+Last update: 2026-12-08 02:10 (round 3 in progress; overnight job queue submitted).
 
 ## Rules followed
 - 8B / RTX 4090 results are never mixed with 0.5B / WSL2 results; every table states model, GPU, KV budget.
@@ -32,23 +32,28 @@ source diff and mechanism status: `notes/tf_fix_design.md`.
 
 | Item | State |
 | --- | --- |
-| Fixed TokenFlow (`SGLANG_TF_FIX`, env-gated, official tree untouched on HPC; 21 CPU tests) | done; deployed blob-verified (`tffix_ac892eaf5`, `tffix_7112d0480`) |
+| Fixed TokenFlow (`SGLANG_TF_FIX`, env-gated, official tree untouched on HPC; 22 CPU tests) | done; I11 leak fixed in `75c994771`; deployed blob-verified as `tffix_75c994771` (earlier trees = pre-I11) |
 | Fig. 6 harness, memtight, same node | **done**: late TTFT 10.4 s (SGLang) / 9.3 s (priority) → **1.4 s**; victims resumed in time 15.7/16; KV reuse median 96.5 %; 0/72 victim outputs changed; I2 (memory-path preemption) is the decisive fix |
-| Fig. 6 count / mem caps | running (job 1937411) |
+| Fig. 6 count / mem caps (pre-I11) | **done**: count late TTFT 10.6 → 0.76 s, all victims resumed in time; mem cap does not discriminate (all 0.36–0.38 s) |
+| Fig. 6 v3 on corrected tree + Table 2 ablation on memtight | running (job 1937671) |
 | §5 nsys profiling | **done**: copies 99 % physically overlapped, ≈ 22 GB/s, write-through 4.3× write-back volume; Table 2 "w/o overlap" switch does not remove overlap; upstream write_back is a no-op under SyncCache |
-| Fig. 2 micro-benchmark | running (job 1937248), trend reproduced on partial data |
-| 20-min BurstGPT window B, 4 systems | running (job 1937251) |
-| Table 1 formal (chunked / official / fix, same node) | running (job 1937431) |
-| BurstGPT A/B 180 s + Fig. 19 mixed rates with the fix | running (job 1937483) |
-| §7.6 overhead (timers on / off) | running (job 1937432) |
+| Fig. 2 micro-benchmark | **done** (2 × 8 × 3): TTFT 0.4 → 37 s, ~2× reading speed, 46–63 % unread at finish |
+| 20-min BurstGPT window B, 4 systems | **done**: official TF +5.1 % eff., 0 proactive preemptions; Andes +10.5 %, P99 TTFT +54 % |
+| Table 1 formal: chunked + official (1937431); chunked + fix + h05 / sync / hs on corrected tree (1937714) | running / queued |
+| BurstGPT A/B 180 s + Fig. 19 mixed rates: official (1937483), fix + innovations (1937691) | running |
+| §7.6 overhead (timers on / off) | **done**: policy 1.49 ms / busy iteration official (6.7 % of a step), 0.46 ms fix (2.2 %) |
+| Table 2 ablation on the fix (1937695), Fig. 22/23 μ and Δt sweep (1937697), Fig. 20 rates 25/30 (1937698), fix re-profile (1937699) | running / queued |
 | Innovation calibration (memtight) | **done**: hysteresis −67 % preemptions at equal TTFT; combined variant rejected; sync-evict −65 % late TTFT. Frozen: h05, sync, hs |
-| Innovation formal (burst short / long) | running (job 1937569) |
+| Innovation formal | folded into 1937714 (Table 1) and 1937691 (BurstGPT); 1937569 cancelled (pre-I11 tree) |
 | QoS Eq. 1–2 with sensitivity grid | **done** (`scripts/qos_eq12.py`): ranking depends on λ, μ |
 | Andes v2 ping-pong | **analysed**: 10 preemptions / 4.7 s, 17.2 k tokens recomputed, 9/10 preemptors were earlier victims |
 
 Incidents (all recorded with cause and fix in `notes/tf_fix_design.md` §7): fix tree `72f7d1800` crashed at the first
 victim resume (trace code truth-tested a tensor) → job 1937312 cancelled, its `tf_fix*` runs marked invalid on HPC;
-job 1937394 failed at start (list parameter quoting).
+job 1937394 failed at start (list parameter quoting). **I11:** KV-accounting leak on the memory preemption path
+(server abort `memory leak detected`, jobs 1937411 and 1937620) → prefix lock fix `75c994771`; jobs on the old tree
+cancelled and resubmitted, their HPC dirs marked `INVALID_preI11.txt`. Job 1937670 landed on a 23 GB node (KV guard
+aborted every block) → cancelled, resubmitted with `--exclude` of both 23 GB nodes.
 
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)
