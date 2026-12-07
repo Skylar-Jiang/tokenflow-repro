@@ -3,7 +3,7 @@
 Owner: Track A. Branch: `repro/track-a-4090` (never force-pushed; `main` untouched).
 Track B (RTX 5060 Laptop / WSL2 / Qwen2.5-0.5B) works on `repro/track-b-development`.
 This file is edited by Track A only; Track B keeps its own file in this directory.
-Last update: 2026-12-06 01:30.
+Last update: 2026-12-08 01:05 (round 3 in progress).
 
 ## Rules followed
 - 8B / RTX 4090 results are never mixed with 0.5B / WSL2 results; every table states model, GPU, KV budget.
@@ -24,11 +24,31 @@ Last update: 2026-12-06 01:30.
 | **P0 BurstGPT high-load replay on 8B** (paper Fig. 12–15 adaptation; Track B tools 8070c0f unmodified), 2 windows × 5 systems × 3 reps on dedicated HPC 4090s + same-node control | KV 88–98 %, queue up to 46. TokenFlow vs chunked SGLang: window A (long answers) **+12.7 %** eff., all of it from priority scheduling (priority-only +12.1 %); window B (many short answers) **+6 %…+16 %** (node-dependent), priority-only +0…1 %, i.e. buffer-aware priorities matter here. TokenFlow: **0 priority preemptions**; TTFT/rebuffering gains of Fig. 13–15 not reproduced. Andes v2 +13.6 % / +9.0 % | `notes/burstgpt_8b.md`, `results/hpc_burst/` | see git log |
 | **P1 gaps** (HPC, 3 reps) | clean Fig. 23: cons 2 −0.7…−1.5 %, cons 20 −2.9…−3.5 %; hyst150 / aging4 / combined (old `policy_ext`) within ±1.2 % of the same-platform baseline (no effect, policy never preempts); Andes v2 vs TokenFlow (same node) −2.4 % / −0.1 % | `notes/p1p2_8b.md` §5, `results/hpc_p2/` | see git log |
 
-## Current task
-None running. Final round done (P0 BurstGPT, P1 gaps). Not done: Track B `20-innovation.patch` on 8B, P2 policy-fix
-verification (no fix delivered), optional higher-pressure Table 2.
-HPC spend: jobs 1925389 + 1925390 ≈ 11.05 CNY; final round (jobs 1926086…1926633, incl. invalid/cancelled ones)
-≈ 17.3 CNY. All in the shared ledger `research-competitions/hpc/jobs.tsv`.
+## Round 3 (from 2026-12-07): Track A completes all remaining 4090 work independently
+Instruction: Track B gets no new tasks; Track A reuses her delivered work (wall-clock buffer, `cache_preempted` insert,
+host-pool fix, Andes v2, BurstGPT tools, Table 2 switches) without modifying her branch, and implements the scheduler
+fix itself. Living task list and coverage matrix: `notes/r3_coverage.md`; results: `notes/r3_results.md`; fix design,
+source diff and mechanism status: `notes/tf_fix_design.md`.
+
+| Item | State |
+| --- | --- |
+| Fixed TokenFlow (`SGLANG_TF_FIX`, env-gated, official tree untouched on HPC; 21 CPU tests) | done; deployed blob-verified (`tffix_ac892eaf5`, `tffix_7112d0480`) |
+| Fig. 6 harness, memtight, same node | **done**: late TTFT 10.4 s (SGLang) / 9.3 s (priority) → **1.4 s**; victims resumed in time 15.7/16; KV reuse median 96.5 %; 0/72 victim outputs changed; I2 (memory-path preemption) is the decisive fix |
+| Fig. 6 count / mem caps | running (job 1937411) |
+| §5 nsys profiling | **done**: copies 99 % physically overlapped, ≈ 22 GB/s, write-through 4.3× write-back volume; Table 2 "w/o overlap" switch does not remove overlap; upstream write_back is a no-op under SyncCache |
+| Fig. 2 micro-benchmark | running (job 1937248), trend reproduced on partial data |
+| 20-min BurstGPT window B, 4 systems | running (job 1937251) |
+| Table 1 formal (chunked / official / fix, same node) | running (job 1937431) |
+| BurstGPT A/B 180 s + Fig. 19 mixed rates with the fix | running (job 1937483) |
+| §7.6 overhead (timers on / off) | running (job 1937432) |
+| Innovation calibration (memtight) | **done**: hysteresis −67 % preemptions at equal TTFT; combined variant rejected; sync-evict −65 % late TTFT. Frozen: h05, sync, hs |
+| Innovation formal (burst short / long) | running (job 1937569) |
+| QoS Eq. 1–2 with sensitivity grid | **done** (`scripts/qos_eq12.py`): ranking depends on λ, μ |
+| Andes v2 ping-pong | **analysed**: 10 preemptions / 4.7 s, 17.2 k tokens recomputed, 9/10 preemptors were earlier victims |
+
+Incidents (all recorded with cause and fix in `notes/tf_fix_design.md` §7): fix tree `72f7d1800` crashed at the first
+victim resume (trace code truth-tested a tensor) → job 1937312 cancelled, its `tf_fix*` runs marked invalid on HPC;
+job 1937394 failed at start (list parameter quoting).
 
 ## Findings that affect both tracks
 1. `SyncCache` is only active with `SGLANG_ENABLE_SYNC_CACHE=1`. Track A's earlier "official" runs (Stage 4, HPC)
@@ -46,7 +66,7 @@ Full list with line numbers: `notes/p0_preemption_mechanism.md` §4 (I1–I9).
   `admit_stop` (NO_TOKEN/OTHER), `buffer` (server buffer + priorities every 10 ticks).
 - `env/build_trackb_adapted.sh`: builds Track B's adapted + ablation trees from any checkout.
 
-## Needs from Track B
+## Needs from Track B (superseded in round 3: Track B gets no new tasks; items 1 and 6 are now done by Track A)
 1. A policy patch addressing I1 + I2 (+ I5, I6), behind an env flag, so Track A can run it on 8B with the Fig. 6
    harness and then on the Fig. 16/17 workloads. Track A will not write its own policy (diagnostic switch only).
 2. (resolved) Andes: `prepare_andes.py` builds a working tree; used unmodified.
@@ -68,7 +88,7 @@ Full list with line numbers: `notes/p0_preemption_mechanism.md` §4 (I1–I9).
 | Andes (P1) | Track B `prepare_andes.py` + `andes_adapter.py` (built by `env/build_trackb_adapted.sh`, unmodified) | applied, `system_andes`; Fig. 6 harness done, 4-workload matrix running |
 | Andes v2 | Track B `10-andes.patch` (122f7c1) on clean 2f2ec646a, unmodified; plus our bench-only fix 5b308c95e on `bench_serving.py` (client output saving) | done (`system_andes2`) |
 | BurstGPT | Track B `trackb_tools/burstgpt` (8070c0f), unmodified | done |
-| Fixed buffer-aware policy | to be provided by Track B | open (not delivered) |
+| Fixed buffer-aware policy | implemented by Track A in round 3 (`python/sglang/srt/tokenflow_fix.py`), reusing Track B's wall-clock buffer semantics and `cache_preempted` insert | done |
 
 ## Blockers
 None. HPC pitfalls met in the final round (all handled and recorded in the notes):
@@ -79,4 +99,4 @@ None. HPC pitfalls met in the final round (all handled and recorded in the notes
 - Effective throughput on BurstGPT window B differs by ~7 % between nodes for the same config, so compare on one node.
 
 ## Next
-Final data audit, report writing and delivery (no further scope expansion).
+Collect round-3 jobs, finalise `notes/r3_results.md` and `notes/r3_coverage.md`, archive raw data with SHA256.
