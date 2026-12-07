@@ -29,7 +29,10 @@ for cap in $CAPS; do
     if [[ $cap == count ]]; then export MAX_RUNNING=$COUNT_CAP MAX_TOTAL_TOKENS=37215
     elif [[ $cap == memtight ]]; then export MAX_RUNNING=128 MAX_TOTAL_TOKENS=$MEM_TIGHT_TOKENS
     else export MAX_RUNNING=128 MAX_TOTAL_TOKENS=$MEM_CAP_TOKENS; fi
-    free_mib=$(nvidia-smi -i "$GPU_ID" --query-gpu=memory.free --format=csv,noheader,nounits)
+    for _w in $(seq 45); do   # the previous server's memory can take a few seconds to be released
+      free_mib=$(nvidia-smi -i "$GPU_ID" --query-gpu=memory.free --format=csv,noheader,nounits)
+      (( free_mib >= ${MIN_FREE_MIB:-26000} )) && break; sleep 2
+    done
     avail=$(free -m | awk '/^Mem:|^内存/{print $7}')
     echo "[$(date -Is)] $cap $label: GPU$GPU_ID free ${free_mib} MiB, host avail ${avail} MiB"
     (( free_mib >= ${MIN_FREE_MIB:-26000} )) || { echo "not enough GPU memory -> skip"; continue; }
