@@ -326,3 +326,53 @@ def test_sync_pending_writes_waits_for_events_then_releases_locks(m):
     assert calls == ["sync", "sync", ("check", False)] and p.counters["sync_evict_calls"] == 1
     m.sync_pending_writes(SimpleNamespace(), p)           # plain radix cache: no-op
     assert p.counters["sync_evict_calls"] == 1
+
+
+def test_preempt_locks_waiting_prefix_while_victims_are_released(m, monkeypatch):
+    """I11: release_req evicts from the tree; the waiting request's matched prefix must be locked meanwhile."""
+    monkeypatch.setitem(sys.modules, "sglang.srt.managers.schedule_policy", SimpleNamespace(CLIP_MAX_NEW_TOKENS=4096))
+    monkeypatch.setitem(sys.modules, "sglang.srt", SimpleNamespace(repro_trace=SimpleNamespace(ENABLED=False)))
+    clk = Clock()
+    p, reqs, inc = setup_running(m, clk, [10, 400, 200, 30])
+    inc.last_node, inc.extend_input_len = "prefix-node", 512
+
+    class TC:
+        locks = 0
+        log = []
+
+        def inc_lock_ref(self, node):
+            assert node == "prefix-node"
+            TC.locks += 1
+
+        def dec_lock_ref(self, node):
+            TC.locks -= 1
+
+    class Batch:
+        def __init__(self, rs):
+            self.reqs = list(rs)
+
+        def release_req(self, i, remaining, sa, cache_preempted=False):
+            TC.log.append((self.reqs[i].rid, TC.locks))      # lock state at the moment of the eviction
+
+        def filter_batch(self, keep_indices):
+            self.reqs = [self.reqs[i] for i in keep_indices]
+
+    adder = SimpleNamespace(rem_total_tokens=0, rem_total_token_offset=0, new_token_ratio=0.5, preempt_list=[],
+                            running_batch=Batch(reqs), tree_cache=TC(),
+                            _get_running_request_total_token_offset=lambda r: 100)
+    assert m.preempt(p, adder, inc, None, memory_path=True)
+    assert TC.log and all(lk == 1 for _, lk in TC.log)        # locked during every release
+    assert TC.locks == 0                                      # and unlocked afterwards
+    assert [r.rid for r in adder.preempt_list] == [rid for rid, _ in TC.log]
+    # count path: the scheduler re-matches the prefix after preemption, nothing to lock
+    p2, reqs2, inc2 = setup_running(m, clk, [10, 400, 200, 30])
+    inc2.last_node, inc2.extend_input_len, TC.log = "prefix-node", 512, []
+    adder.running_batch, adder.preempt_list = Batch(reqs2), []
+    assert m.preempt(p2, adder, inc2, None, memory_path=False)
+    assert TC.log and all(lk == 0 for _, lk in TC.log)
+    # switch off -> no lock (ablation / regression reproduction)
+    m.CFG.lock_prefix = False
+    try:
+        assert m.lock_prefix(TC(), inc) is None
+    finally:
+        m.CFG.lock_prefix = True

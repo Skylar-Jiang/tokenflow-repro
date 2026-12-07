@@ -92,3 +92,13 @@ reported; parameters are chosen once from calibration runs and then frozen for f
 |---|---|---|---|
 | 2026-12-08 00:08 (job 1937312, tree `tffix_72f7d1800`) | Scheduler exception at the first victim **resume**: trace code evaluated `prefix_indices or []`; `prefix_indices` is a multi-element tensor → `RuntimeError: Boolean value of Tensor ... ambiguous` | server died in rep 0 of `count tf_fix` (1/16 ok; reps 1–2 had no server). The preemption itself had worked: 8 victims with 20.7–22.1 s of server buffer. All `tf_fix*` runs of that job are **invalid** (`results/r3_fig6/INVALID_tf_fix_runs.txt` on HPC); job cancelled after 16 min | `ac892eaf5`: `_len()` helper, every trace event built inside `trace_safe` (errors only counted as `trace_errors`), regression tests with a tensor-like object. Rerun on tree `tffix_ac892eaf5` (job 1937411) |
 | 2026-12-08 00:14 (job 1937394) | list parameters with spaces lost in `submit.sh`'s command line → `count: command not found` | failed after 0 s, no cost | comma-separated list parameters (`6cd3109e6`) |
+
+- **I11 — KV accounting leak on the memory path (jobs 1937411 `mem tf_fix_noinsert`, 1937620 `burst_short tf_fix`,
+  trees `tffix_7112d0480` and older).** The scheduler aborted with `token_to_kv_pool_allocator memory leak detected`
+  (protected 1,025 / 1,546 tokens at idle). Cause: on the NO_TOKEN path the waiting request's prefix is matched
+  (`init_next_round_input`) but not locked; `release_req` of the victims evicts from the tree right away, so the
+  prefix could be evicted and the retried `add_one_req` admitted stale prefix slots. Fix: lock `req.last_node` while
+  victims are released (`lock_prefix`, switch `SGLANG_TF_FIX_LOCK_PREFIX`, default on; unit test
+  `test_preempt_locks_waiting_prefix_while_victims_are_released`). The count path is unaffected (the scheduler
+  re-matches the prefix after it). All Fixed TokenFlow results from earlier trees are kept but labelled "pre-I11";
+  the formal Fixed TokenFlow results are rerun on the corrected tree.

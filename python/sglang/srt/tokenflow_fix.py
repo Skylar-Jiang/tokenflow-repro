@@ -65,6 +65,7 @@ class Config:
     mem_preempt: bool = True         # I2
     retract_by_buffer: bool = True   # I7
     insert_preempted: bool = True    # I6
+    lock_prefix: bool = True         # I11: lock the waiting request's prefix while victims are released
     sync_evict: bool = False         # memory path: wait for pending write-through copies so freed KV is usable now
     working_set: bool = True         # W_static cap
     schedulability: bool = False     # §4.3 FCFS fallback (optional, see design note)
@@ -96,6 +97,7 @@ class Config:
         c.retract_by_buffer = _b("SGLANG_TF_FIX_RETRACT_BUFFER", True)
         c.insert_preempted = _b("SGLANG_TF_FIX_INSERT_PREEMPTED", True)
         c.sync_evict = _b("SGLANG_TF_FIX_SYNC_EVICT", False)
+        c.lock_prefix = _b("SGLANG_TF_FIX_LOCK_PREFIX", True)
         c.working_set = _b("SGLANG_TF_FIX_WORKING_SET", True)
         c.schedulability = _b("SGLANG_TF_FIX_SCHEDULABILITY", False)
         c.sched_slack = _f("SGLANG_TF_FIX_SCHED_SLACK", c.sched_slack)
@@ -519,19 +521,43 @@ def preempt(policy: FixPolicy, adder, req, server_args, memory_path: bool) -> bo
                   victims=[(r.rid, r.priority, len(r.output_ids)) for r in victims])
     vset = set(victims)
     keep, released = [], 0
-    for i, r in enumerate(adder.running_batch.reqs):
-        if r in vset:
-            adder.rem_total_token_offset -= adder._get_running_request_total_token_offset(r)
-            released += 1
-            adder.running_batch.release_req(i, len(adder.running_batch.reqs) - released, server_args,
-                                            cache_preempted=policy.cfg.insert_preempted)
-        else:
-            keep.append(i)
+    # I11: release_req evicts from the tree right away. On the memory path the waiting request's prefix was matched
+    # just before (req.init_next_round_input) but is not locked; without the lock it could be evicted here and the
+    # retried add_one_req would admit stale prefix slots (KV accounting leak -> "memory leak detected" abort, seen in
+    # jobs 1937411 and 1937620). The count path runs before the scheduler re-matches the prefix, so it needs no lock.
+    node = lock_prefix(adder.tree_cache, req) if memory_path else None
+    try:
+        for i, r in enumerate(adder.running_batch.reqs):
+            if r in vset:
+                adder.rem_total_token_offset -= adder._get_running_request_total_token_offset(r)
+                released += 1
+                adder.running_batch.release_req(i, len(adder.running_batch.reqs) - released, server_args,
+                                                cache_preempted=policy.cfg.insert_preempted)
+            else:
+                keep.append(i)
+    finally:
+        unlock_prefix(adder.tree_cache, node)
     adder.running_batch.filter_batch(keep_indices=keep)
     adder.preempt_list.extend(victims)
     if memory_path and policy.cfg.sync_evict:
         sync_pending_writes(adder.tree_cache, policy)
     return True
+
+
+def lock_prefix(tree_cache, req):
+    """Protect the request's matched prefix path while victims are released (I11). Returns the locked node or None."""
+    if not CFG.lock_prefix:
+        return None
+    node = getattr(req, "last_node", None)
+    if node is None or not hasattr(tree_cache, "inc_lock_ref"):
+        return None
+    tree_cache.inc_lock_ref(node)
+    return node
+
+
+def unlock_prefix(tree_cache, node):
+    if node is not None:
+        tree_cache.dec_lock_ref(node)
 
 
 def sync_pending_writes(tree_cache, policy: FixPolicy):
