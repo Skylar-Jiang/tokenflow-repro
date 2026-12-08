@@ -13,7 +13,10 @@ None` or by a default argument that keeps the upstream value.
 | `python/sglang/srt/tokenflow_fix.py` (new, ~490 lines, stdlib only) | Config, wall-clock buffer tracker, utility, victim selection, preemption executor, overhead timers | `SGLANG_TF_FIX=1`; overhead timers: `SGLANG_TF_OVERHEAD_FILE` |
 | `managers/scheduler.py` | create policy; feed produced tokens; `refresh()` before `calc_priority`; count path → `preempt(memory_path=False)`; **new** NO_TOKEN path → `preempt(memory_path=True)` and one retry of `add_one_req`; `on_admitted`; re-queue victims when nothing was admitted (I10); overhead wrappers | `self._tf is not None` |
 | `managers/schedule_batch.py` | `release_req(..., cache_preempted=False)` → `release_kv_cache(is_insert=cache_preempted)`; `retract_decode` sorts by `(buffer_s, len(output))` so `pop()` retracts the largest buffer | default `False`; `INSTANCE is not None and CFG.retract_by_buffer` |
-| `reproduction/tests/test_tokenflow_fix.py` (new) | 17 CPU tests, module loaded by path (no torch) | – |
+| `reproduction/tests/test_tokenflow_fix.py` (new) | 23 CPU tests, module loaded by path (no torch) | – |
+| `mem_cache/hiradix_cache.py` (I13, commits 70176e29d, c007c77db) | write-back safety: (a) `load_back` protects the host nodes it is loading (`protect_host`) while it evicts; (b) write-back `evict()` drops a node whose write found no host room instead of queueing a phantom write-back; (c) `evict_host` skips a host leaf that is no longer attached to its parent (no second free) instead of asserting | `SGLANG_TF_FIX_WB_SAFE`, default on only with `SGLANG_TF_FIX=1` |
+| `managers/cache_controller.py` (ablation switch, commit 70176e29d) | "w/o load–evict overlap": `start_loading` waits on the last write's event, `start_writing` on the last load's event (GPU fences); compute overlap unchanged | `SGLANG_TF_FIX_SERIAL_KV_IO=1`, default off |
+| `reproduction/tests/test_hiradix_wb_safe.py`, `test_serial_kv_io.py` (new) | 7 + 3 CPU tests that run the real methods (extracted with `ast`) against fake trees / streams; each reproduces the official failure with the switch off | – |
 
 Full diff: `git diff bef46fabe -- python/` on the Track A branch.
 
@@ -121,3 +124,26 @@ reported; parameters are chosen once from calibration runs and then frozen for f
   h05, μ/Δt sweep, rates, memtight tf_fix) have `mem_retry_OTHER` = 0. At most ~10 % of their victims were
   re-queued in a pass that admitted something, which is the upper bound for needless preemptions. These results
   are kept, labelled pre-I12, and checked against a same-node tf_fix reference rerun on the I12 tree.
+
+### I13 — write-back crash in the official HiCache (2026-12-08)
+
+- **Symptom.** `AssertionError: parent does not have child key` in `HiRadixCache.evict_host`, called from
+  `load_back → evict → write_backup(write_back=True)`. It occurred only with `--hicache-write-policy write_back`, on
+  burst_long:
+  - job 1939793, key 315;
+  - job 1944409, key 2038, after I13 a/b.
+- **Cause found (a).** `load_back` locked only the device ancestor. Its own `evict()` writes victims back to host and
+  can call `evict_host`, which may free exactly the host nodes being loaded. The freed node keeps its `parent`
+  pointer, later re-enters `evictable_host_leaves`, and the next `evict_host` asserts. Reproduced in
+  `test_official_write_back_frees_the_host_nodes_being_loaded`.
+- **Latent failure (b).** When `write_backup` finds no host room it returns 0, but the node was still queued for
+  write-back, and `assert node.backuped` would fail.
+- **Remaining source (c).** Job 1944409 crashed again with (a) and (b) in place, so another path leaves stale entries
+  in `evictable_host_leaves`; it is not identified. `evict_host` now checks attachment before freeing and skips a
+  detached entry. It is counted and logged as `[TF_FIX] evict_host: skip detached host leaf`.
+- **Validation.**
+  - Write-back on memtight (nsys job 1944396): no crash.
+  - Burst_long × 3 (job 1944989): no crash; the guard fired once.
+  - burst_short / memtight write-back runs were unaffected before and after.
+- **Scope.** I13 does not touch the scheduler. Write-through behaviour is unchanged: the CPU test runs it with the
+  switch on and off. No main-result system uses write-back.

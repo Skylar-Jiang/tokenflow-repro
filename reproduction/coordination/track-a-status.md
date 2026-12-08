@@ -103,5 +103,21 @@ None. HPC pitfalls met in the final round (all handled and recorded in the notes
 - One job's node decoded at half speed (calibration job 1926133). Its data is used for calibration only.
 - Effective throughput on BurstGPT window B differs by ~7 % between nodes for the same config, so compare on one node.
 
+## Final batch (2026-12-08) — round 3 complete
+All round-3 jobs are finished and no GPU job is left.
+- Results: `notes/r3_results.md` §16–22; coverage: `notes/r3_coverage.md`; README §2b.
+- Run validity and raw checksums: `results/r3_audit/`.
+- New in the final batch:
+  - Fig. 18/22/23 timelines;
+  - load–evict overlap measured (≈ 5 % of load time) and a verified serial switch;
+  - QoS trade-off;
+  - window B on one node (fix +35.8 %, sync +54.5 %);
+  - 20-min BurstGPT with the fix (fix +20.2 %, sync +35.8 %, stable);
+  - Table 2 on the fix, complete (w/o offload −45/−48 %, w/o overlap ±3 %, write-back +50/+4 %);
+  - write-back crash: I13 a/b root cause plus guard c.
+- Cost: final batch 4.02 GPU-h ≈ 10.1 CNY; round 3 in total 27.7 GPU-h ≈ 70 CNY.
+
 ## Next
-Collect round-3 jobs, finalise `notes/r3_results.md` and `notes/r3_coverage.md`, archive raw data with SHA256.
+Nothing scheduled. Possible follow-ups:
+- root cause of the second stale-host-leaf source in the official HiCache;
+- repeated 20-min replays (one each so far).
