@@ -167,7 +167,7 @@ Findings:
    evicted. Write-back copies exactly what is evicted (26 writes = 26 backed-up evictions). Both cost < 0.3 % of the
    window and are almost fully hidden, which is why the Table 2 "w/o write-through" ablation shows no throughput
    effect at this scale.
-4. **Table 2 "w/o overlap" switch is not what it says.** `SGLANG_REPRO_SERIAL_KV_IO` leaves the copies concurrent
+4. **[Corrected in §17.2: the switch serialises loads against evictions and was simply never exercised, because these windows have no loads.]** **Table 2 "w/o overlap" switch is not what it says.** `SGLANG_REPRO_SERIAL_KV_IO` leaves the copies concurrent
    with compute (98.9 %, same as full) and moves the same volume, so that ablation never removed the overlap. The
    upstream `--hicache-write-policy write_back` is a **no-op under SyncCache** (identical 41,061 tokens and 100
    kernels), consistent with SyncCache forcing write-through.
@@ -574,3 +574,46 @@ Conclusion:
 - Share of the 48 grid points where each system is best: hs 79 % on burst_short and 35 % on poisson2; official
   TokenFlow 40 % on poisson2 and 56 % on poisson4; chunked 50 % on burst_long.
 - We therefore do **not** claim a uniform QoS win. The paper does not give λ and μ, so this is the honest statement.
+
+## 17. Load–evict overlap (§5) on the physical GPU timeline, and a working "w/o overlap" switch
+
+### 17.1 Job 1937699 (`r3_prof/tffix2_*`, node wqd10naf05g8, Fixed TokenFlow, pre-I12 tree `tffix_75c994771`, Fig. 6 memtight harness, 2 runs, 4.7 min)
+
+These are the first profiles with KV moving in both directions: preempted requests resume from host. The analysis
+(`scripts/nsys_overlap.py`) uses CUPTI GPU timestamps, i.e. when the kernels actually ran, not when the CPU submitted
+them. With the default `kernel` io backend the KV copies are kernels, so the field `load_evict_overlap_s` (memcpy
+H2D ∩ D2H) is 0 by construction: the memcpys are metadata only. The relevant quantity is the overlap of the two
+copy-kernel streams.
+
+| profile | window | stream 29: `hicache_transfer_all_layer` (device→host write-through / write-back) | stream 33: `hicache_transfer_per_layer` (host→device load on resume, 32 layers each) | **H2D ∩ D2H on the GPU** | copy ∩ compute |
+|---|---|---|---|---|---|
+| tffix2_tight (tf_fix) | 37.3 s | 92 kernels, 297 ms | 512 kernels (16 loads), 164 ms | **8.9 ms** (5.4 % of load time) | 99.6 % / 88.7 % |
+| tffix2_sync_tight (tf_fix_sync) | 29.9 s | 108 kernels, 135 ms | 736 kernels (23 loads), 239 ms | **11.8 ms** (4.9 % of load time) | 94.1 % / 89.6 % |
+
+- Loads and evictions really do run at the same time on the GPU (full-duplex PCIe), but only for ~5 % of load time,
+  because loads and write-backs rarely coincide at this scale.
+- Copies overlap compute almost completely (89–100 %).
+- The paper's load–evict overlap therefore exists on the 4090, but there is little of it to remove. A "w/o overlap"
+  ablation can only cost what the overlap saves: at most ~10 ms per 30 s here.
+
+### 17.2 The existing switch
+
+Track B's `SGLANG_REPRO_SERIAL_KV_IO` (`integration/rtx5060-full-20261203/runner/repro/full/policy_ext.py`,
+`TransferTrace.start/end`) makes every KV transfer wait on a fence recorded after the previous transfer. That is the
+right semantics: loads and evictions are serialised against each other, and compute overlap is kept.
+
+§5 finding 4 said this switch "does not remove the overlap". That statement measured copy-vs-compute overlap, which
+the switch is not meant to remove. The windows profiled there also had **no host→device loads at all**, because
+official TokenFlow never resumes from host on these workloads. So the switch could not be exercised by the system it
+was built for. The §5 statement is corrected accordingly: the switch was untested, not shown to be wrong.
+
+### 17.3 The same switch in the fix tree (I14-ablation, `SGLANG_TF_FIX_SERIAL_KV_IO`, commit 70176e29d)
+
+- In `cache_controller.py`, `start_loading` makes `load_stream` wait for the event of the last write, and
+  `start_writing` makes `write_stream` wait for the event recorded after the last load's 32 layers.
+- Off by default. Compute overlap is untouched.
+- CPU test `tests/test_serial_kv_io.py` (real functions, fake device module) checks three things: with the switch off
+  there are no cross-direction waits; with it on, every load after a write waits for it and every write after a load
+  waits for it; and the load fence is recorded after all layers.
+- GPU validation: job 1944396 (`PROF_SET=overlap`, tree `tffix_70176e29d`) profiles tf_fix, tf_fix_serialio and
+  tf_fix_wb on memtight. The serialised run must show zero stream-29/33 overlap. Result in §17.4.
