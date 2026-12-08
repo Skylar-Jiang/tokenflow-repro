@@ -487,3 +487,90 @@ compared only among the fix variants.
 | Sync-evict | **effective on 3 of 4 Table 1 workloads**: +31 to +47 % eff. throughput (burst_long only +2.9 %), +41 % mixed rates, TTFT −26 to −66 %; more total rebuffering | §16.1, counters show it turns wasted preemptions into admissions |
 | Hysteresis | effective only on light bursty traffic (BurstGPT window A +8–10 %); no effect elsewhere | §9, §14, §16.4 |
 | Write-back instead of write-through | fast where it runs (+52 % burst_short) but crashes on burst_long in official cache code | §16.2 |
+
+## 18. Fig. 18 and Fig. 23 timelines (token count versus time) — offline, rep 0 of existing runs
+
+`scripts/fig23_timeline.py` → `results/r3_fig23/`. Each figure has one column per system and three rows:
+- client buffer per request over time, with the fix's preemptions marked;
+- requests decoding vs waiting or paused (a gap ≥ 1 s between tokens counts as paused);
+- generated tokens per request, plus all generated vs all consumed tokens.
+
+Run sources:
+- chunked: `r3_p1b2`, node wqd10naf05g7.
+- official TokenFlow: `r3_p1`, node wqd10nba06g1.
+- fix (I12) and fix + sync: `r3_p1c`, node wqd10naf05g7.
+- μ / Δt variants: `r3_sens2`, node wqd10nba08g4, pre-I12 tree, servers that did not crash.
+
+**Fig. 18 (mechanism), `fig23_fig18_burst_{short,long}.png`**
+
+| burst_short | makespan | peak decoding | preemptions (victims) | victim buffer median | client buffer P95 | tokens unread when generation ends |
+|---|---|---|---|---|---|---|
+| SGLang-chunked | 68.2 s | 31 | 0 | – | 26.1 s | 50 % |
+| official TokenFlow | 60.4 s | 34 | 0 | – | 25.1 s | 44 % |
+| Fixed TokenFlow (I12) | 55.9 s | 38 | 51 (73) | 17.4 s | 17.7 s | 22 % |
+| Fixed TokenFlow + sync | 56.7 s | 40 | 117 (169) | 7.4 s | 11.4 s | 14 % |
+
+- SGLang and official TokenFlow serve the burst in two halves. The first half builds buffers of ~30 s that are never
+  needed, while the second half waits 25–30 s for its first token.
+- Official TokenFlow never preempts on buffer (as found in round 2).
+- The fix pauses requests whose buffer is large (victim median 17 s; with sync-evict 7 s, minimum 2 s), so all 60
+  requests start within a few seconds. Their token-count curves become staircases.
+- burst_long shows the same pattern: buffer P95 52 s → 13 s (fix) → 5.9 s (sync), with 249 and 573 preemptions.
+- Price: the same mechanism that removes the useless buffer also lets some buffers run dry. Total stall time is
+  27 s (chunked) vs 227 s (fix) on burst_short, and 1,844 s vs 9,245 s on burst_long.
+- **Fig. 18 is now complete for the fix.** (The round-2 Fig. 18 covered the official code only.)
+
+**Fig. 23 (conservativeness μ), `fig23_cons_*.png`.** μ = 0.5, 1, 2, 4 give almost the same timelines:
+- burst_short: 49–55 preemptions, victim buffer median 15–17 s, makespan 55.5–56.6 s.
+- burst_long: 244–251 preemptions.
+- μ = 4 preempts a little less and slightly later (victim median 15.8 vs 14.5 s on burst_long).
+- This matches the throughput result (§11): μ is a weak knob in the fix.
+
+**Fig. 22 (Δt), `fig23_dt_*.png`.** Δt changes the behaviour a lot:
+
+| Δt | burst_short preemptions / victim buffer median | burst_long preemptions / victim buffer median |
+|---|---|---|
+| 0.25 s | 209 / 6.5 s | 1,075 / 3.5 s |
+| 1 s | 55 / 15.1 s | 249 / 14.5 s |
+| 4 s | 11 / 19.0 s | 59 / 38.0 s |
+
+- A short Δt keeps every buffer small (P95 3.4 s on burst_long) at the cost of more stalling (11,900 s).
+- A long Δt lets buffers grow to 36 s and behaves more like SGLang.
+
+## 19. QoS (Eq. 1–2) on the I12 Table 1 set — `results/r3_qos/table1_i12`
+
+Inputs (finished runs only, `qos_eq12.py` now skips runs without a DONE marker):
+- chunked and h05 from `r3_p1b2` (node wqd10naf05g7);
+- tf_fix, sync and hs from `r3_p1c` (I12, same node);
+- official TokenFlow from `r3_p1` (node wqd10nba06g1; its own chunked agreed within 0.1 %).
+
+Defaults are τ = 10 %/20 % of L, λ = μ = r (one second of TTFT or of stall costs the tokens read in a second).
+
+| workload | chunked | official TF | tf_fix | sync | hs |
+|---|---|---|---|---|---|
+| burst_long | −386 | −349 | −212 | **−187** | −190 |
+| burst_short | −2 | 58 | 392 | 729 | **746** |
+| poisson2 | −195 | −213 | 74 | 211 | **242** |
+| poisson4 | −683 | −685 | −707 | −516 | **−461** |
+
+The trade-off between effective throughput, TTFT and rebuffering depends on the stall weight μ
+(`qos_vs_mu.csv`, λ = r):
+
+| workload | μ = 0 | μ = r | μ = 5r | μ = 20r |
+|---|---|---|---|---|
+| burst_long (chunked / tf_fix / sync) | −245 / 523 / 578 | −386 / −212 / −187 | −949 / −3,152 / −3,245 | −3,062 / −14,178 / −14,713 |
+| burst_short | 5 / 481 / 781 | −2 / 392 / 729 | −34 / 35 / **520** | −152 / −1,306 / −262 |
+| poisson2 | −93 / 371 / 729 | −195 / 74 / 211 | −604 / −1,115 / −1,862 | −2,138 / −5,573 / −9,635 |
+| poisson4 | −472 / 41 / 791 | −683 / −707 / −516 | −1,527 / −3,699 / −5,744 | −4,691 / −14,919 / −25,351 |
+
+Raising the TTFT weight λ (`qos_vs_lambda.csv`, μ = r) has the opposite effect. At λ = 5r the fix and sync lead
+everywhere, e.g. poisson4 −3,388 / −1,390 vs chunked −4,299.
+
+Conclusion:
+- Fixed TokenFlow (and sync-evict even more) trades rebuffering for TTFT and effective throughput.
+- It wins when a second of stall costs about one second of reading or less, or when TTFT matters a lot.
+- It loses when stalls weigh ≥ 5× the reading rate. The exception is burst_short with sync-evict, which still leads at
+  μ = 5r.
+- Share of the 48 grid points where each system is best: hs 79 % on burst_short and 35 % on poisson2; official
+  TokenFlow 40 % on poisson2 and 56 % on poisson4; chunked 50 % on burst_long.
+- We therefore do **not** claim a uniform QoS win. The paper does not give λ and μ, so this is the honest statement.

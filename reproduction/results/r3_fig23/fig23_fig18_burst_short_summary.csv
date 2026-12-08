@@ -1,0 +1,5 @@
+label,run,requests,makespan_s,peak_decoding,peak_waiting,preempt_events,victims,preempt_mem,victim_buffer_median_s,victim_buffer_min_s,client_buffer_p95_s,stall_s_total,unread_at_finish
+SGLang-chunked,burst_short__sglang_chunked__r0,60,68.20992206409574,31,60,0,0,0,,,26.109999999999946,26.78258176892996,0.5002731011438118
+official TF,burst_short__tokenflow__r0,60,60.37251638248563,34,60,0,0,0,,,25.1,59.04697819054127,0.44173306772908366
+Fixed TF (I12),burst_short__tf_fix__r0,60,55.935511246323586,38,60,51,73,51,17.384,2.035,17.65,226.6315659917891,0.22476224135715203
+Fixed TF+sync,burst_short__tf_fix_sync__r0__sync,60,56.67270554602146,40,60,117,169,117,7.441,2.034,11.35,141.66181348636746,0.14018121064130573

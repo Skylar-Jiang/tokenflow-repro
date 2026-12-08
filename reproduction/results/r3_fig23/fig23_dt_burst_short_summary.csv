@@ -1,0 +1,4 @@
+label,run,requests,makespan_s,peak_decoding,peak_waiting,preempt_events,victims,preempt_mem,victim_buffer_median_s,victim_buffer_min_s,client_buffer_p95_s,stall_s_total,unread_at_finish
+fix dt 0.25 s,burst_short__tf_fix__r0__dt025,60,59.24872685968876,39,60,209,242,209,6.468999999999999,0.538,7.5,179.11180355399847,0.06486955404189693
+fix dt 1 s,burst_short__tf_fix__r0,60,56.41740422695875,39,60,55,81,55,15.062,2.022,16.55,243.00814634934068,0.20265711348155763
+fix dt 4 s,burst_short__tf_fix__r0__dt4,60,56.62694709002972,35,60,11,24,11,18.9595,8.02,23.95,35.15316751971841,0.40936254980079684

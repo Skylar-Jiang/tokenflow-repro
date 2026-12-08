@@ -13,7 +13,9 @@ tunable decay factor", "lambda and mu reflecting the importance of ..."). We the
 Consumption model, B_ij, Rebuffer_i and T are exactly those of analyze_runs.py (user starts reading at the first token,
 one token per 1/r s, pausing when the buffer is empty; T = first send to last token).
 
-Usage: python qos_eq12.py OUT_DIR RUNS_DIR [RUNS_DIR ...] [--match REGEX]
+Usage: python qos_eq12.py OUT_DIR RUNS_DIR[::REGEX] [RUNS_DIR[::REGEX] ...] [--match REGEX]
+A per-directory ::REGEX keeps only matching run directories of that RUNS_DIR (e.g. one system from a mixed job).
+Only finished runs (DONE marker) are used; crashed runs are reported on stderr.
 """
 import argparse
 import itertools
@@ -70,9 +72,13 @@ def main():
     ap.add_argument("--match", default=".*")
     a = ap.parse_args()
     rows = []
-    for rd in a.runs:
+    for spec in a.runs:
+        rd, _, sub = spec.partition("::")
         for m in sorted(Path(rd).glob("*/meta.json")):
-            if re.search(a.match, m.parent.name):
+            if not (m.parent / "DONE").exists():
+                print(f"not finished, left out: {m.parent}", file=sys.stderr)
+                continue
+            if re.search(a.match, m.parent.name) and re.search(sub or ".*", m.parent.name):
                 try:
                     rows.append(run_terms(m.parent))
                 except Exception as e:  # noqa: BLE001 - report and keep going
