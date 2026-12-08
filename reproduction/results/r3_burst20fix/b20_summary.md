@@ -1,0 +1,6 @@
+| workload       | system         |   reps |   eff_tput |   eff_tput_sd |   eff_vs_ref_% |   mean_ttft_s |   ttft_vs_ref_% |   p99_ttft_s |   total_rebuffer_s |   req_with_stall_100ms |   duration_s | host         |
+|:---------------|:---------------|-------:|-----------:|--------------:|---------------:|--------------:|----------------:|-------------:|-------------------:|-----------------------:|-------------:|:-------------|
+| burst_winB_20m | sglang_chunked |      1 |        256 |           nan |            0   |          2.57 |             0   |        15    |           1.18e+03 |               1.45e+03 |     1.22e+03 | wqd10nba07g5 |
+| burst_winB_20m | tf_fix         |      1 |        307 |           nan |           20.2 |          1.52 |           -40.7 |         8.39 |           1.3e+03  |               1.64e+03 |     1.22e+03 | wqd10nba07g5 |
+| burst_winB_20m | tf_fix_sync    |      1 |        348 |           nan |           35.8 |          1.22 |           -52.5 |         6.27 |           1.62e+03 |               1.81e+03 |     1.22e+03 | wqd10nba07g5 |
+| burst_winB_20m | tokenflow      |      1 |        301 |           nan |           17.6 |          3.98 |            55.3 |        17.6  |           1.45e+03 |               1.68e+03 |     1.22e+03 | wqd10nba07g5 |

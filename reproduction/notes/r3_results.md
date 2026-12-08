@@ -656,3 +656,70 @@ Identical fixture (`winB_p180`, original timing, 448 requests), configuration an
 - Reliability: 1 of 1,344 sync-evict requests failed with a client-side `ServerDisconnectedError` (rep 0). The server
   log has no error, the server stayed up, and reps 1–2 were clean. It is recorded as a transient client failure, not
   removed.
+
+## 21. Table 2 ablation on Fixed TokenFlow, complete — jobs 1944409 (`r3_t2fix4`) and 1944989 (`r3_t2wb5`), both node wqd10nba06g2
+
+Trees `tffix_70176e29d` (1944409) and `tffix_c007c77db` (1944989, adds I13(c)). Each job has its own tf_fix reference.
+w/o offload comes from job 1939793 (`r3_t2fix3`, node wqd10nae09g4) against that node's tf_fix. 3 reps everywhere.
+Effective throughput, with completion time (makespan, the paper's Table 2 metric) in brackets:
+
+| variant | burst_short | vs full | burst_long | vs full |
+|---|---|---|---|---|
+| full (Fixed TokenFlow, write-through, overlap) | 602 tok/s (58.5 s) | – | 601 (261 s) / 616 (254 s) in 1944989 | – |
+| w/o offload (no host tier) | 336 (57.2 s) vs 609 | **−44.8 %** | 321 (280 s) vs 613 | **−47.7 %**, makespan +9 % |
+| w/o load–evict overlap (`SGLANG_TF_FIX_SERIAL_KV_IO`) | 590 (55.6 s) | −2.0 % (sd 23–33) | 618 (252 s) | +2.9 % |
+| write-back instead of write-through (I13) | 901 (60.1 s) | **+49.6 %** | 640 (261 s) vs 616 | +4.0 %, TTFT −37 % |
+
+Compared with the paper's Table 2 (full better than w/o offload by +92 %, than w/o write-through by +26 %, than
+w/o overlap by +12 %):
+- **Offload: reproduced in sign.** Removing the host tier costs 45–48 % effective throughput and 2.8–4.5× TTFT; the
+  paper reports +92 %. Completion time barely changes (+9 % on burst_long), because the GPU still does the same work.
+- **Load–evict overlap: no measurable effect.** The switch is verified to remove all H2D/D2H overlap (§17.4). On the
+  4090 that overlap is only ~10 ms per 30 s of GPU time, so serialising it is lost in run-to-run noise. The paper's
+  +12 % is not reproduced at this scale.
+- **Write-through: opposite sign.** Write-back beats write-through: +49.6 % on burst_short and +4.0 % (TTFT −37 %) on
+  burst_long.
+  - Mechanism, from fix-trace counters: under write-through, KV that a preemption frees is still locked by a pending
+    copy, so the retry admits a request only 2 % of the time (22/912, 15/746). Under write-back it does 59–62 % of
+    the time (521/885, 1,057/1,710), and no victim is re-queued without an admission.
+  - This is the same effect sync-evict removes (§16.1). Write-through pays off for the paper on reuse; our
+    workloads have none.
+- Write-back with I13(c) completed all 6 runs. The guard skipped exactly **one** detached host leaf
+  (node 1231, key 2011) in the 3 burst_long reps, at the point where the official code asserts.
+
+**Write-back crash, final status.**
+- Crash evidence is preserved: job 1939793, `r3_t2fix3/burst_long__tf_fix_wb__r0/server.log`, key 315; job 1944409,
+  `r3_t2fix4/_servers/tf_fix_wb__221855/server.log.gz`, key 2038.
+- I13(a) (protect the nodes being loaded) and (b) (drop instead of a phantom write-back) remove one demonstrated cause.
+  The CPU test reproduces it.
+- A second source of stale `evictable_host_leaves` entries remains unidentified in the official `hiradix_cache.py`.
+  I13(c) makes `evict_host` skip such entries without freeing host slots twice, instead of asserting.
+- It is a **defensive guard, not a root-cause fix**. It fires about once per 3 burst_long runs and leaks at most that
+  node's host slots.
+- All three parts sit behind `SGLANG_TF_FIX_WB_SAFE` (default on only with `SGLANG_TF_FIX=1`). Tests:
+  `tests/test_hiradix_wb_safe.py` (7 tests, official assertion reproduced in each case).
+
+## 22. 20-minute BurstGPT replay, window B — job 1944399 (`r3_burst20fix`, node wqd10nba07g5, tree `tffix_70176e29d`)
+
+Fixture `winB_20m` (BurstGPT from 1,973,400 s, 1,200 s, original timing, 2,658 requests), identical for all four
+systems, one 20-minute replay each, same node. `results/r3_burst20fix/`; QoS: `results/r3_qos/burst20fix`.
+
+| system | eff tok/s | vs chunked | TTFT mean / P99 | total rebuffer | stalled requests | buffer preemptions | max waiting | QoS (λ = μ = r) | failed requests |
+|---|---|---|---|---|---|---|---|---|---|
+| SGLang-chunked | 255.9 | – | 2.57 / 15.1 s | 1,181 s | 1,446 | 0 | 52 | 125 | 1 (client disconnect) |
+| official TokenFlow | 300.9 | +17.6 % | 3.98 / 17.6 s | 1,449 s | 1,684 | 0 | 64 | 104 | 0 |
+| Fixed TokenFlow | 307.5 | +20.2 % | 1.52 / 8.4 s | 1,296 s | 1,643 | 502 | 41 | 220 | 0 |
+| Fixed TokenFlow + sync-evict | 347.5 | **+35.8 %** | 1.22 / 6.3 s | 1,624 s | 1,814 | 1,208 | 41 | **268** | 1 (client disconnect) |
+
+- **Long-duration stability.** All four servers ran the full 20 minutes without a scheduler exception. Raw throughput
+  is identical (740–741 tok/s), so every system kept up with the trace. The differences are in who gets tokens when.
+- **TTFT.** The fix halves P99 TTFT (15.1 → 8.4 s; sync 6.3 s). Official TokenFlow's TTFT is *worse* than chunked
+  (mean +55 %), as in every earlier official run.
+- **Effective throughput.** Sync-evict +35.8 %, fix +20.2 %. Official TokenFlow +17.6 %, but the earlier 20-minute run
+  on node wqd10naf05g8 gave official +5.1 %: its gain varies across runs, while chunked was 256.2 there and 255.9 here.
+  One replay per system, so these are single measurements.
+- **QoS.** Sync-evict is best at 71 % of the 48 weight points and the fix at 27 %. Official TokenFlow scores below
+  chunked at the default weights (104 vs 125) because of its TTFT.
+- **Price.** More rebuffering (+10 % fix, +38 % sync) and more stalled requests, as on every workload.
+- **Failures.** 2 of 10,632 requests, one in chunked and one in sync-evict, both a client-side
+  `ServerDisconnectedError` with no server-side error. They are harness transients, not caused by the fix.

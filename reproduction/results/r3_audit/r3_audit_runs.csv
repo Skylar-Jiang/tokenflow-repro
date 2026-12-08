@@ -1,0 +1,567 @@
+job,run,system,tag,workload,rep,host,gpu,kv_pool,snapshot,tree,done,requests,ok,server_crash,server
+r3_burst20,burst_winB_20m__andes2__r0,andes2,,burst_winB_20m,0,wqd10naf05g8,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,2658,2658,False,
+r3_burst20,burst_winB_20m__sglang_chunked__r0,sglang_chunked,,burst_winB_20m,0,wqd10naf05g8,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,2658,2654,False,
+r3_burst20,burst_winB_20m__sglang_priority__r0,sglang_priority,,burst_winB_20m,0,wqd10naf05g8,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,2658,2658,False,
+r3_burst20,burst_winB_20m__tokenflow__r0,tokenflow,,burst_winB_20m,0,wqd10naf05g8,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,2658,2656,False,
+r3_burst20fix,burst_winB_20m__sglang_chunked__r0,sglang_chunked,,burst_winB_20m,0,wqd10nba07g5,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,2658,2657,False,
+r3_burst20fix,burst_winB_20m__tf_fix__r0,tf_fix,,burst_winB_20m,0,wqd10nba07g5,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,2658,2658,False,
+r3_burst20fix,burst_winB_20m__tf_fix_sync__r0,tf_fix_sync,,burst_winB_20m,0,wqd10nba07g5,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,2658,2657,False,
+r3_burst20fix,burst_winB_20m__tokenflow__r0,tokenflow,,burst_winB_20m,0,wqd10nba07g5,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,2658,2658,False,
+r3_burstfix,burst_winA_p180__sglang_chunked__r0,sglang_chunked,,burst_winA_p180,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,61,61,False,
+r3_burstfix,burst_winA_p180__sglang_chunked__r1,sglang_chunked,,burst_winA_p180,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,61,61,False,
+r3_burstfix,burst_winA_p180__sglang_chunked__r2,sglang_chunked,,burst_winA_p180,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,61,61,False,
+r3_burstfix,burst_winA_p180__tokenflow__r0,tokenflow,,burst_winA_p180,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,61,61,False,
+r3_burstfix,burst_winA_p180__tokenflow__r1,tokenflow,,burst_winA_p180,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,61,61,False,
+r3_burstfix,burst_winA_p180__tokenflow__r2,tokenflow,,burst_winA_p180,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,61,61,False,
+r3_burstfix,burst_winB_p180__sglang_chunked__r0,sglang_chunked,,burst_winB_p180,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,448,448,False,
+r3_burstfix,burst_winB_p180__sglang_chunked__r1,sglang_chunked,,burst_winB_p180,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,448,448,False,
+r3_burstfix,burst_winB_p180__sglang_chunked__r2,sglang_chunked,,burst_winB_p180,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,448,448,False,
+r3_burstfix,burst_winB_p180__tokenflow__r0,tokenflow,,burst_winB_p180,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,448,448,False,
+r3_burstfix,burst_winB_p180__tokenflow__r1,tokenflow,,burst_winB_p180,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,448,448,False,
+r3_burstfix,burst_winB_p180__tokenflow__r2,tokenflow,,burst_winB_p180,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,5f7da1a2f,,True,448,448,False,
+r3_fig2,burst100__sglang__r0,sglang,,burst100,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang__233559
+r3_fig2,burst100__sglang__r1,sglang,,burst100,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang__233559
+r3_fig2,burst100__sglang__r2,sglang,,burst100,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang__233559
+r3_fig2,burst100__sglang_chunked__r0,sglang_chunked,,burst100,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang_chunked__002932
+r3_fig2,burst100__sglang_chunked__r1,sglang_chunked,,burst100,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang_chunked__002932
+r3_fig2,burst100__sglang_chunked__r2,sglang_chunked,,burst100,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang_chunked__002932
+r3_fig2,burst10__sglang__r0,sglang,,burst10,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang__233559
+r3_fig2,burst10__sglang__r1,sglang,,burst10,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang__233559
+r3_fig2,burst10__sglang__r2,sglang,,burst10,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang__233559
+r3_fig2,burst10__sglang_chunked__r0,sglang_chunked,,burst10,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang_chunked__002932
+r3_fig2,burst10__sglang_chunked__r1,sglang_chunked,,burst10,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang_chunked__002932
+r3_fig2,burst10__sglang_chunked__r2,sglang_chunked,,burst10,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang_chunked__002932
+r3_fig2,burst120__sglang__r0,sglang,,burst120,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,120,120,False,sglang__233559
+r3_fig2,burst120__sglang__r1,sglang,,burst120,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,120,120,False,sglang__233559
+r3_fig2,burst120__sglang__r2,sglang,,burst120,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,120,120,False,sglang__233559
+r3_fig2,burst120__sglang_chunked__r0,sglang_chunked,,burst120,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,120,120,False,sglang_chunked__002932
+r3_fig2,burst120__sglang_chunked__r1,sglang_chunked,,burst120,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,120,120,False,sglang_chunked__002932
+r3_fig2,burst120__sglang_chunked__r2,sglang_chunked,,burst120,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,120,120,False,sglang_chunked__002932
+r3_fig2,burst20__sglang__r0,sglang,,burst20,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang__233559
+r3_fig2,burst20__sglang__r1,sglang,,burst20,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang__233559
+r3_fig2,burst20__sglang__r2,sglang,,burst20,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang__233559
+r3_fig2,burst20__sglang_chunked__r0,sglang_chunked,,burst20,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang_chunked__002932
+r3_fig2,burst20__sglang_chunked__r1,sglang_chunked,,burst20,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang_chunked__002932
+r3_fig2,burst20__sglang_chunked__r2,sglang_chunked,,burst20,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang_chunked__002932
+r3_fig2,burst30__sglang__r0,sglang,,burst30,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang__233559
+r3_fig2,burst30__sglang__r1,sglang,,burst30,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang__233559
+r3_fig2,burst30__sglang__r2,sglang,,burst30,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang__233559
+r3_fig2,burst30__sglang_chunked__r0,sglang_chunked,,burst30,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang_chunked__002932
+r3_fig2,burst30__sglang_chunked__r1,sglang_chunked,,burst30,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang_chunked__002932
+r3_fig2,burst30__sglang_chunked__r2,sglang_chunked,,burst30,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang_chunked__002932
+r3_fig2,burst40__sglang__r0,sglang,,burst40,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang__233559
+r3_fig2,burst40__sglang__r1,sglang,,burst40,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang__233559
+r3_fig2,burst40__sglang__r2,sglang,,burst40,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang__233559
+r3_fig2,burst40__sglang_chunked__r0,sglang_chunked,,burst40,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang_chunked__002932
+r3_fig2,burst40__sglang_chunked__r1,sglang_chunked,,burst40,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang_chunked__002932
+r3_fig2,burst40__sglang_chunked__r2,sglang_chunked,,burst40,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang_chunked__002932
+r3_fig2,burst60__sglang__r0,sglang,,burst60,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang__233559
+r3_fig2,burst60__sglang__r1,sglang,,burst60,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang__233559
+r3_fig2,burst60__sglang__r2,sglang,,burst60,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang__233559
+r3_fig2,burst60__sglang_chunked__r0,sglang_chunked,,burst60,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang_chunked__002932
+r3_fig2,burst60__sglang_chunked__r1,sglang_chunked,,burst60,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang_chunked__002932
+r3_fig2,burst60__sglang_chunked__r2,sglang_chunked,,burst60,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang_chunked__002932
+r3_fig2,burst80__sglang__r0,sglang,,burst80,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang__233559
+r3_fig2,burst80__sglang__r1,sglang,,burst80,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang__233559
+r3_fig2,burst80__sglang__r2,sglang,,burst80,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang__233559
+r3_fig2,burst80__sglang_chunked__r0,sglang_chunked,,burst80,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang_chunked__002932
+r3_fig2,burst80__sglang_chunked__r1,sglang_chunked,,burst80,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang_chunked__002932
+r3_fig2,burst80__sglang_chunked__r2,sglang_chunked,,burst80,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang_chunked__002932
+r3_fig2_partial1,burst100__sglang__r0,sglang,,burst100,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang__233559
+r3_fig2_partial1,burst100__sglang__r1,sglang,,burst100,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang__233559
+r3_fig2_partial1,burst100__sglang__r2,sglang,,burst100,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,100,100,False,sglang__233559
+r3_fig2_partial1,burst10__sglang__r0,sglang,,burst10,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang__233559
+r3_fig2_partial1,burst10__sglang__r1,sglang,,burst10,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang__233559
+r3_fig2_partial1,burst10__sglang__r2,sglang,,burst10,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,10,10,False,sglang__233559
+r3_fig2_partial1,burst120__sglang__r0,sglang,,burst120,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,False,0,0,False,sglang__233559
+r3_fig2_partial1,burst20__sglang__r0,sglang,,burst20,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang__233559
+r3_fig2_partial1,burst20__sglang__r1,sglang,,burst20,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang__233559
+r3_fig2_partial1,burst20__sglang__r2,sglang,,burst20,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,20,20,False,sglang__233559
+r3_fig2_partial1,burst30__sglang__r0,sglang,,burst30,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang__233559
+r3_fig2_partial1,burst30__sglang__r1,sglang,,burst30,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang__233559
+r3_fig2_partial1,burst30__sglang__r2,sglang,,burst30,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,30,30,False,sglang__233559
+r3_fig2_partial1,burst40__sglang__r0,sglang,,burst40,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang__233559
+r3_fig2_partial1,burst40__sglang__r1,sglang,,burst40,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang__233559
+r3_fig2_partial1,burst40__sglang__r2,sglang,,burst40,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,40,40,False,sglang__233559
+r3_fig2_partial1,burst60__sglang__r0,sglang,,burst60,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang__233559
+r3_fig2_partial1,burst60__sglang__r1,sglang,,burst60,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang__233559
+r3_fig2_partial1,burst60__sglang__r2,sglang,,burst60,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,60,60,False,sglang__233559
+r3_fig2_partial1,burst80__sglang__r0,sglang,,burst80,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang__233559
+r3_fig2_partial1,burst80__sglang__r1,sglang,,burst80,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang__233559
+r3_fig2_partial1,burst80__sglang__r2,sglang,,burst80,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,f0990dc1f,,True,80,80,False,sglang__233559
+r3_fig6_calib,memtight__cd5/requests_r0,tf_fix_cooldown,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__cd5/server
+r3_fig6_calib,memtight__cd5/requests_r1,tf_fix_cooldown,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__cd5/server
+r3_fig6_calib,memtight__cd5/requests_r2,tf_fix_cooldown,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__cd5/server
+r3_fig6_calib,memtight__comb/requests_r0,tf_fix_combined,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__comb/server
+r3_fig6_calib,memtight__comb/requests_r1,tf_fix_combined,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__comb/server
+r3_fig6_calib,memtight__comb/requests_r2,tf_fix_combined,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__comb/server
+r3_fig6_calib,memtight__cost50/requests_r0,tf_fix_cost,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__cost50/server
+r3_fig6_calib,memtight__cost50/requests_r1,tf_fix_cost,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__cost50/server
+r3_fig6_calib,memtight__cost50/requests_r2,tf_fix_cost,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__cost50/server
+r3_fig6_calib,memtight__h05/requests_r0,tf_fix_hyst,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__h05/server
+r3_fig6_calib,memtight__h05/requests_r1,tf_fix_hyst,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__h05/server
+r3_fig6_calib,memtight__h05/requests_r2,tf_fix_hyst,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__h05/server
+r3_fig6_calib,memtight__h10/requests_r0,tf_fix_hyst,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__h10/server
+r3_fig6_calib,memtight__h10/requests_r1,tf_fix_hyst,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__h10/server
+r3_fig6_calib,memtight__h10/requests_r2,tf_fix_hyst,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__h10/server
+r3_fig6_calib,memtight__mr3/requests_r0,tf_fix_minrun,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__mr3/server
+r3_fig6_calib,memtight__mr3/requests_r1,tf_fix_minrun,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__mr3/server
+r3_fig6_calib,memtight__mr3/requests_r2,tf_fix_minrun,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__mr3/server
+r3_fig6_calib,memtight__sync/requests_r0,tf_fix_sync,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__sync/server
+r3_fig6_calib,memtight__sync/requests_r1,tf_fix_sync,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__sync/server
+r3_fig6_calib,memtight__sync/requests_r2,tf_fix_sync,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__sync/server
+r3_fig6_calib,memtight__tf_fix/requests_r0,tf_fix,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__tf_fix/server
+r3_fig6_calib,memtight__tf_fix/requests_r1,tf_fix,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__tf_fix/server
+r3_fig6_calib,memtight__tf_fix/requests_r2,tf_fix,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__tf_fix/server
+r3_fig6_calib_p1,memtight__sync/requests_r0,tf_fix_sync,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__sync/server
+r3_fig6_calib_p1,memtight__sync/requests_r1,tf_fix_sync,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__sync/server
+r3_fig6_calib_p1,memtight__sync/requests_r2,tf_fix_sync,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__sync/server
+r3_fig6_calib_p1,memtight__tf_fix/requests_r0,tf_fix,memtight,fig6_memtight,0,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__tf_fix/server
+r3_fig6_calib_p1,memtight__tf_fix/requests_r1,tf_fix,memtight,fig6_memtight,1,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__tf_fix/server
+r3_fig6_calib_p1,memtight__tf_fix/requests_r2,tf_fix,memtight,fig6_memtight,2,wqd10naf13g7,,11000,,tffix_7112d0480,True,16,16,False,memtight__tf_fix/server
+r3_fig6_partial1,count__priority/requests_r0,sglang_priority,count,fig6_count,0,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__priority/server
+r3_fig6_partial1,count__priority/requests_r1,sglang_priority,count,fig6_count,1,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__priority/server
+r3_fig6_partial1,count__priority/requests_r2,sglang_priority,count,fig6_count,2,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__priority/server
+r3_fig6_partial1,count__sglang/requests_r0,sglang_chunked,count,fig6_count,0,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_partial1,count__sglang/requests_r1,sglang_chunked,count,fig6_count,1,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_partial1,count__sglang/requests_r2,sglang_chunked,count,fig6_count,2,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_partial1,count__tf/requests_r0,tokenflow,count,fig6_count,0,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__tf/server
+r3_fig6_partial1,count__tf/requests_r1,tokenflow,count,fig6_count,1,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__tf/server
+r3_fig6_partial1,count__tf/requests_r2,tokenflow,count,fig6_count,2,wqd10nba06g2,,37215,,TokenFlow,True,16,16,False,count__tf/server
+r3_fig6_partial1,count__tf_fix/requests_r0,tf_fix,count,fig6_count,0,wqd10nba06g2,,37215,,tffix_72f7d1800,True,16,1,True,count__tf_fix/server
+r3_fig6_partial1,count__tf_fix/requests_r1,tf_fix,count,fig6_count,1,wqd10nba06g2,,37215,,tffix_72f7d1800,True,16,0,True,count__tf_fix/server
+r3_fig6_partial1,count__tf_fix/requests_r2,tf_fix,count,fig6_count,2,wqd10nba06g2,,37215,,tffix_72f7d1800,True,16,0,True,count__tf_fix/server
+r3_fig6_v2,count__priority/requests_r0,sglang_priority,count,fig6_count,0,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__priority/server
+r3_fig6_v2,count__priority/requests_r1,sglang_priority,count,fig6_count,1,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__priority/server
+r3_fig6_v2,count__priority/requests_r2,sglang_priority,count,fig6_count,2,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__priority/server
+r3_fig6_v2,count__sglang/requests_r0,sglang_chunked,count,fig6_count,0,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_v2,count__sglang/requests_r1,sglang_chunked,count,fig6_count,1,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_v2,count__sglang/requests_r2,sglang_chunked,count,fig6_count,2,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_v2,count__tf/requests_r0,tokenflow,count,fig6_count,0,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__tf/server
+r3_fig6_v2,count__tf/requests_r1,tokenflow,count,fig6_count,1,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__tf/server
+r3_fig6_v2,count__tf/requests_r2,tokenflow,count,fig6_count,2,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__tf/server
+r3_fig6_v2,count__tf_diag/requests_r0,tokenflow_diag,count,fig6_count,0,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__tf_diag/server
+r3_fig6_v2,count__tf_diag/requests_r1,tokenflow_diag,count,fig6_count,1,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__tf_diag/server
+r3_fig6_v2,count__tf_diag/requests_r2,tokenflow_diag,count,fig6_count,2,wqd10nba07g7,,37215,,TokenFlow,True,16,16,False,count__tf_diag/server
+r3_fig6_v2,count__tf_fix/requests_r0,tf_fix,count,fig6_count,0,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix/server
+r3_fig6_v2,count__tf_fix/requests_r1,tf_fix,count,fig6_count,1,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix/server
+r3_fig6_v2,count__tf_fix/requests_r2,tf_fix,count,fig6_count,2,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix/server
+r3_fig6_v2,count__tf_fix_noinsert/requests_r0,tf_fix_noinsert,count,fig6_count,0,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix_noinsert/server
+r3_fig6_v2,count__tf_fix_noinsert/requests_r1,tf_fix_noinsert,count,fig6_count,1,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix_noinsert/server
+r3_fig6_v2,count__tf_fix_noinsert/requests_r2,tf_fix_noinsert,count,fig6_count,2,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix_noinsert/server
+r3_fig6_v2,count__tf_fix_nomem/requests_r0,tf_fix_nomem,count,fig6_count,0,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix_nomem/server
+r3_fig6_v2,count__tf_fix_nomem/requests_r1,tf_fix_nomem,count,fig6_count,1,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix_nomem/server
+r3_fig6_v2,count__tf_fix_nomem/requests_r2,tf_fix_nomem,count,fig6_count,2,wqd10nba07g7,,37215,,tffix_ac892eaf5,True,16,16,False,count__tf_fix_nomem/server
+r3_fig6_v2,mem__priority/requests_r0,sglang_priority,mem,fig6_mem,0,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__priority/server
+r3_fig6_v2,mem__priority/requests_r1,sglang_priority,mem,fig6_mem,1,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__priority/server
+r3_fig6_v2,mem__priority/requests_r2,sglang_priority,mem,fig6_mem,2,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__priority/server
+r3_fig6_v2,mem__sglang/requests_r0,sglang_chunked,mem,fig6_mem,0,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v2,mem__sglang/requests_r1,sglang_chunked,mem,fig6_mem,1,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v2,mem__sglang/requests_r2,sglang_chunked,mem,fig6_mem,2,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v2,mem__tf/requests_r0,tokenflow,mem,fig6_mem,0,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__tf/server
+r3_fig6_v2,mem__tf/requests_r1,tokenflow,mem,fig6_mem,1,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__tf/server
+r3_fig6_v2,mem__tf/requests_r2,tokenflow,mem,fig6_mem,2,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__tf/server
+r3_fig6_v2,mem__tf_diag/requests_r0,tokenflow_diag,mem,fig6_mem,0,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__tf_diag/server
+r3_fig6_v2,mem__tf_diag/requests_r1,tokenflow_diag,mem,fig6_mem,1,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__tf_diag/server
+r3_fig6_v2,mem__tf_diag/requests_r2,tokenflow_diag,mem,fig6_mem,2,wqd10nba07g7,,16000,,TokenFlow,True,16,16,False,mem__tf_diag/server
+r3_fig6_v2,mem__tf_fix/requests_r0,tf_fix,mem,fig6_mem,0,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,False,mem__tf_fix/server
+r3_fig6_v2,mem__tf_fix/requests_r1,tf_fix,mem,fig6_mem,1,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,False,mem__tf_fix/server
+r3_fig6_v2,mem__tf_fix/requests_r2,tf_fix,mem,fig6_mem,2,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,False,mem__tf_fix/server
+r3_fig6_v2,mem__tf_fix_noinsert/requests_r0,tf_fix_noinsert,mem,fig6_mem,0,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,True,mem__tf_fix_noinsert/server
+r3_fig6_v2,mem__tf_fix_noinsert/requests_r1,tf_fix_noinsert,mem,fig6_mem,1,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,True,mem__tf_fix_noinsert/server
+r3_fig6_v2,mem__tf_fix_noinsert/requests_r2,tf_fix_noinsert,mem,fig6_mem,2,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,0,True,mem__tf_fix_noinsert/server
+r3_fig6_v2,mem__tf_fix_nomem/requests_r0,tf_fix_nomem,mem,fig6_mem,0,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,False,mem__tf_fix_nomem/server
+r3_fig6_v2,mem__tf_fix_nomem/requests_r1,tf_fix_nomem,mem,fig6_mem,1,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,False,mem__tf_fix_nomem/server
+r3_fig6_v2,mem__tf_fix_nomem/requests_r2,tf_fix_nomem,mem,fig6_mem,2,wqd10nba07g7,,16000,,tffix_ac892eaf5,True,16,16,False,mem__tf_fix_nomem/server
+r3_fig6_v2,memtight__priority/requests_r0,sglang_priority,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__priority/server
+r3_fig6_v2,memtight__priority/requests_r1,sglang_priority,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__priority/server
+r3_fig6_v2,memtight__priority/requests_r2,sglang_priority,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__priority/server
+r3_fig6_v2,memtight__sglang/requests_r0,sglang_chunked,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v2,memtight__sglang/requests_r1,sglang_chunked,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v2,memtight__sglang/requests_r2,sglang_chunked,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v2,memtight__tf/requests_r0,tokenflow,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__tf/server
+r3_fig6_v2,memtight__tf/requests_r1,tokenflow,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__tf/server
+r3_fig6_v2,memtight__tf/requests_r2,tokenflow,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__tf/server
+r3_fig6_v2,memtight__tf_diag/requests_r0,tokenflow_diag,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__tf_diag/server
+r3_fig6_v2,memtight__tf_diag/requests_r1,tokenflow_diag,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__tf_diag/server
+r3_fig6_v2,memtight__tf_diag/requests_r2,tokenflow_diag,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__tf_diag/server
+r3_fig6_v2,memtight__tf_fix/requests_r0,tf_fix,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2,memtight__tf_fix/requests_r1,tf_fix,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2,memtight__tf_fix/requests_r2,tf_fix,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2,memtight__tf_fix_noinsert/requests_r0,tf_fix_noinsert,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v2,memtight__tf_fix_noinsert/requests_r1,tf_fix_noinsert,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v2,memtight__tf_fix_noinsert/requests_r2,tf_fix_noinsert,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v2,memtight__tf_fix_nomem/requests_r0,tf_fix_nomem,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_nomem/server
+r3_fig6_v2,memtight__tf_fix_nomem/requests_r1,tf_fix_nomem,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_nomem/server
+r3_fig6_v2,memtight__tf_fix_nomem/requests_r2,tf_fix_nomem,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_nomem/server
+r3_fig6_v2_p2,memtight__priority/requests_r0,sglang_priority,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__priority/server
+r3_fig6_v2_p2,memtight__priority/requests_r1,sglang_priority,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__priority/server
+r3_fig6_v2_p2,memtight__priority/requests_r2,sglang_priority,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__priority/server
+r3_fig6_v2_p2,memtight__sglang/requests_r0,sglang_chunked,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v2_p2,memtight__sglang/requests_r1,sglang_chunked,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v2_p2,memtight__sglang/requests_r2,sglang_chunked,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v2_p2,memtight__tf_fix/requests_r0,tf_fix,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2_p2,memtight__tf_fix/requests_r1,tf_fix,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2_p2,memtight__tf_fix/requests_r2,tf_fix,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2_p2,memtight__tf_fix_noinsert/requests_r0,tf_fix_noinsert,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v2_p2,memtight__tf_fix_noinsert/requests_r1,tf_fix_noinsert,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v2_p2,memtight__tf_fix_noinsert/requests_r2,tf_fix_noinsert,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v2_p2,memtight__tf_fix_nomem/requests_r0,tf_fix_nomem,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_nomem/server
+r3_fig6_v2_p2,memtight__tf_fix_nomem/requests_r1,tf_fix_nomem,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_nomem/server
+r3_fig6_v2_p2,memtight__tf_fix_nomem/requests_r2,tf_fix_nomem,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix_nomem/server
+r3_fig6_v2_partial1,memtight__tf_fix/requests_r0,tf_fix,memtight,fig6_memtight,0,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2_partial1,memtight__tf_fix/requests_r1,tf_fix,memtight,fig6_memtight,1,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v2_partial1,memtight__tf_fix/requests_r2,tf_fix,memtight,fig6_memtight,2,wqd10nba07g7,,11000,,tffix_ac892eaf5,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v3,count__sglang/requests_r0,sglang_chunked,count,fig6_count,0,wqd10naf05g8,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_v3,count__sglang/requests_r1,sglang_chunked,count,fig6_count,1,wqd10naf05g8,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_v3,count__sglang/requests_r2,sglang_chunked,count,fig6_count,2,wqd10naf05g8,,37215,,TokenFlow,True,16,16,False,count__sglang/server
+r3_fig6_v3,count__tf_fix/requests_r0,tf_fix,count,fig6_count,0,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix/server
+r3_fig6_v3,count__tf_fix/requests_r1,tf_fix,count,fig6_count,1,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix/server
+r3_fig6_v3,count__tf_fix/requests_r2,tf_fix,count,fig6_count,2,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix/server
+r3_fig6_v3,count__tf_fix_noinsert/requests_r0,tf_fix_noinsert,count,fig6_count,0,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_noinsert/server
+r3_fig6_v3,count__tf_fix_noinsert/requests_r1,tf_fix_noinsert,count,fig6_count,1,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_noinsert/server
+r3_fig6_v3,count__tf_fix_noinsert/requests_r2,tf_fix_noinsert,count,fig6_count,2,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_noinsert/server
+r3_fig6_v3,count__tf_fix_nooff/requests_r0,tf_fix_nooffload,count,fig6_count,0,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_nooff/server
+r3_fig6_v3,count__tf_fix_nooff/requests_r1,tf_fix_nooffload,count,fig6_count,1,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_nooff/server
+r3_fig6_v3,count__tf_fix_nooff/requests_r2,tf_fix_nooffload,count,fig6_count,2,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_nooff/server
+r3_fig6_v3,count__tf_fix_sync/requests_r0,tf_fix_sync,count,fig6_count,0,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_sync/server
+r3_fig6_v3,count__tf_fix_sync/requests_r1,tf_fix_sync,count,fig6_count,1,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_sync/server
+r3_fig6_v3,count__tf_fix_sync/requests_r2,tf_fix_sync,count,fig6_count,2,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_sync/server
+r3_fig6_v3,count__tf_fix_wb/requests_r0,tf_fix_wb,count,fig6_count,0,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_wb/server
+r3_fig6_v3,count__tf_fix_wb/requests_r1,tf_fix_wb,count,fig6_count,1,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_wb/server
+r3_fig6_v3,count__tf_fix_wb/requests_r2,tf_fix_wb,count,fig6_count,2,wqd10naf05g8,,37215,,tffix_75c994771,True,16,16,False,count__tf_fix_wb/server
+r3_fig6_v3,mem__sglang/requests_r0,sglang_chunked,mem,fig6_mem,0,wqd10naf05g8,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v3,mem__sglang/requests_r1,sglang_chunked,mem,fig6_mem,1,wqd10naf05g8,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v3,mem__sglang/requests_r2,sglang_chunked,mem,fig6_mem,2,wqd10naf05g8,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v3,mem__tf_fix/requests_r0,tf_fix,mem,fig6_mem,0,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix/server
+r3_fig6_v3,mem__tf_fix/requests_r1,tf_fix,mem,fig6_mem,1,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix/server
+r3_fig6_v3,mem__tf_fix/requests_r2,tf_fix,mem,fig6_mem,2,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix/server
+r3_fig6_v3,mem__tf_fix_noinsert/requests_r0,tf_fix_noinsert,mem,fig6_mem,0,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,True,mem__tf_fix_noinsert/server
+r3_fig6_v3,mem__tf_fix_noinsert/requests_r1,tf_fix_noinsert,mem,fig6_mem,1,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,True,mem__tf_fix_noinsert/server
+r3_fig6_v3,mem__tf_fix_noinsert/requests_r2,tf_fix_noinsert,mem,fig6_mem,2,wqd10naf05g8,,16000,,tffix_75c994771,True,16,0,True,mem__tf_fix_noinsert/server
+r3_fig6_v3,mem__tf_fix_nooff/requests_r0,tf_fix_nooffload,mem,fig6_mem,0,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix_nooff/server
+r3_fig6_v3,mem__tf_fix_nooff/requests_r1,tf_fix_nooffload,mem,fig6_mem,1,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix_nooff/server
+r3_fig6_v3,mem__tf_fix_nooff/requests_r2,tf_fix_nooffload,mem,fig6_mem,2,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix_nooff/server
+r3_fig6_v3,mem__tf_fix_sync/requests_r0,tf_fix_sync,mem,fig6_mem,0,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,True,mem__tf_fix_sync/server
+r3_fig6_v3,mem__tf_fix_sync/requests_r1,tf_fix_sync,mem,fig6_mem,1,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,True,mem__tf_fix_sync/server
+r3_fig6_v3,mem__tf_fix_sync/requests_r2,tf_fix_sync,mem,fig6_mem,2,wqd10naf05g8,,16000,,tffix_75c994771,True,16,0,True,mem__tf_fix_sync/server
+r3_fig6_v3,mem__tf_fix_wb/requests_r0,tf_fix_wb,mem,fig6_mem,0,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix_wb/server
+r3_fig6_v3,mem__tf_fix_wb/requests_r1,tf_fix_wb,mem,fig6_mem,1,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix_wb/server
+r3_fig6_v3,mem__tf_fix_wb/requests_r2,tf_fix_wb,mem,fig6_mem,2,wqd10naf05g8,,16000,,tffix_75c994771,True,16,16,False,mem__tf_fix_wb/server
+r3_fig6_v3,memtight__sglang/requests_r0,sglang_chunked,memtight,fig6_memtight,0,wqd10naf05g8,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v3,memtight__sglang/requests_r1,sglang_chunked,memtight,fig6_memtight,1,wqd10naf05g8,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v3,memtight__sglang/requests_r2,sglang_chunked,memtight,fig6_memtight,2,wqd10naf05g8,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v3,memtight__tf_fix/requests_r0,tf_fix,memtight,fig6_memtight,0,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v3,memtight__tf_fix/requests_r1,tf_fix,memtight,fig6_memtight,1,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v3,memtight__tf_fix/requests_r2,tf_fix,memtight,fig6_memtight,2,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v3,memtight__tf_fix_noinsert/requests_r0,tf_fix_noinsert,memtight,fig6_memtight,0,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v3,memtight__tf_fix_noinsert/requests_r1,tf_fix_noinsert,memtight,fig6_memtight,1,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v3,memtight__tf_fix_noinsert/requests_r2,tf_fix_noinsert,memtight,fig6_memtight,2,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v3,memtight__tf_fix_nooff/requests_r0,tf_fix_nooffload,memtight,fig6_memtight,0,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_nooff/server
+r3_fig6_v3,memtight__tf_fix_nooff/requests_r1,tf_fix_nooffload,memtight,fig6_memtight,1,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_nooff/server
+r3_fig6_v3,memtight__tf_fix_nooff/requests_r2,tf_fix_nooffload,memtight,fig6_memtight,2,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_nooff/server
+r3_fig6_v3,memtight__tf_fix_sync/requests_r0,tf_fix_sync,memtight,fig6_memtight,0,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_sync/server
+r3_fig6_v3,memtight__tf_fix_sync/requests_r1,tf_fix_sync,memtight,fig6_memtight,1,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_sync/server
+r3_fig6_v3,memtight__tf_fix_sync/requests_r2,tf_fix_sync,memtight,fig6_memtight,2,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,False,memtight__tf_fix_sync/server
+r3_fig6_v3,memtight__tf_fix_wb/requests_r0,tf_fix_wb,memtight,fig6_memtight,0,wqd10naf05g8,,11000,,tffix_75c994771,True,16,16,True,memtight__tf_fix_wb/server
+r3_fig6_v3,memtight__tf_fix_wb/requests_r1,tf_fix_wb,memtight,fig6_memtight,1,wqd10naf05g8,,11000,,tffix_75c994771,True,16,8,True,memtight__tf_fix_wb/server
+r3_fig6_v3,memtight__tf_fix_wb/requests_r2,tf_fix_wb,memtight,fig6_memtight,2,wqd10naf05g8,,11000,,tffix_75c994771,True,16,0,True,memtight__tf_fix_wb/server
+r3_fig6_v4,mem__sglang/requests_r0,sglang_chunked,mem,fig6_mem,0,wqd10nba07g5,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v4,mem__sglang/requests_r1,sglang_chunked,mem,fig6_mem,1,wqd10nba07g5,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v4,mem__sglang/requests_r2,sglang_chunked,mem,fig6_mem,2,wqd10nba07g5,,16000,,TokenFlow,True,16,16,False,mem__sglang/server
+r3_fig6_v4,mem__tf_fix/requests_r0,tf_fix,mem,fig6_mem,0,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix/server
+r3_fig6_v4,mem__tf_fix/requests_r1,tf_fix,mem,fig6_mem,1,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix/server
+r3_fig6_v4,mem__tf_fix/requests_r2,tf_fix,mem,fig6_mem,2,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix/server
+r3_fig6_v4,mem__tf_fix_noinsert/requests_r0,tf_fix_noinsert,mem,fig6_mem,0,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_noinsert/server
+r3_fig6_v4,mem__tf_fix_noinsert/requests_r1,tf_fix_noinsert,mem,fig6_mem,1,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_noinsert/server
+r3_fig6_v4,mem__tf_fix_noinsert/requests_r2,tf_fix_noinsert,mem,fig6_mem,2,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_noinsert/server
+r3_fig6_v4,mem__tf_fix_nooff/requests_r0,tf_fix_nooffload,mem,fig6_mem,0,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_nooff/server
+r3_fig6_v4,mem__tf_fix_nooff/requests_r1,tf_fix_nooffload,mem,fig6_mem,1,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_nooff/server
+r3_fig6_v4,mem__tf_fix_nooff/requests_r2,tf_fix_nooffload,mem,fig6_mem,2,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_nooff/server
+r3_fig6_v4,mem__tf_fix_sync/requests_r0,tf_fix_sync,mem,fig6_mem,0,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_sync/server
+r3_fig6_v4,mem__tf_fix_sync/requests_r1,tf_fix_sync,mem,fig6_mem,1,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_sync/server
+r3_fig6_v4,mem__tf_fix_sync/requests_r2,tf_fix_sync,mem,fig6_mem,2,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_sync/server
+r3_fig6_v4,mem__tf_fix_wb/requests_r0,tf_fix_wb,mem,fig6_mem,0,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_wb/server
+r3_fig6_v4,mem__tf_fix_wb/requests_r1,tf_fix_wb,mem,fig6_mem,1,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_wb/server
+r3_fig6_v4,mem__tf_fix_wb/requests_r2,tf_fix_wb,mem,fig6_mem,2,wqd10nba07g5,,16000,,tffix_a6891546a,True,16,16,False,mem__tf_fix_wb/server
+r3_fig6_v4,memtight__sglang/requests_r0,sglang_chunked,memtight,fig6_memtight,0,wqd10nba07g5,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v4,memtight__sglang/requests_r1,sglang_chunked,memtight,fig6_memtight,1,wqd10nba07g5,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v4,memtight__sglang/requests_r2,sglang_chunked,memtight,fig6_memtight,2,wqd10nba07g5,,11000,,TokenFlow,True,16,16,False,memtight__sglang/server
+r3_fig6_v4,memtight__tf_fix/requests_r0,tf_fix,memtight,fig6_memtight,0,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v4,memtight__tf_fix/requests_r1,tf_fix,memtight,fig6_memtight,1,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v4,memtight__tf_fix/requests_r2,tf_fix,memtight,fig6_memtight,2,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix/server
+r3_fig6_v4,memtight__tf_fix_noinsert/requests_r0,tf_fix_noinsert,memtight,fig6_memtight,0,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v4,memtight__tf_fix_noinsert/requests_r1,tf_fix_noinsert,memtight,fig6_memtight,1,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v4,memtight__tf_fix_noinsert/requests_r2,tf_fix_noinsert,memtight,fig6_memtight,2,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_noinsert/server
+r3_fig6_v4,memtight__tf_fix_nooff/requests_r0,tf_fix_nooffload,memtight,fig6_memtight,0,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_nooff/server
+r3_fig6_v4,memtight__tf_fix_nooff/requests_r1,tf_fix_nooffload,memtight,fig6_memtight,1,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_nooff/server
+r3_fig6_v4,memtight__tf_fix_nooff/requests_r2,tf_fix_nooffload,memtight,fig6_memtight,2,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_nooff/server
+r3_fig6_v4,memtight__tf_fix_sync/requests_r0,tf_fix_sync,memtight,fig6_memtight,0,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_sync/server
+r3_fig6_v4,memtight__tf_fix_sync/requests_r1,tf_fix_sync,memtight,fig6_memtight,1,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_sync/server
+r3_fig6_v4,memtight__tf_fix_sync/requests_r2,tf_fix_sync,memtight,fig6_memtight,2,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_sync/server
+r3_fig6_v4,memtight__tf_fix_wb/requests_r0,tf_fix_wb,memtight,fig6_memtight,0,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_wb/server
+r3_fig6_v4,memtight__tf_fix_wb/requests_r1,tf_fix_wb,memtight,fig6_memtight,1,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_wb/server
+r3_fig6_v4,memtight__tf_fix_wb/requests_r2,tf_fix_wb,memtight,fig6_memtight,2,wqd10nba07g5,,11000,,tffix_a6891546a,True,16,16,False,memtight__tf_fix_wb/server
+r3_innov_burst,burst_short__sglang_chunked__r0__mixed15x20,sglang_chunked,mixed15x20,burst_short,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_mixed15x20_024046
+r3_innov_burst,burst_short__sglang_chunked__r1__mixed15x20,sglang_chunked,mixed15x20,burst_short,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_mixed15x20_024046
+r3_innov_burst,burst_short__tf_fix__r0__mixed15x20,tf_fix,mixed15x20,burst_short,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_mixed15x20_024642
+r3_innov_burst,burst_short__tf_fix__r1__mixed15x20,tf_fix,mixed15x20,burst_short,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_mixed15x20_024642
+r3_innov_burst,burst_short__tf_fix_hs__r0__mixed15x20,tf_fix_hs,mixed15x20,burst_short,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,0,True,tf_fix_hs_mixed15x20_030512
+r3_innov_burst,burst_short__tf_fix_hs__r1__mixed15x20,tf_fix_hs,mixed15x20,burst_short,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,False,0,0,True,tf_fix_hs_mixed15x20_030512
+r3_innov_burst,burst_short__tf_fix_hyst__r0__mixed15x20,tf_fix_hyst,mixed15x20,burst_short,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_hyst_mixed15x20_025253
+r3_innov_burst,burst_short__tf_fix_hyst__r1__mixed15x20,tf_fix_hyst,mixed15x20,burst_short,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_hyst_mixed15x20_025253
+r3_innov_burst,burst_short__tf_fix_sync__r0__mixed15x20,tf_fix_sync,mixed15x20,burst_short,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_sync_mixed15x20_025901
+r3_innov_burst,burst_short__tf_fix_sync__r1__mixed15x20,tf_fix_sync,mixed15x20,burst_short,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_sync_mixed15x20_025901
+r3_innov_burst,burst_winA_p180__sglang_chunked__r0,sglang_chunked,,burst_winA_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__sglang_chunked__r1,sglang_chunked,,burst_winA_p180,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__tf_fix__r0,tf_fix,,burst_winA_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__tf_fix__r1,tf_fix,,burst_winA_p180,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__tf_fix_hs__r0,tf_fix_hs,,burst_winA_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__tf_fix_hs__r1,tf_fix_hs,,burst_winA_p180,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__tf_fix_hyst__r0,tf_fix_hyst,,burst_winA_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__tf_fix_hyst__r1,tf_fix_hyst,,burst_winA_p180,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,61,61,False,
+r3_innov_burst,burst_winA_p180__tf_fix_sync__r0,tf_fix_sync,,burst_winA_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,False,61,0,True,
+r3_innov_burst,burst_winB_p180__sglang_chunked__r0,sglang_chunked,,burst_winB_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,448,448,False,
+r3_innov_burst,burst_winB_p180__sglang_chunked__r1,sglang_chunked,,burst_winB_p180,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,448,448,False,
+r3_innov_burst,burst_winB_p180__tf_fix__r0,tf_fix,,burst_winB_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,448,448,False,
+r3_innov_burst,burst_winB_p180__tf_fix__r1,tf_fix,,burst_winB_p180,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,448,448,False,
+r3_innov_burst,burst_winB_p180__tf_fix_hs__r0,tf_fix_hs,,burst_winB_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,False,448,448,True,
+r3_innov_burst,burst_winB_p180__tf_fix_hyst__r0,tf_fix_hyst,,burst_winB_p180,0,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,448,447,False,
+r3_innov_burst,burst_winB_p180__tf_fix_hyst__r1,tf_fix_hyst,,burst_winB_p180,1,wqd10naf05g3,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,,True,448,448,False,
+r3_innov_burst2,burst_short__tf_fix__r0__mixed15x20,tf_fix,mixed15x20,burst_short,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_mixed15x20_140723
+r3_innov_burst2,burst_short__tf_fix__r1__mixed15x20,tf_fix,mixed15x20,burst_short,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_mixed15x20_140723
+r3_innov_burst2,burst_short__tf_fix_hs__r0__mixed15x20,tf_fix_hs,mixed15x20,burst_short,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_hs_mixed15x20_142008
+r3_innov_burst2,burst_short__tf_fix_hs__r1__mixed15x20,tf_fix_hs,mixed15x20,burst_short,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_hs_mixed15x20_142008
+r3_innov_burst2,burst_short__tf_fix_sync__r0__mixed15x20,tf_fix_sync,mixed15x20,burst_short,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_sync_mixed15x20_141349
+r3_innov_burst2,burst_short__tf_fix_sync__r1__mixed15x20,tf_fix_sync,mixed15x20,burst_short,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_sync_mixed15x20_141349
+r3_innov_burst2,burst_winA_p180__tf_fix__r0,tf_fix,,burst_winA_p180,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,61,61,False,
+r3_innov_burst2,burst_winA_p180__tf_fix__r1,tf_fix,,burst_winA_p180,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,61,61,False,
+r3_innov_burst2,burst_winA_p180__tf_fix_hs__r0,tf_fix_hs,,burst_winA_p180,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,61,61,False,
+r3_innov_burst2,burst_winA_p180__tf_fix_hs__r1,tf_fix_hs,,burst_winA_p180,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,61,61,False,
+r3_innov_burst2,burst_winA_p180__tf_fix_sync__r0,tf_fix_sync,,burst_winA_p180,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,61,61,False,
+r3_innov_burst2,burst_winA_p180__tf_fix_sync__r1,tf_fix_sync,,burst_winA_p180,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,61,61,False,
+r3_innov_burst2,burst_winB_p180__tf_fix__r0,tf_fix,,burst_winB_p180,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,448,448,False,
+r3_innov_burst2,burst_winB_p180__tf_fix__r1,tf_fix,,burst_winB_p180,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,448,448,False,
+r3_innov_burst2,burst_winB_p180__tf_fix_hs__r0,tf_fix_hs,,burst_winB_p180,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,448,448,False,
+r3_innov_burst2,burst_winB_p180__tf_fix_hs__r1,tf_fix_hs,,burst_winB_p180,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,448,448,False,
+r3_innov_burst2,burst_winB_p180__tf_fix_sync__r0,tf_fix_sync,,burst_winB_p180,0,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,448,448,False,
+r3_innov_burst2,burst_winB_p180__tf_fix_sync__r1,tf_fix_sync,,burst_winB_p180,1,wqd10nba08g6,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,,True,448,448,False,
+r3_overhead,burst_short__sglang_chunked__r0__oh,sglang_chunked,oh,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,60,60,False,sglang_chunked_oh_003147
+r3_overhead,burst_short__sglang_chunked__r0__plain,sglang_chunked,plain,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,60,60,False,sglang_chunked_plain_004009
+r3_overhead,burst_short__tf_fix__r0__oh,tf_fix,oh,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,60,60,False,tf_fix_oh_010556
+r3_overhead,burst_short__tf_fix__r0__plain,tf_fix,plain,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,60,60,False,tf_fix_plain_011413
+r3_overhead,burst_short__tokenflow__r0__oh,tokenflow,oh,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,60,60,False,tokenflow_oh_004820
+r3_overhead,burst_short__tokenflow__r0__plain,tokenflow,plain,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,60,60,False,tokenflow_plain_005709
+r3_overhead,poisson4__sglang_chunked__r0__oh,sglang_chunked,oh,poisson4,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,200,200,False,sglang_chunked_oh_003147
+r3_overhead,poisson4__sglang_chunked__r0__plain,sglang_chunked,plain,poisson4,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,200,200,False,sglang_chunked_plain_004009
+r3_overhead,poisson4__tf_fix__r0__oh,tf_fix,oh,poisson4,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,200,200,False,tf_fix_oh_010556
+r3_overhead,poisson4__tf_fix__r0__plain,tf_fix,plain,poisson4,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,200,200,False,tf_fix_plain_011413
+r3_overhead,poisson4__tokenflow__r0__oh,tokenflow,oh,poisson4,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,200,200,False,tokenflow_oh_004820
+r3_overhead,poisson4__tokenflow__r0__plain,tokenflow,plain,poisson4,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,tffix_7112d0480,True,200,200,False,tokenflow_plain_005709
+r3_p1,burst_long__sglang_chunked__r0,sglang_chunked,,burst_long,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,80,80,False,sglang_chunked__003047
+r3_p1,burst_long__sglang_chunked__r1,sglang_chunked,,burst_long,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,80,80,False,sglang_chunked__003047
+r3_p1,burst_long__sglang_chunked__r2,sglang_chunked,,burst_long,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,80,80,False,sglang_chunked__003047
+r3_p1,burst_long__tokenflow__r0,tokenflow,,burst_long,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,80,80,False,tokenflow__012053
+r3_p1,burst_long__tokenflow__r1,tokenflow,,burst_long,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,80,80,False,tokenflow__012053
+r3_p1,burst_long__tokenflow__r2,tokenflow,,burst_long,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,80,80,False,tokenflow__012053
+r3_p1,burst_short__sglang_chunked__r0,sglang_chunked,,burst_short,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,60,60,False,sglang_chunked__003047
+r3_p1,burst_short__sglang_chunked__r1,sglang_chunked,,burst_short,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,60,60,False,sglang_chunked__003047
+r3_p1,burst_short__sglang_chunked__r2,sglang_chunked,,burst_short,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,60,60,False,sglang_chunked__003047
+r3_p1,burst_short__tokenflow__r0,tokenflow,,burst_short,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,60,60,False,tokenflow__012053
+r3_p1,burst_short__tokenflow__r1,tokenflow,,burst_short,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,60,60,False,tokenflow__012053
+r3_p1,burst_short__tokenflow__r2,tokenflow,,burst_short,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,60,60,False,tokenflow__012053
+r3_p1,poisson2__sglang_chunked__r0,sglang_chunked,,poisson2,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,sglang_chunked__003047
+r3_p1,poisson2__sglang_chunked__r1,sglang_chunked,,poisson2,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,sglang_chunked__003047
+r3_p1,poisson2__sglang_chunked__r2,sglang_chunked,,poisson2,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,sglang_chunked__003047
+r3_p1,poisson2__tokenflow__r0,tokenflow,,poisson2,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,tokenflow__012053
+r3_p1,poisson2__tokenflow__r1,tokenflow,,poisson2,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,tokenflow__012053
+r3_p1,poisson2__tokenflow__r2,tokenflow,,poisson2,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,tokenflow__012053
+r3_p1,poisson4__sglang_chunked__r0,sglang_chunked,,poisson4,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,sglang_chunked__003047
+r3_p1,poisson4__sglang_chunked__r1,sglang_chunked,,poisson4,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,sglang_chunked__003047
+r3_p1,poisson4__sglang_chunked__r2,sglang_chunked,,poisson4,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,sglang_chunked__003047
+r3_p1,poisson4__tokenflow__r0,tokenflow,,poisson4,0,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,tokenflow__012053
+r3_p1,poisson4__tokenflow__r1,tokenflow,,poisson4,1,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,tokenflow__012053
+r3_p1,poisson4__tokenflow__r2,tokenflow,,poisson4,2,wqd10nba06g1,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,7112d0480,TokenFlow,True,200,200,False,tokenflow__012053
+r3_p1b2,burst_long__sglang_chunked__r0,sglang_chunked,,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,80,80,False,sglang_chunked__014217
+r3_p1b2,burst_long__sglang_chunked__r1,sglang_chunked,,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,80,80,False,sglang_chunked__014217
+r3_p1b2,burst_long__sglang_chunked__r2,sglang_chunked,,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,80,80,False,sglang_chunked__014217
+r3_p1b2,burst_long__tf_fix__r0,tf_fix,,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,80,80,False,tf_fix__023256
+r3_p1b2,burst_long__tf_fix__r1,tf_fix,,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,80,80,False,tf_fix__023256
+r3_p1b2,burst_long__tf_fix__r2,tf_fix,,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,80,80,False,tf_fix__023256
+r3_p1b2,burst_long__tf_fix_hs__r0__hs,tf_fix_hs,hs,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,burst_long__tf_fix_hs__r1__hs,tf_fix_hs,hs,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,burst_long__tf_fix_hs__r2__hs,tf_fix_hs,hs,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,burst_long__tf_fix_hyst__r0__h05,tf_fix_hyst,h05,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,80,80,False,tf_fix_hyst_h05_032201
+r3_p1b2,burst_long__tf_fix_hyst__r1__h05,tf_fix_hyst,h05,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,80,80,False,tf_fix_hyst_h05_032201
+r3_p1b2,burst_long__tf_fix_hyst__r2__h05,tf_fix_hyst,h05,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,80,80,False,tf_fix_hyst_h05_032201
+r3_p1b2,burst_long__tf_fix_sync__r0__sync,tf_fix_sync,sync,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,burst_long__tf_fix_sync__r1__sync,tf_fix_sync,sync,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,burst_long__tf_fix_sync__r2__sync,tf_fix_sync,sync,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,burst_short__sglang_chunked__r0,sglang_chunked,,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,60,60,False,sglang_chunked__014217
+r3_p1b2,burst_short__sglang_chunked__r1,sglang_chunked,,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,60,60,False,sglang_chunked__014217
+r3_p1b2,burst_short__sglang_chunked__r2,sglang_chunked,,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,60,60,False,sglang_chunked__014217
+r3_p1b2,burst_short__tf_fix__r0,tf_fix,,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,60,60,False,tf_fix__023256
+r3_p1b2,burst_short__tf_fix__r1,tf_fix,,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,60,60,False,tf_fix__023256
+r3_p1b2,burst_short__tf_fix__r2,tf_fix,,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,60,60,False,tf_fix__023256
+r3_p1b2,burst_short__tf_fix_hs__r0__hs,tf_fix_hs,hs,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,60,0,True,tf_fix_hs_hs_041419
+r3_p1b2,burst_short__tf_fix_hs__r1__hs,tf_fix_hs,hs,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,burst_short__tf_fix_hs__r2__hs,tf_fix_hs,hs,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,burst_short__tf_fix_hyst__r0__h05,tf_fix_hyst,h05,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,60,60,False,tf_fix_hyst_h05_032201
+r3_p1b2,burst_short__tf_fix_hyst__r1__h05,tf_fix_hyst,h05,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,60,60,False,tf_fix_hyst_h05_032201
+r3_p1b2,burst_short__tf_fix_hyst__r2__h05,tf_fix_hyst,h05,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,60,60,False,tf_fix_hyst_h05_032201
+r3_p1b2,burst_short__tf_fix_sync__r0__sync,tf_fix_sync,sync,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,60,0,True,tf_fix_sync_sync_041050
+r3_p1b2,burst_short__tf_fix_sync__r1__sync,tf_fix_sync,sync,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,burst_short__tf_fix_sync__r2__sync,tf_fix_sync,sync,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,poisson2__sglang_chunked__r0,sglang_chunked,,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,200,200,False,sglang_chunked__014217
+r3_p1b2,poisson2__sglang_chunked__r1,sglang_chunked,,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,200,200,False,sglang_chunked__014217
+r3_p1b2,poisson2__sglang_chunked__r2,sglang_chunked,,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,200,200,False,sglang_chunked__014217
+r3_p1b2,poisson2__tf_fix__r0,tf_fix,,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix__023256
+r3_p1b2,poisson2__tf_fix__r1,tf_fix,,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix__023256
+r3_p1b2,poisson2__tf_fix__r2,tf_fix,,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix__023256
+r3_p1b2,poisson2__tf_fix_hs__r0__hs,tf_fix_hs,hs,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,poisson2__tf_fix_hs__r1__hs,tf_fix_hs,hs,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,poisson2__tf_fix_hs__r2__hs,tf_fix_hs,hs,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,poisson2__tf_fix_hyst__r0__h05,tf_fix_hyst,h05,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix_hyst_h05_032201
+r3_p1b2,poisson2__tf_fix_hyst__r1__h05,tf_fix_hyst,h05,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix_hyst_h05_032201
+r3_p1b2,poisson2__tf_fix_hyst__r2__h05,tf_fix_hyst,h05,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix_hyst_h05_032201
+r3_p1b2,poisson2__tf_fix_sync__r0__sync,tf_fix_sync,sync,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,poisson2__tf_fix_sync__r1__sync,tf_fix_sync,sync,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,poisson2__tf_fix_sync__r2__sync,tf_fix_sync,sync,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,poisson4__sglang_chunked__r0,sglang_chunked,,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,200,200,False,sglang_chunked__014217
+r3_p1b2,poisson4__sglang_chunked__r1,sglang_chunked,,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,200,200,False,sglang_chunked__014217
+r3_p1b2,poisson4__sglang_chunked__r2,sglang_chunked,,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,TokenFlow,True,200,200,False,sglang_chunked__014217
+r3_p1b2,poisson4__tf_fix__r0,tf_fix,,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix__023256
+r3_p1b2,poisson4__tf_fix__r1,tf_fix,,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix__023256
+r3_p1b2,poisson4__tf_fix__r2,tf_fix,,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix__023256
+r3_p1b2,poisson4__tf_fix_hs__r0__hs,tf_fix_hs,hs,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,poisson4__tf_fix_hs__r1__hs,tf_fix_hs,hs,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,poisson4__tf_fix_hs__r2__hs,tf_fix_hs,hs,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_hs_hs_041419
+r3_p1b2,poisson4__tf_fix_hyst__r0__h05,tf_fix_hyst,h05,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix_hyst_h05_032201
+r3_p1b2,poisson4__tf_fix_hyst__r1__h05,tf_fix_hyst,h05,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix_hyst_h05_032201
+r3_p1b2,poisson4__tf_fix_hyst__r2__h05,tf_fix_hyst,h05,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,True,200,200,False,tf_fix_hyst_h05_032201
+r3_p1b2,poisson4__tf_fix_sync__r0__sync,tf_fix_sync,sync,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,poisson4__tf_fix_sync__r1__sync,tf_fix_sync,sync,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1b2,poisson4__tf_fix_sync__r2__sync,tf_fix_sync,sync,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,e4adf5a5a,tffix_75c994771,False,0,0,True,tf_fix_sync_sync_041050
+r3_p1c,burst_long__tf_fix__r0,tf_fix,,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix__131535
+r3_p1c,burst_long__tf_fix__r1,tf_fix,,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix__131535
+r3_p1c,burst_long__tf_fix__r2,tf_fix,,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix__131535
+r3_p1c,burst_long__tf_fix_hs__r0__hs,tf_fix_hs,hs,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_hs_hs_145627
+r3_p1c,burst_long__tf_fix_hs__r1__hs,tf_fix_hs,hs,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_hs_hs_145627
+r3_p1c,burst_long__tf_fix_hs__r2__hs,tf_fix_hs,hs,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_hs_hs_145627
+r3_p1c,burst_long__tf_fix_sync__r0__sync,tf_fix_sync,sync,burst_long,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_sync_sync_140628
+r3_p1c,burst_long__tf_fix_sync__r1__sync,tf_fix_sync,sync,burst_long,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_sync_sync_140628
+r3_p1c,burst_long__tf_fix_sync__r2__sync,tf_fix_sync,sync,burst_long,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_sync_sync_140628
+r3_p1c,burst_short__tf_fix__r0,tf_fix,,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix__131535
+r3_p1c,burst_short__tf_fix__r1,tf_fix,,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix__131535
+r3_p1c,burst_short__tf_fix__r2,tf_fix,,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix__131535
+r3_p1c,burst_short__tf_fix_hs__r0__hs,tf_fix_hs,hs,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_hs_hs_145627
+r3_p1c,burst_short__tf_fix_hs__r1__hs,tf_fix_hs,hs,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_hs_hs_145627
+r3_p1c,burst_short__tf_fix_hs__r2__hs,tf_fix_hs,hs,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_hs_hs_145627
+r3_p1c,burst_short__tf_fix_sync__r0__sync,tf_fix_sync,sync,burst_short,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_sync_sync_140628
+r3_p1c,burst_short__tf_fix_sync__r1__sync,tf_fix_sync,sync,burst_short,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_sync_sync_140628
+r3_p1c,burst_short__tf_fix_sync__r2__sync,tf_fix_sync,sync,burst_short,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_sync_sync_140628
+r3_p1c,poisson2__tf_fix__r0,tf_fix,,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix__131535
+r3_p1c,poisson2__tf_fix__r1,tf_fix,,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix__131535
+r3_p1c,poisson2__tf_fix__r2,tf_fix,,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix__131535
+r3_p1c,poisson2__tf_fix_hs__r0__hs,tf_fix_hs,hs,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_hs_hs_145627
+r3_p1c,poisson2__tf_fix_hs__r1__hs,tf_fix_hs,hs,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_hs_hs_145627
+r3_p1c,poisson2__tf_fix_hs__r2__hs,tf_fix_hs,hs,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_hs_hs_145627
+r3_p1c,poisson2__tf_fix_sync__r0__sync,tf_fix_sync,sync,poisson2,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_sync_sync_140628
+r3_p1c,poisson2__tf_fix_sync__r1__sync,tf_fix_sync,sync,poisson2,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_sync_sync_140628
+r3_p1c,poisson2__tf_fix_sync__r2__sync,tf_fix_sync,sync,poisson2,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_sync_sync_140628
+r3_p1c,poisson4__tf_fix__r0,tf_fix,,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix__131535
+r3_p1c,poisson4__tf_fix__r1,tf_fix,,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix__131535
+r3_p1c,poisson4__tf_fix__r2,tf_fix,,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix__131535
+r3_p1c,poisson4__tf_fix_hs__r0__hs,tf_fix_hs,hs,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_hs_hs_145627
+r3_p1c,poisson4__tf_fix_hs__r1__hs,tf_fix_hs,hs,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_hs_hs_145627
+r3_p1c,poisson4__tf_fix_hs__r2__hs,tf_fix_hs,hs,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_hs_hs_145627
+r3_p1c,poisson4__tf_fix_sync__r0__sync,tf_fix_sync,sync,poisson4,0,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_sync_sync_140628
+r3_p1c,poisson4__tf_fix_sync__r1__sync,tf_fix_sync,sync,poisson4,1,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_sync_sync_140628
+r3_p1c,poisson4__tf_fix_sync__r2__sync,tf_fix_sync,sync,poisson4,2,wqd10naf05g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,200,200,False,tf_fix_sync_sync_140628
+r3_rates2,burst_short__sglang_chunked__r0__r25,sglang_chunked,r25,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_r25_013310
+r3_rates2,burst_short__sglang_chunked__r0__r30,sglang_chunked,r30,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_r30_014223
+r3_rates2,burst_short__sglang_chunked__r1__r25,sglang_chunked,r25,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_r25_013310
+r3_rates2,burst_short__sglang_chunked__r1__r30,sglang_chunked,r30,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_r30_014223
+r3_rates2,burst_short__sglang_chunked__r2__r25,sglang_chunked,r25,burst_short,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_r25_013310
+r3_rates2,burst_short__sglang_chunked__r2__r30,sglang_chunked,r30,burst_short,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,TokenFlow,True,60,60,False,sglang_chunked_r30_014223
+r3_rates2,burst_short__tf_fix__r0__r25,tf_fix,r25,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_r25_015113
+r3_rates2,burst_short__tf_fix__r0__r30,tf_fix,r30,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_r30_015940
+r3_rates2,burst_short__tf_fix__r1__r25,tf_fix,r25,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_r25_015113
+r3_rates2,burst_short__tf_fix__r1__r30,tf_fix,r30,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_r30_015940
+r3_rates2,burst_short__tf_fix__r2__r25,tf_fix,r25,burst_short,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_r25_015113
+r3_rates2,burst_short__tf_fix__r2__r30,tf_fix,r30,burst_short,2,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_r30_015940
+r3_sens2,burst_long__tf_fix__r0,tf_fix,,burst_long,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix__013310
+r3_sens2,burst_long__tf_fix__r0__cons05,tf_fix,cons05,burst_long,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_cons05_015055
+r3_sens2,burst_long__tf_fix__r0__cons2,tf_fix,cons2,burst_long,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_cons2_020819
+r3_sens2,burst_long__tf_fix__r0__cons4,tf_fix,cons4,burst_long,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_cons4_022531
+r3_sens2,burst_long__tf_fix__r0__dt025,tf_fix,dt025,burst_long,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_dt025_024242
+r3_sens2,burst_long__tf_fix__r0__dt4,tf_fix,dt4,burst_long,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_dt4_030056
+r3_sens2,burst_long__tf_fix__r1,tf_fix,,burst_long,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix__013310
+r3_sens2,burst_long__tf_fix__r1__cons05,tf_fix,cons05,burst_long,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_cons05_015055
+r3_sens2,burst_long__tf_fix__r1__cons2,tf_fix,cons2,burst_long,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_cons2_020819
+r3_sens2,burst_long__tf_fix__r1__cons4,tf_fix,cons4,burst_long,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_cons4_022531
+r3_sens2,burst_long__tf_fix__r1__dt025,tf_fix,dt025,burst_long,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_dt025_024242
+r3_sens2,burst_long__tf_fix__r1__dt4,tf_fix,dt4,burst_long,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,80,80,False,tf_fix_dt4_030056
+r3_sens2,burst_short__tf_fix__r0,tf_fix,,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix__013310
+r3_sens2,burst_short__tf_fix__r0__cons05,tf_fix,cons05,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_cons05_015055
+r3_sens2,burst_short__tf_fix__r0__cons2,tf_fix,cons2,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_cons2_020819
+r3_sens2,burst_short__tf_fix__r0__cons4,tf_fix,cons4,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_cons4_022531
+r3_sens2,burst_short__tf_fix__r0__dt025,tf_fix,dt025,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_dt025_024242
+r3_sens2,burst_short__tf_fix__r0__dt4,tf_fix,dt4,burst_short,0,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_dt4_030056
+r3_sens2,burst_short__tf_fix__r1,tf_fix,,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix__013310
+r3_sens2,burst_short__tf_fix__r1__cons05,tf_fix,cons05,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_cons05_015055
+r3_sens2,burst_short__tf_fix__r1__cons2,tf_fix,cons2,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_cons2_020819
+r3_sens2,burst_short__tf_fix__r1__cons4,tf_fix,cons4,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_cons4_022531
+r3_sens2,burst_short__tf_fix__r1__dt025,tf_fix,dt025,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_dt025_024242
+r3_sens2,burst_short__tf_fix__r1__dt4,tf_fix,dt4,burst_short,1,wqd10nba08g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,75c994771,tffix_75c994771,True,60,60,False,tf_fix_dt4_030056
+r3_t2fix3,burst_long__tf_fix__r0,tf_fix,,burst_long,0,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix__131644
+r3_t2fix3,burst_long__tf_fix__r1,tf_fix,,burst_long,1,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix__131644
+r3_t2fix3,burst_long__tf_fix__r2,tf_fix,,burst_long,2,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix__131644
+r3_t2fix3,burst_long__tf_fix_nooffload__r0,tf_fix_nooffload,,burst_long,0,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_nooffload__134213
+r3_t2fix3,burst_long__tf_fix_nooffload__r1,tf_fix_nooffload,,burst_long,1,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_nooffload__134213
+r3_t2fix3,burst_long__tf_fix_nooffload__r2,tf_fix_nooffload,,burst_long,2,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,80,80,False,tf_fix_nooffload__134213
+r3_t2fix3,burst_long__tf_fix_wb__r0,tf_fix_wb,,burst_long,0,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,False,80,65,True,tf_fix_wb__140823
+r3_t2fix3,burst_long__tf_fix_wb__r1,tf_fix_wb,,burst_long,1,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,False,0,0,True,tf_fix_wb__140823
+r3_t2fix3,burst_long__tf_fix_wb__r2,tf_fix_wb,,burst_long,2,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,False,0,0,True,tf_fix_wb__140823
+r3_t2fix3,burst_short__tf_fix__r0,tf_fix,,burst_short,0,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix__131644
+r3_t2fix3,burst_short__tf_fix__r1,tf_fix,,burst_short,1,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix__131644
+r3_t2fix3,burst_short__tf_fix__r2,tf_fix,,burst_short,2,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix__131644
+r3_t2fix3,burst_short__tf_fix_nooffload__r0,tf_fix_nooffload,,burst_short,0,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_nooffload__134213
+r3_t2fix3,burst_short__tf_fix_nooffload__r1,tf_fix_nooffload,,burst_short,1,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_nooffload__134213
+r3_t2fix3,burst_short__tf_fix_nooffload__r2,tf_fix_nooffload,,burst_short,2,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,False,tf_fix_nooffload__134213
+r3_t2fix3,burst_short__tf_fix_wb__r0,tf_fix_wb,,burst_short,0,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,True,tf_fix_wb__140823
+r3_t2fix3,burst_short__tf_fix_wb__r1,tf_fix_wb,,burst_short,1,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,True,tf_fix_wb__140823
+r3_t2fix3,burst_short__tf_fix_wb__r2,tf_fix_wb,,burst_short,2,wqd10nae09g4,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,a6891546a,tffix_a6891546a,True,60,60,True,tf_fix_wb__140823
+r3_t2fix4,burst_long__tf_fix__r0,tf_fix,,burst_long,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,80,80,False,tf_fix__215358
+r3_t2fix4,burst_long__tf_fix__r1,tf_fix,,burst_long,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,80,80,False,tf_fix__215358
+r3_t2fix4,burst_long__tf_fix__r2,tf_fix,,burst_long,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,80,80,False,tf_fix__215358
+r3_t2fix4,burst_long__tf_fix_serialio__r0,tf_fix_serialio,,burst_long,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,80,80,False,tf_fix_serialio__223239
+r3_t2fix4,burst_long__tf_fix_serialio__r1,tf_fix_serialio,,burst_long,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,80,80,False,tf_fix_serialio__223239
+r3_t2fix4,burst_long__tf_fix_serialio__r2,tf_fix_serialio,,burst_long,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,80,80,False,tf_fix_serialio__223239
+r3_t2fix4,burst_long__tf_fix_wb__r0,tf_fix_wb,,burst_long,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,False,80,68,True,tf_fix_wb__221855
+r3_t2fix4,burst_long__tf_fix_wb__r1,tf_fix_wb,,burst_long,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,False,0,0,True,tf_fix_wb__221855
+r3_t2fix4,burst_long__tf_fix_wb__r2,tf_fix_wb,,burst_long,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,False,0,0,True,tf_fix_wb__221855
+r3_t2fix4,burst_short__tf_fix__r0,tf_fix,,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,False,tf_fix__215358
+r3_t2fix4,burst_short__tf_fix__r1,tf_fix,,burst_short,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,False,tf_fix__215358
+r3_t2fix4,burst_short__tf_fix__r2,tf_fix,,burst_short,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,False,tf_fix__215358
+r3_t2fix4,burst_short__tf_fix_serialio__r0,tf_fix_serialio,,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,False,tf_fix_serialio__223239
+r3_t2fix4,burst_short__tf_fix_serialio__r1,tf_fix_serialio,,burst_short,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,False,tf_fix_serialio__223239
+r3_t2fix4,burst_short__tf_fix_serialio__r2,tf_fix_serialio,,burst_short,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,False,tf_fix_serialio__223239
+r3_t2fix4,burst_short__tf_fix_wb__r0,tf_fix_wb,,burst_short,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,True,tf_fix_wb__221855
+r3_t2fix4,burst_short__tf_fix_wb__r1,tf_fix_wb,,burst_short,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,True,tf_fix_wb__221855
+r3_t2fix4,burst_short__tf_fix_wb__r2,tf_fix_wb,,burst_short,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,tffix_70176e29d,True,60,60,True,tf_fix_wb__221855
+r3_t2wb5,burst_long__tf_fix__r0,tf_fix,,burst_long,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,c007c77db,tffix_c007c77db,True,80,80,False,tf_fix__231619
+r3_t2wb5,burst_long__tf_fix__r1,tf_fix,,burst_long,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,c007c77db,tffix_c007c77db,True,80,80,False,tf_fix__231619
+r3_t2wb5,burst_long__tf_fix__r2,tf_fix,,burst_long,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,c007c77db,tffix_c007c77db,True,80,80,False,tf_fix__231619
+r3_t2wb5,burst_long__tf_fix_wb__r0,tf_fix_wb,,burst_long,0,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,c007c77db,tffix_c007c77db,True,80,80,False,tf_fix_wb__233527
+r3_t2wb5,burst_long__tf_fix_wb__r1,tf_fix_wb,,burst_long,1,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,c007c77db,tffix_c007c77db,True,80,80,False,tf_fix_wb__233527
+r3_t2wb5,burst_long__tf_fix_wb__r2,tf_fix_wb,,burst_long,2,wqd10nba06g2,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,c007c77db,tffix_c007c77db,True,80,80,False,tf_fix_wb__233527
+r3_winb_same,burst_winB_p180__sglang_chunked__r0,sglang_chunked,,burst_winB_p180,0,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,
+r3_winb_same,burst_winB_p180__sglang_chunked__r1,sglang_chunked,,burst_winB_p180,1,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,
+r3_winb_same,burst_winB_p180__sglang_chunked__r2,sglang_chunked,,burst_winB_p180,2,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,
+r3_winb_same,burst_winB_p180__tf_fix__r0,tf_fix,,burst_winB_p180,0,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,
+r3_winb_same,burst_winB_p180__tf_fix__r1,tf_fix,,burst_winB_p180,1,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,
+r3_winb_same,burst_winB_p180__tf_fix__r2,tf_fix,,burst_winB_p180,2,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,
+r3_winb_same,burst_winB_p180__tf_fix_sync__r0,tf_fix_sync,,burst_winB_p180,0,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,447,False,
+r3_winb_same,burst_winB_p180__tf_fix_sync__r1,tf_fix_sync,,burst_winB_p180,1,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,
+r3_winb_same,burst_winB_p180__tf_fix_sync__r2,tf_fix_sync,,burst_winB_p180,2,wqd10nba07g7,"NVIDIA GeForce RTX 4090, 24564 MiB",37215,70176e29d,,True,448,448,False,

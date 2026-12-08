@@ -26,8 +26,8 @@ lives on the branches `repro/os-course-2026fall` / `repro/track-a-4090` of the p
 | Track B extensions (hysteresis 150 ms / aging 4 s / combined, old `policy_ext`) | done (HPC, same-platform baseline): all within ±1.2 %, no effect, because the policy never preempts by buffer. Her newer `20-innovation.patch` not run | `notes/p1p2_8b.md` §5 |
 | **Fig. 12–15 adaptation: BurstGPT public trace** (2 high-load 180 s windows at original timing, 5 systems × 3 reps, dedicated 24 GB 4090, + same-node control) | done: KV 88–98 %, real queueing. TokenFlow vs chunked SGLang +12.7 % eff. (long-answer window A; priority-only gives the same) and +6…16 % (short-answer window B; priority-only ≈ 0, so the buffer-aware priorities carry it); 0 buffer-driven preemptions; TTFT/rebuffering gains of the paper **not reproduced** | `notes/burstgpt_8b.md`, `results/hpc_burst/` |
 | H200/A6000/Ascend, 32B, production traces | **not done** (hardware / traces not available) | – |
-| Buffer-aware policy fix for I1/I2 (P2) | **not done**: no fix delivered by Track B | – |
-| Higher-pressure Table 2 variant | optional, skipped | – |
+| Buffer-aware policy fix for I1/I2 (P2) | **done in round 3 (Track A): Fixed TokenFlow** (I1–I13, each with a switch, tests, diff record) | `notes/tf_fix_design.md`, §2b below |
+| Table 2 on the fixed system (same node, incl. a verified load–evict-overlap switch and write-back) | done in round 3 | `notes/r3_results.md` §21 |
 | **P0: buffer-aware proactive preemption (Fig. 6-style), 72 traced runs** | done: official TokenFlow never preempts by buffer (objective sign + preemption only at the request-count limit); a diagnostic buffer priority reproduces Fig. 6 | `notes/p0_preemption_mechanism.md`, `results/p0_fig6/` |
 | True 24 GB RTX 4090 (Paratera HPC) replication, SGLang vs TokenFlow, 4 workloads × 3 reps | done (48 runs incl. ablation + chunked baseline): burst +13.4 % / +12.2 % eff. thpt, Poisson ≈ 0; SGLang + priority scheduling alone again matches TokenFlow | `notes/stage4_hpc4090.md` |
 
@@ -50,6 +50,42 @@ SGLang's priority-preemption mode (force-enabled by `paper_v1`), which retries p
 code the `paper_v1` policy almost never acts under load (reschedule gate = 5000 scheduler ticks; buffer decays
 1 s per tick), and all observed preemptions are SGLang memory-pressure retractions. Hierarchical KV migration
 (write-through, GPU→CPU demotion, CPU→GPU load-back on resume) does happen and is traced.
+
+## 2b. Round 3 (2026-12-06 … 12-08): Fixed TokenFlow and independent completion on dedicated RTX 4090 (Paratera)
+
+Everything below is a **labelled modification** (`SGLANG_TF_FIX=1`, immutable trees `tffix_<commit>`), compared on the
+same node with SGLang-chunked. The official code stays the unmodified baseline. Details: `notes/r3_results.md`;
+coverage: `notes/r3_coverage.md`; design and incidents (I11–I13): `notes/tf_fix_design.md`.
+
+| workload (3 reps unless noted) | SGLang-chunked eff. tok/s | official TokenFlow | Fixed TokenFlow | + sync-evict |
+|---|---|---|---|---|
+| burst_short (60 × 512/1024) | 267 | +28 % | +139 % (TTFT −70 %) | +220 % |
+| burst_long (80 × 1024/2048) | 241 | +10 % | +153 % (TTFT −77 %) | +164 % |
+| Poisson λ = 2 / 4 (200) | 404 / 432 | +7 % / +1 % | +74 % / +69 % | +126 % / +134 % |
+| BurstGPT window B, 180 s | 298 | +1.7 % | +35.8 % (P99 TTFT 14.8 → 7.2 s) | +54.5 % |
+| BurstGPT window B, 20 min (1 replay each) | 256 | +17.6 % | +20.2 % (P99 TTFT 15.1 → 8.4 s) | +35.8 % |
+
+What holds and what does not:
+- **Fig. 6 / Fig. 18 mechanism reproduced with the fix**: buffer-aware preemption of large-buffer requests, resume
+  from host KV, late burst admitted in ~1 s instead of ~10 s. The official code never preempts on buffer.
+- **Rebuffering is the price.** Total stall time rises 1.1–9× (window B 1.1×, burst_short 9×) and more requests stall. With the paper's QoS (Eq. 2)
+  the fix wins while a stall costs at most about the reading rate, and loses when stalls weigh ≥ 5×
+  (`r3_results.md` §19). We do not claim a uniform QoS win.
+- **Sync-evict** (our innovation) works because HiCache write-through keeps freed KV locked: without it, 95 % of the
+  fix's memory-path preemptions admit nobody. Hysteresis helps only on light bursty traffic; the other variants had
+  no effect.
+- **Table 2 on the fix**: w/o offload −45 / −48 % (sign as in the paper); w/o load–evict overlap −2 / +3 % (switch
+  verified with Nsight: overlap 10.5 → 0 ms, but there is only ~5 % of load time to save); write-back beats
+  write-through (+50 % / +4 %), the opposite of the paper.
+- **Reliability**:
+  - Pre-I12 crashed runs are kept and marked invalid.
+  - The write-back crash in the official `hiradix_cache.py` is partly root-caused (I13 a/b) and otherwise guarded
+    (I13 c, fires about once per 3 runs).
+  - Client-side disconnects: 3 in about 14,700 requests of the final BurstGPT runs, one of them in the baseline.
+- **Fixed TokenFlow varies across nodes** (window B 365–450 tok/s, while chunked stays at 296–298), so every claim
+  uses same-node comparisons.
+- Round 3 used 27.7 GPU-h (≈ 70 CNY) on dedicated 24 GB RTX 4090s. Raw-data checksums: `results/r3_audit/r3_raw_sha256.txt`
+  (raw data outside Git, `data_raw_track_a/`); run validity: `results/r3_audit/r3_audit_summary.md`.
 
 ## 3. Reproduce from scratch
 

@@ -14,20 +14,20 @@ Track B tree, diagnostic switch) · **negative** (ran, paper's claim not reprodu
 |---|---|---|---|
 | Fig. 1 (motivation, burst TTFT) | trend | Fig. 2 scan below | same mechanism (HOL blocking), smaller model |
 | Fig. 2 (SGLang under bursts: TTFT, speed vs 2× reading speed) | **trend** (HOL blocking: TTFT 0.4 → 37 s at N = 120; speed ≈ 2× reading, 46–63 % of tokens unread at finish; 2 systems × 8 N × 3 reps) | `r3_results.md` §1, `results/r3_fig2` | x-axis = burst size 10–120 instead of "load 0.5–1.0" on H200 |
-| Fig. 3–5 (concepts, QoS factors) | – | `scripts/qos_eq12.py` | QoS Eq. 1–2 implemented, see §3 |
-| Fig. 6 (buffer-aware preemption example) | official: **negative** (0 preemptions); **modified (Fixed TokenFlow): mechanism reproduced** on memtight: late TTFT 10.4 → 1.4 s, victims resumed in time 15.7/16, KV reused (median 96.5 %), outputs identical | `r3_results.md` §4, `results/r3_fig6_v2` | |
+| Fig. 3–5 (concepts, QoS factors) | QoS Eq. 1–2 implemented; on I12 Table 1, BurstGPT 180 s and 20 min: fix / sync best at default weights, losing when stalls weigh ≥ 5× the reading rate | `scripts/qos_eq12.py`, `r3_results.md` §19–22, `results/r3_qos` | paper gives no λ, μ |
+| Fig. 6 (buffer-aware preemption example) | official: **negative** (0 preemptions); **modified (Fixed TokenFlow): mechanism reproduced** on memtight: late TTFT 10.3 → 1.4 s (sync 0.43 s), victims resumed in time, KV reused, outputs identical; I12 tree: 36/36 runs clean | `r3_results.md` §4, §16.3, `results/r3_fig6_v2`, `results/r3_fig6_v4` | |
 | Fig. 7–10 (design figures: two-step scheduling, write strategies, sync chunked write, load–evict overlap) | mapped; Fig. 8–10 profiled | `notes/paper_mapping.md`, `notes/tf_fix_design.md`, `results/r3_prof` | |
 | Fig. 11 (trace distribution) | adapted (BurstGPT window statistics) | `notes/burstgpt_8b.md` | |
 | Fig. 12 / 13 (end-to-end on H200 / A6000, real traces) | adapted on 4090 (BurstGPT public trace) | `notes/burstgpt_8b.md` | different GPUs and traces; same metrics |
-| Fig. 14 / 15 (queued / running requests over 20 min, BurstGPT) | ran 180 s × 3 (round 2); **20-min window B done** (job 1937251, `r3_results.md` §7): official TokenFlow +5.1 % eff. throughput, 0 proactive preemptions; Andes +10.5 % with +54 % P99 TTFT | `notes/burstgpt_8b.md`, `results/r3_burst20` | 32B/H200 → 8B/4090; window chosen for KV pressure |
-| Fig. 16 / 17, Table 1 (4090 burst, Poisson) | trend (burst), negative (Poisson ≈ 0) | `notes/stage4_*.md`, `results/hpc4090` | priority scheduling alone gives the gain. **Fixed TokenFlow: +69 % to +153 % eff., TTFT −30 to −77 %, but 2–5× more stalled requests** (`r3_results.md` §9; pre-I12, rerun 1939788) |
-| Fig. 18 (token timelines) | mechanism (official: no buffer preemption) | `notes/stage5_mechanism.md` | redo with the fix pending |
-| Fig. 19 (mixed rates) | negative (official); **fix: both classes gain, 15 tok/s +122 %, 20 tok/s +86 %** (`r3_results.md` §13, pre-I12) | `notes/p1p2_8b.md`, `results/r3_innov_burst/mixed_summary.md` | rerun 1939791 |
+| Fig. 14 / 15 (queued / running requests over 20 min, BurstGPT) | 20-min window B, two same-node sets. Official set (job 1937251): official TokenFlow +5.1 %, Andes +10.5 %. **Fix set (job 1944399): official +17.6 %, Fixed TokenFlow +20.2 % (P99 TTFT 15.1 → 8.4 s), sync-evict +35.8 % (6.3 s), 20 min stable, 2 client-side disconnects in 10,632 requests**. 180-s window B same node (job 1944400): fix +35.8 %, sync +54.5 % | `r3_results.md` §7, §20, §22; `results/r3_burst20`, `results/r3_burst20fix`, `results/r3_winb_same` | 32B/H200 → 8B/4090; one replay per system for 20 min |
+| Fig. 16 / 17, Table 1 (4090 burst, Poisson) | official: trend (burst), negative (Poisson ≈ 0). **modified: Fixed TokenFlow +69 % to +153 % eff., TTFT −30 to −77 %; + sync-evict a further +31 to +47 % (burst_long +2.9 %)**; more rebuffering; QoS win depends on stall weight | `r3_results.md` §9, §16.1, §19; `results/r3_table1` | priority scheduling alone gives the official gain |
+| Fig. 18 (token timelines) | official: no buffer preemption; **fix: complete** (buffers capped at 17 s / 7 s with sync, staircase token curves, generated ≈ consumed) | `notes/stage5_mechanism.md`, `r3_results.md` §18, `results/r3_fig23/fig23_fig18_*.png` | |
+| Fig. 19 (mixed rates) | negative (official); **fix: both classes gain, the slower class more** (15 tok/s +122 %, 20 tok/s +86 %); I12 rerun: sync-evict +41 % over the fix in both classes | `r3_results.md` §13, §16.4; `results/r3_innov_burst/*mixed_summary.md` | |
 | Fig. 20 (rates 20/25/30) | trend | `notes/stage6_results.md` | |
 | Fig. 21 (Huawei Ascend 910B) | not done | – | no Ascend hardware (user decision) |
-| Fig. 22 / 23 (Δt, conservativeness) | ran (Track B tree): flat / −1…−3.5 % | `notes/p1p2_8b.md` | conservativeness is a no-op in official code (I9). **With the fix: Δt dominates (0.25 s +60 %, 4 s −40 %), μ flat for 0.5–2** (`r3_results.md` §11) |
-| Table 2 (ablation) | **negative** (all within ±1.5 %); explained by nsys: KV copies < 0.3 % of GPU time and 99 % overlapped; the "w/o overlap" switch does not remove the overlap | `notes/table2_8b.md`, `r3_results.md` §5 | |
-| §5 memory management (write-through, overlap, PCIe) | **mechanism** (physical overlap 99 %, ≈ 22 GB/s copy kernels, write-through 4.3× write-back volume, write-through locks delay eviction); load–evict overlap not observable in these windows | `r3_results.md` §5, `results/r3_prof` | nsys 2025.5, profiling runs only |
+| Fig. 22 / 23 (Δt, conservativeness) | official: no-op (I9); Track B: flat. **Fix: Δt dominates (0.25 s +60 %, 4 s −40 %), μ flat for 0.5–2; token-count timelines done** | `notes/p1p2_8b.md`, `r3_results.md` §11, §18, `results/r3_fig23` | |
+| Table 2 (ablation) | official tree: negative (±1.5 %). **Fix tree, same node: w/o offload −45 / −48 % (sign reproduced); w/o load–evict overlap −2 / +3 % (switch verified by nsys, no effect at this scale); write-back +50 / +4 % (opposite sign: write-through locks freed KV)** | `notes/table2_8b.md`, `r3_results.md` §16.2, §21 | paper: +92 / +12 / +26 % |
+| §5 memory management (write-through, overlap, PCIe) | **mechanism**: copy–compute overlap 89–100 %, ≈ 22 GB/s copy kernels, write-through 4.3× write-back volume, write-through locks delay eviction; **load–evict overlap observed physically (≈ 5 % of load time, 9–12 ms / 30 s) and removed by the serial switch (10.5 → 0 ms)** | `r3_results.md` §5, §17, `results/r3_prof` | nsys 2025.5, profiling runs only |
 | §7.6 scheduling overhead (text, no figure) | **ran** (job 1937432): policy cost per busy iteration 1.49 ms official (6.7 % of a model step), 0.46 ms fix (2.2 %); timers change end-to-end ≤ 5 % | `r3_results.md` §8, `results/r3_overhead` | |
 
 ## 2. Scheduler mechanisms (official vs Fixed TokenFlow)
@@ -86,5 +86,20 @@ Cancelled (pre-I11 tree or bad node, no results used): 1937312, 1937569, 1937618
 | 1939793 `r3_t2fix3` | Table 2 ablation: tf_fix, nooffload, wb × burst short/long × 3 | done; wb burst_long crashed in official `hiradix_cache` write-back path (§16.2) |
 | 1939795 `r3_fig6_v4` | Fig. 6 mem/memtight: 6 systems × 3 | done, 36/36 runs ok (§16.3) |
 
-Remaining gaps: Fig. 23 timelines from `r3_sens2`; same-node chunked for BurstGPT window B on the I12 tree (optional);
-the write-back crash is documented, not fixed (upstream cache code, ablation only).
+Remaining gaps closed by the final batch below.
+
+## Final batch (2026-12-08, user's 8-task list), all finished, 4.02 GPU-h ≈ 10.1 CNY
+
+| task | job / output | result |
+|---|---|---|
+| 1 Fig. 23 + Fig. 18 timelines | offline, `results/r3_fig23` | done (§18) |
+| 2 load–evict overlap profiling | 1937699 analysed; 1944396 validation | overlap ≈ 5 % of load time; serial switch → 0 ms (§17) |
+| 3 QoS on I12 results | offline, `results/r3_qos/table1_i12`, `winb_same`, `burst20fix` | done, trade-off table (§19–22) |
+| 4 audit + coverage | `scripts/r3_audit.py`, `results/r3_audit` (962 checksummed files) | done; sync-evict range corrected (burst_long +2.9 %) |
+| 5 20-min BurstGPT with fix | 1944399 `r3_burst20fix` | done (§22) |
+| 6 write-back crash fix + Table 2 burst_long | I13 a/b/c, 1944409 + 1944989 | write-back row complete; root cause partly identified, guard for the rest (§21) |
+| 7 true load–evict overlap ablation | `SGLANG_TF_FIX_SERIAL_KV_IO`, 1944396 + 1944409 | switch verified; no throughput effect (§21) |
+| 8 window B same node | 1944400 `r3_winb_same` | fix +35.8 %, sync +54.5 % (§20) |
+
+Cancelled without cost: 1944325 and 1944343 (job script snapshot had CRLF line endings; resubmitted).
+Round 3 total: 27.7 GPU-h ≈ 70 CNY (ledger `D:\research-competitions\hpc\jobs.tsv`, sacct elapsed × listed rate).
