@@ -59,6 +59,8 @@ def main(raw, out):
         if not (d / "DONE").exists():
             continue
         meta = json.loads((d / "meta.json").read_text())
+        if "wall_start" not in meta:          # not a BurstGPT replay (e.g. mixed-rate bench runs in the same dir)
+            continue
         m, df = analyze_run(d)
         recs = read_requests(d)
         requeues = sum((r.get("retractions") or [0])[-1] for r in recs)

@@ -1,0 +1,7 @@
+label,burst_long,burst_short,poisson2,poisson4
+sglang_chunked,-385.4,-2.4,-197.0,-688.1
+tf_fix,-228.0,453.8,51.9,-714.8
+tf_fix_hs[hs],,,,
+tf_fix_hyst[h05],-209.6,406.0,54.3,-720.4
+tf_fix_sync[sync],,,,
+tokenflow,-348.5,57.7,-213.5,-685.3

@@ -1,0 +1,5 @@
+workload,sglang_chunked,tf_fix,tf_fix_hyst[h05],tokenflow
+burst_long,0.521,0.0,0.354,0.125
+burst_short,0.312,0.583,0.083,0.021
+poisson2,0.062,0.229,0.312,0.396
+poisson4,0.0,0.312,0.0,0.688

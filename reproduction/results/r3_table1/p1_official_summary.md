@@ -1,0 +1,10 @@
+| workload    | system         |   reps |   eff_tput |   eff_tput_sd |   eff_vs_ref_% |   mean_ttft_s |   ttft_vs_ref_% |   p99_ttft_s |   total_rebuffer_s |   req_with_stall_100ms |   duration_s | host         |
+|:------------|:---------------|-------:|-----------:|--------------:|---------------:|--------------:|----------------:|-------------:|-------------------:|-----------------------:|-------------:|:-------------|
+| burst_long  | sglang_chunked |      3 |        242 |        0.0442 |          0     |          80.2 |             0   |        151   |           1.89e+03 |                   38   |        265   | wqd10nba06g1 |
+| burst_long  | tokenflow      |      3 |        266 |        5.29   |         10.2   |          68.3 |           -14.8 |        153   |           2.66e+03 |                   58.3 |        264   | wqd10nba06g1 |
+| burst_short | sglang_chunked |      3 |        267 |        0.476  |          0     |          14.9 |             0   |         37.3 |          27.3      |                   26   |         68.3 | wqd10nba06g1 |
+| burst_short | tokenflow      |      3 |        342 |        7.29   |         28.1   |          13.5 |            -9.2 |         31.6 |          56.3      |                   32.7 |         61   | wqd10nba06g1 |
+| poisson2    | sglang_chunked |      3 |        404 |        7.49   |          0     |          23.4 |             0   |         56.3 |         918        |                   33.7 |        186   | wqd10nba06g1 |
+| poisson2    | tokenflow      |      3 |        432 |       11.6    |          6.94  |          26.8 |            14.6 |         68.6 |         863        |                   54   |        193   | wqd10nba06g1 |
+| poisson4    | sglang_chunked |      3 |        429 |       10.9    |          0     |          42   |             0   |         94.1 |           1.96e+03 |                   43.3 |        185   | wqd10nba06g1 |
+| poisson4    | tokenflow      |      3 |        433 |        2.5    |          0.958 |          48.9 |            16.5 |        105   |         848        |                   60.3 |        190   | wqd10nba06g1 |

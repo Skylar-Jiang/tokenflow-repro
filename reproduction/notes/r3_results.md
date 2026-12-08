@@ -263,3 +263,113 @@ The fix costs 0.46 ms (2.2 %), and its admission path is slower (3.4 ms vs 1.4 m
 utilities for every live request. The same runs (pre-I11 tree) also gave the first end-to-end comparison:
 burst_short effective throughput 598 (fix) vs 340 (official) vs 267 (SGLang chunked) tok/s, mean TTFT 4.5 vs 13.2 vs
 15.0 s; poisson4 719 vs 421 vs 429 tok/s. Formal numbers with 3 reps on the corrected tree: job 1937670 (`r3_p1b`).
+
+## 9. Table 1 (formal P1) — fixed TokenFlow vs SGLang chunked, and official TokenFlow
+
+Effective throughput (§7.1.3 weights) and TTFT, mean of 3 reps. Fix rows: job 1937714 (`r3_p1b2`, node wqd10naf05g7,
+tree `tffix_75c994771`, **pre-I12**). Official rows: job 1937431 (node wqd10nba06g1, official tree). The chunked
+baseline agrees across the two nodes (241.6 vs 241.5 tok/s on burst_long), so the columns are comparable.
+Tables: `results/r3_table1/p1b2_summary.md`, `p1_official_summary.md`.
+
+| workload | chunked eff | official TF | tf_fix | tf_fix + hyst 0.5 | TTFT chunked → tf_fix |
+|---|---|---|---|---|---|
+| burst_long | 241 | 266 (+10 %) | 611 (+153 %) | 614 (+154 %) | 79.5 → 18.3 s (−77 %) |
+| burst_short | 267 | 342 (+28 %) | 638 (+139 %) | 587 (+120 %) | 14.9 → 4.5 s (−70 %) |
+| poisson2 | 404 | 432 (+7 %) | 703 (+74 %) | 675 (+67 %) | 22.7 → 15.5 s (−32 %) |
+| poisson4 | 432 | 433 (+1 %) | 732 (+69 %) | 706 (+63 %) | 41.3 → 29.1 s (−30 %) |
+
+What the effective-throughput gain costs:
+- The fix raises total rebuffering a lot: 9,210 vs 1,840 s on burst_long, 7,160 vs 1,930 s on poisson4.
+- Requests with at least one stall > 100 ms rise 2–5× (poisson4: 195 vs 46).
+- The fix serves many more requests at once, each with a smaller buffer (Fig. 23 below). Effective throughput counts
+  a token as fully useful only while the buffer is small, so it rewards this.
+- So the headline gain is real under the paper's metric, but the QoS view (Eq. 1–2) is more mixed; see §10.
+- The hysteresis variant (h05) is within noise of tf_fix on every workload. We do not claim it helps on Table 1.
+- Official TokenFlow's TTFT is *worse* than chunked on Poisson (+15 %, +17 %), as in round 2.
+
+The tf_fix_sync and tf_fix_hs rows of job 1937714 are **invalid** (duplicate-admission crash, I12) and are left out.
+They are rerun on the I12 tree in job 1939788 (`r3_p1c`), together with a same-node tf_fix reference.
+
+## 10. QoS (Eq. 1–2) on Table 1 — `results/r3_qos/table1_r3`
+
+At the default weights:
+- burst_short: fix 454 vs chunked −2.
+- poisson2: fix 52 vs chunked −197.
+- burst_long: fix −228 vs chunked −385 (h05 −210).
+- poisson4: about equal.
+
+Across the weight grid, the share of grid points where each system is best:
+- burst_long: chunked best at 52 % of points.
+- poisson4: official TokenFlow best at 69 %.
+
+So the fix's QoS advantage depends on the stall weight. It is not a uniform win, and we report it that way.
+
+## 11. Parameter sensitivity (Fig. 22) — job `r3_sens2`, node wqd10nba08g4, 2 reps, reference tf_fix
+
+`results/r3_sens/sens2_summary.md`.
+
+| knob | burst_short eff / TTFT vs default | burst_long eff / TTFT vs default |
+|---|---|---|
+| μ (consumption-ratio weight) 0.5 | −2 % / +5 % | +0 % / +3 % |
+| μ 2 | +2 % / +2 % | +1 % / +5 % |
+| μ 4 | −5 % / +19 % | −4 % / +27 % |
+| Δt (scheduling horizon) 0.25 s | **+60 %** / −45 % | −3 % / −56 % (rebuffer +29 %) |
+| Δt 4 s | **−40 %** / +156 % | **−42 %** / +264 % |
+
+Δt dominates, as in the paper's Fig. 22. μ matters little between 0.5 and 2.
+These are calibration runs. The formal runs keep the defaults (μ = 1, Δt = 1 s); we did not retune for Table 1.
+
+## 12. Output rates (Fig. 18 axis) — job `r3_rates2`, burst_short, 3 reps
+
+| rate | chunked eff | tf_fix eff | TTFT change |
+|---|---|---|---|
+| 20 tok/s (Table 1) | 267 | 638 (+139 %) | −70 % |
+| 25 tok/s | 344 | 766 (+122 %) | −58 % |
+| 30 tok/s | 490 | 1,042 (+112 %) | −61 % |
+
+The relative gain shrinks slowly as the consumption rate rises (buffers fill more slowly), but it stays above 2×.
+
+## 13. Mixed consumption rates (Fig. 19) — `r3_innov_burst`, burst_short, half the requests at 15 tok/s, half at 20
+
+`results/r3_innov_burst/mixed_summary.md` (`r3_table.py --by-rate`). Node wqd10naf05g3, 2 reps, **pre-I12** tree.
+
+| system | eff total | eff @15 | eff @20 | TTFT @15 / @20 | rebuffer total |
+|---|---|---|---|---|---|
+| chunked | 251 | 77 | 175 | 14.1 / 15.4 s | 26 s |
+| tf_fix | 495 (+97 %) | 170 (+122 %) | 324 (+86 %) | 5.1 / 4.5 s | 178 s |
+| tf_fix_hyst | 502 (+100 %) | 171 | 330 | 5.1 / 4.5 s | 174 s |
+| tf_fix_sync | 662 (+163 %, sd 75) | 233 | 428 | 3.0 / 2.7 s | 123 s |
+
+- Both rate classes gain, and the slower class gains more. That is the expected sign: slow readers build buffer
+  faster, so they are the natural victims, and the freed slots go to waiting requests.
+- tf_fix_sync is the best variant here but noisy, and it is a pre-I12 run. The rerun (job 1939791) decides it.
+- tf_fix_hs: rep 0 crashed (all 60 requests failed, I12) and rep 1 never ran. No result.
+
+## 14. BurstGPT 180 s windows — official (`r3_burstfix`, 3 reps) and fix variants (`r3_innov_burst`, 2 reps)
+
+| window | system | eff tok/s | TTFT mean | TTFT P99 |
+|---|---|---|---|---|
+| A (bursty) | chunked | 151–155 | 8.2–8.7 s | 33–35 s |
+| A | official TokenFlow | 173 (+14.5 %) | 3.9 s | 28.7 s |
+| A | tf_fix | 166 (+7 %) | 0.61 s | 1.31 s |
+| A | tf_fix_hyst | 183 (+18 %) | 0.59 s | 1.59 s |
+| A | tf_fix_hs (pre-I12, runs that finished) | 181 (+17 %) | 0.58 s | 1.51 s |
+| B (heavier) | chunked | 296–297 | 3.3 s | 14.7 s |
+| B | official TokenFlow | 302 (+1.7 %) | 3.6 s | 15.0 s |
+| B | tf_fix | 365 (+23.5 %) | 1.73 s | 7.16 s |
+| B | tf_fix_hyst | 364 | 1.66 s | 6.76 s |
+
+- The fix cuts P99 TTFT by 25× on window A and 2× on window B.
+- Hysteresis helps on window A (+10 % over tf_fix, 2 reps each, sd ≤ 2) but not on window B or on Table 1.
+  This is the one workload where an innovation separates from the fix, and it needs the I12 rerun to confirm.
+- Stalled requests rise with the fix (window A 36 vs 25; window B 239 vs 201), in line with §9.
+
+## 15. Validity of pre-I12 data (duplicate admission, see `tf_fix_design.md` §7)
+
+- Doubled KV growth (75–102 tok/s against ~40) shows up only in servers that crashed, right before the crash.
+- Servers that did not crash have `mem_retry_OTHER = 0` and no duplicate admission.
+- Needless preemptions in those servers stay below ~10 % of victims (e.g. sens2 tf_fix: 756 victims, 675 re-queued
+  without admission).
+- Therefore the uncrashed tf_fix and hyst runs above are kept, labelled pre-I12. Crashed variants are invalid.
+- Reruns on tree `tffix_a6891546a` (jobs 1939788, 1939791, 1939793, 1939795) include same-node tf_fix to check
+  whether I12 changes plain tf_fix.
