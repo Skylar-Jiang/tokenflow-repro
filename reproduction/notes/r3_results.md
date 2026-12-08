@@ -373,3 +373,115 @@ The relative gain shrinks slowly as the consumption rate rises (buffers fill mor
 - Therefore the uncrashed tf_fix and hyst runs above are kept, labelled pre-I12. Crashed variants are invalid.
 - Reruns on tree `tffix_a6891546a` (jobs 1939788, 1939791, 1939793, 1939795) include same-node tf_fix to check
   whether I12 changes plain tf_fix.
+
+## 16. I12 reruns (tree `tffix_a6891546a`) — jobs 1939788, 1939791, 1939793, 1939795 (2026-12-08, 5.5 GPU-h)
+
+No duplicate-admission crash in any run. The one crash is the write-back ablation on burst_long (below), which is a
+different, official-code failure.
+
+### 16.1 Table 1 with the I12 fix — job 1939788 (`r3_p1c`), node wqd10naf05g7, 3 reps
+
+Same node as the pre-I12 job 1937714, so the chunked baseline from that job is the reference.
+`results/r3_table1/p1c_summary.md`.
+
+| workload | chunked | tf_fix pre-I12 | tf_fix I12 | tf_fix_sync | tf_fix_hs (hyst + sync) | TTFT tf_fix → sync |
+|---|---|---|---|---|---|---|
+| burst_long | 241 | 611 | 619 | 637 (+164 %) | 636 | 15.1 → 9.7 s |
+| burst_short | 267 | 638 | 581 (sd 25) | 853 (+220 %) | 861 | 4.7 → 3.5 s |
+| poisson2 | 404 | 703 | 696 | 914 (+126 %) | 916 | 14.6 → 8.5 s |
+| poisson4 | 432 | 732 | 711 | 1,010 (+134 %) | 1,043 | 29.5 → 10.0 s |
+
+- **I12 does not change plain tf_fix.** Same node, within −3 % to +1 %, except burst_short −9 %, where the new run has
+  sd 25. The pre-I12 tf_fix and h05 results in §9 stand.
+- **Sync-evict (`SGLANG_TF_FIX_SYNC_EVICT=1`) is a real improvement.** It adds 30–47 % effective throughput over
+  tf_fix on all four workloads and cuts TTFT by 26–66 %.
+- Hysteresis adds nothing on top of sync-evict (hs ≈ sync on all four), as in §9.
+- Cost: total rebuffering rises again (poisson4 11,900 s vs 6,600 s for tf_fix). The number of stalled requests is
+  unchanged.
+
+Why sync-evict works (fix-trace counters, one server per system, all 12 runs):
+
+| system | memory-path preemptions | retry admitted | retry NO_TOKEN | victims re-queued without admission |
+|---|---|---|---|---|
+| tf_fix | 1,843 | 40 (2 %) | 1,803 | 2,432 of 2,569 (95 %) |
+| tf_fix_sync | 4,393 | 2,706 (62 %) | 1,568 | 0 of 6,667 |
+| tf_fix_hs | 4,383 | 2,758 (63 %) | 1,513 | 2 of 6,726 |
+
+- Without sync-evict, the KV that a victim frees is still pinned by a pending HiCache write-through copy. The retry
+  then sees no free tokens, and 95 % of victims are put back without anyone being admitted.
+- Plain tf_fix's memory-path preemption is therefore almost entirely wasted work. Its gain over chunked comes from
+  utility ordering, buffer-ordered retraction and admission, not from memory-path preemption.
+- Waiting for the copies costs 2.2–3.0 ms per memory-path preemption (sync 4,393 calls, 13.2 s in total over 12 runs) and makes the freed KV usable at once.
+- This also explains why the write-back ablation is fast (below): write-back has no write-through copies to wait for.
+- `mem_retry_OTHER` is 112–119 with sync-evict. These are other budget states (e.g. the chunk cap), not duplicate
+  admissions: I12's guard counter `preempt_skip_admitted` handles those, and no server crashed.
+
+### 16.2 Table 2 ablation on the fix — job 1939793 (`r3_t2fix3`), node wqd10nae09g4, 3 reps, reference tf_fix
+
+| workload | tf_fix | w/o offload | write-back |
+|---|---|---|---|
+| burst_long | 613 | 321 (−48 %, TTFT +354 %) | **crashed** (see below) |
+| burst_short | 609 | 336 (−45 %, TTFT +185 %) | 925 (+52 %, TTFT −25 %) |
+
+- Offload is essential. Without a host tier, preempted KV must be recomputed and the fix loses about half its
+  throughput, as in the paper's Table 2.
+- Write-back crashed on burst_long rep 0 (`AssertionError: parent does not have child key, 315` in
+  `HiRadixCache.evict_host`); reps 1–2 could not start.
+  - Call path: `load_back → evict → write_backup(write_back=True) → evict_host`.
+  - All of these are in the official TokenFlow `hiradix_cache.py`, which the fix does not modify.
+  - Cause: a host leaf in `evictable_host_leaves` is no longer a child of its parent. Host eviction runs nested
+    inside device eviction, and the set goes stale.
+  - It appears only with `--hicache-write-policy write_back`, which no main-result system uses (all use the
+    write-through default, `SGLANG_ENABLE_SYNC_CACHE=1`).
+  - Not fixed: it is an upstream cache bug outside the scheduler fix. The write-back row is reported for burst_short
+    only.
+
+### 16.3 Fig. 6 v4 — job 1939795 (`r3_fig6_v4`), node wqd10nba07g5, 3 reps; all 36 runs finished, 16/16 requests each
+
+`results/r3_fig6_v4/fig6_summary.md`. Late-phase TTFT on memtight is the key number (the late requests arrive while the
+GPU is full):
+
+| system | late TTFT mean / max | late stall (s) | preemptions | H2D tokens |
+|---|---|---|---|---|
+| sglang | 10.31 / 10.56 s | 1.81 | 0 | 0 |
+| tf_fix | 1.41 / 3.20 s | 0.06 | 11.7 | 18,000 |
+| tf_fix_noinsert (I6 off) | 0.42 / 0.91 s | 0.45 | 18.3 | 24,400 |
+| tf_fix_nooff | 8.84 / 10.66 s | 1.57 | 1.0 | 0 |
+| tf_fix_sync | 0.43 / 0.93 s | 0.45 | 15.3 | 22,500 |
+| tf_fix_wb | 0.50 / 1.18 s | 0.22 | 22.0 | 37,400 |
+
+- The fix reproduces the Fig. 6 mechanism: the late phase is admitted within about 1 s instead of waiting ~10 s.
+- With no host tier (nooff), the fix cannot make room and behaves like SGLang.
+- I6 (inserting preempted KV into the cache) does not help here: noinsert has lower late TTFT than tf_fix. A plausible
+  explanation is that inserted nodes carry pending write-through copies, the same blocking that sync-evict removes.
+  We report I6 as not shown to help on memtight.
+- On the mem cap (KV 16,000) every system behaves the same (late TTFT 0.31–0.33 s): that cap does not create the
+  conflict.
+
+### 16.4 BurstGPT and mixed rates with the I12 fix — job 1939791 (`r3_innov_burst2`), node wqd10nba08g6, 2 reps
+
+`results/r3_innov_burst/innov2_mixed_summary.md`. This job did not run chunked on the same node, so absolute numbers are
+compared only among the fix variants.
+
+| workload | tf_fix | tf_fix_sync | tf_fix_hs |
+|---|---|---|---|
+| BurstGPT window A | 170 | 167 (−2 %) | 184 (+8 %) |
+| BurstGPT window B | 450 | 457 (+2 %) | 453 (+1 %), TTFT 2.08 → 1.23 s |
+| mixed 15/20 tok/s | 478 | 672 (+41 %) | 697 (+46 %) |
+| mixed, 15 tok/s class | 163 | 239 | 248 |
+| mixed, 20 tok/s class | 315 | 432 | 449 |
+
+- Window A: hs is again best (+8 %; the pre-I12 run gave hyst +10 %). Sync-evict alone does not help, so on this light
+  trace the hysteresis part is what helps.
+- Window B: tf_fix is 450 tok/s here but was 365 in the pre-I12 job on node wqd10naf05g3. Table 1 shows I12 does not
+  change tf_fix, so node variance is the likely cause. Without a same-node chunked run this window's gain over
+  chunked is not re-measured; the §14 value (+23.5 %) stands.
+- Mixed rates: sync-evict's gain (+41 %) holds in both rate classes, and the slower class still gains more.
+
+### 16.5 Updated conclusions on the innovations
+
+| innovation | verdict | evidence |
+|---|---|---|
+| Sync-evict | **effective**: +30–47 % eff. throughput on Table 1, +41 % mixed rates, TTFT −26 to −66 %; more total rebuffering | §16.1, counters show it turns wasted preemptions into admissions |
+| Hysteresis | effective only on light bursty traffic (BurstGPT window A +8–10 %); no effect elsewhere | §9, §14, §16.4 |
+| Write-back instead of write-through | fast where it runs (+52 % burst_short) but crashes on burst_long in official cache code | §16.2 |

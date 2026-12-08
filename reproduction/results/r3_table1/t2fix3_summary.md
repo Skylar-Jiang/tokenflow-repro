@@ -1,0 +1,7 @@
+| workload    | system           |   reps |   eff_tput |   eff_tput_sd |   eff_vs_ref_% |   mean_ttft_s |   ttft_vs_ref_% |   p99_ttft_s |   total_rebuffer_s |   req_with_stall_100ms |   duration_s | host         |
+|:------------|:-----------------|-------:|-----------:|--------------:|---------------:|--------------:|----------------:|-------------:|-------------------:|-----------------------:|-------------:|:-------------|
+| burst_long  | tf_fix           |      3 |        613 |         5.61  |            0   |         16.3  |             0   |        41    |           9.5e+03  |                   80   |        257   | wqd10nae09g4 |
+| burst_long  | tf_fix_nooffload |      3 |        321 |         1.35  |          -47.7 |         74    |           354   |       160    |           2.18e+03 |                   51   |        280   | wqd10nae09g4 |
+| burst_short | tf_fix           |      3 |        609 |         8.01  |            0   |          4.51 |             0   |        13.1  |         251        |                   47.7 |         56.7 | wqd10nae09g4 |
+| burst_short | tf_fix_nooffload |      3 |        336 |         0.367 |          -44.8 |         12.8  |           185   |        29    |          18.5      |                   32   |         57.2 | wqd10nae09g4 |
+| burst_short | tf_fix_wb        |      3 |        925 |        29.4   |           51.9 |          3.39 |           -24.8 |         8.23 |         233        |                   59   |         60.2 | wqd10nae09g4 |

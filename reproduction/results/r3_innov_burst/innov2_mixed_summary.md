@@ -1,0 +1,17 @@
+| workload        | system                    |   reps |   eff_tput |   eff_tput_sd |   mean_ttft_s |   p99_ttft_s |   total_rebuffer_s |   req_with_stall_100ms |   duration_s | host         |
+|:----------------|:--------------------------|-------:|-----------:|--------------:|--------------:|-------------:|-------------------:|-----------------------:|-------------:|:-------------|
+| burst_short     | tf_fix:mixed15x20         |      2 |        478 |         15.8  |         4.88  |        15.2  |              201   |                   36.5 |         56.9 | wqd10nba08g6 |
+| burst_short     | tf_fix:mixed15x20@15      |      2 |        163 |          6.87 |         5.24  |        14.2  |              113   |                   15.5 |         56.9 | wqd10nba08g6 |
+| burst_short     | tf_fix:mixed15x20@20      |      2 |        315 |          8.96 |         4.68  |        15.1  |               88.9 |                   21   |         56.9 | wqd10nba08g6 |
+| burst_short     | tf_fix_hs:mixed15x20      |      2 |        697 |         32.6  |         2.87  |         6.92 |              105   |                   47   |         57.8 | wqd10nba08g6 |
+| burst_short     | tf_fix_hs:mixed15x20@15   |      2 |        248 |         24.9  |         3.02  |         6.72 |               44.4 |                   19.5 |         57.8 | wqd10nba08g6 |
+| burst_short     | tf_fix_hs:mixed15x20@20   |      2 |        449 |          7.78 |         2.78  |         6.9  |               60.6 |                   27.5 |         57.8 | wqd10nba08g6 |
+| burst_short     | tf_fix_sync:mixed15x20    |      2 |        672 |          2.44 |         2.88  |         6.93 |              121   |                   51   |         56.8 | wqd10nba08g6 |
+| burst_short     | tf_fix_sync:mixed15x20@15 |      2 |        239 |         10.2  |         3.03  |         6.74 |               50.1 |                   20.5 |         56.8 | wqd10nba08g6 |
+| burst_short     | tf_fix_sync:mixed15x20@20 |      2 |        432 |         12.6  |         2.8   |         6.91 |               70.6 |                   30.5 |         56.8 | wqd10nba08g6 |
+| burst_winA_p180 | tf_fix                    |      2 |        170 |          1.94 |         0.672 |         1.45 |               21.9 |                   37.5 |        227   | wqd10nba08g6 |
+| burst_winA_p180 | tf_fix_hs                 |      2 |        184 |          1.28 |         0.609 |         1.39 |               18.4 |                   36   |        227   | wqd10nba08g6 |
+| burst_winA_p180 | tf_fix_sync               |      2 |        167 |          2.8  |         0.619 |         1.37 |               18.1 |                   37.5 |        225   | wqd10nba08g6 |
+| burst_winB_p180 | tf_fix                    |      2 |        450 |          2.53 |         2.08  |        10.1  |              218   |                  249   |        207   | wqd10nba08g6 |
+| burst_winB_p180 | tf_fix_hs                 |      2 |        453 |         11.2  |         1.23  |         5.44 |              202   |                  294   |        205   | wqd10nba08g6 |
+| burst_winB_p180 | tf_fix_sync               |      2 |        457 |          3.85 |         1.3   |         5.6  |              199   |                  279   |        206   | wqd10nba08g6 |

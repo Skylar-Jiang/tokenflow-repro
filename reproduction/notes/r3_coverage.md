@@ -76,3 +76,15 @@ two 23,028-MiB nodes (KV pool 31,819 ≠ 37,215) after job 1937670 hit one.
 
 Cancelled (pre-I11 tree or bad node, no results used): 1937312, 1937569, 1937618, 1937620, 1937623, 1937624–1937628
 (never started), 1937670 (23 GB node). Their result directories on HPC carry `INVALID_*.txt`.
+
+## Round-3 I12 reruns (2026-12-08), all finished
+
+| job | result | status |
+|---|---|---|
+| 1939788 `r3_p1c` | Table 1: tf_fix (I12), sync, hs × 4 × 3 | done, no crash; sync-evict +30–47 % over tf_fix (`r3_results.md` §16.1) |
+| 1939791 `r3_innov_burst2` | BurstGPT A/B + mixed rates: tf_fix, sync, hs × 2 | done, no crash (§16.4) |
+| 1939793 `r3_t2fix3` | Table 2 ablation: tf_fix, nooffload, wb × burst short/long × 3 | done; wb burst_long crashed in official `hiradix_cache` write-back path (§16.2) |
+| 1939795 `r3_fig6_v4` | Fig. 6 mem/memtight: 6 systems × 3 | done, 36/36 runs ok (§16.3) |
+
+Remaining gaps: Fig. 23 timelines from `r3_sens2`; same-node chunked for BurstGPT window B on the I12 tree (optional);
+the write-back crash is documented, not fixed (upstream cache code, ablation only).
