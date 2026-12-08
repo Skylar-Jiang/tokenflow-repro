@@ -393,8 +393,10 @@ Same node as the pre-I12 job 1937714, so the chunked baseline from that job is t
 
 - **I12 does not change plain tf_fix.** Same node, within −3 % to +1 %, except burst_short −9 %, where the new run has
   sd 25. The pre-I12 tf_fix and h05 results in §9 stand.
-- **Sync-evict (`SGLANG_TF_FIX_SYNC_EVICT=1`) is a real improvement.** It adds 30–47 % effective throughput over
-  tf_fix on all four workloads and cuts TTFT by 26–66 %.
+- **Sync-evict (`SGLANG_TF_FIX_SYNC_EVICT=1`) is a real improvement on three of four workloads.** Effective throughput
+  over tf_fix: burst_long **+2.9 %** (637 vs 619), burst_short +46.8 %, poisson2 +31.2 %, poisson4 +42.0 %. TTFT:
+  −35 %, −26 %, −42 %, −66 %. On burst_long (all requests at t = 0, long outputs) the gain is mostly TTFT, not
+  throughput. (Corrected 2026-12-08: an earlier version of this note said "+30–47 % on all four".)
 - Hysteresis adds nothing on top of sync-evict (hs ≈ sync on all four), as in §9.
 - Cost: total rebuffering rises again (poisson4 11,900 s vs 6,600 s for tf_fix). The number of stalled requests is
   unchanged.
@@ -482,6 +484,6 @@ compared only among the fix variants.
 
 | innovation | verdict | evidence |
 |---|---|---|
-| Sync-evict | **effective**: +30–47 % eff. throughput on Table 1, +41 % mixed rates, TTFT −26 to −66 %; more total rebuffering | §16.1, counters show it turns wasted preemptions into admissions |
+| Sync-evict | **effective on 3 of 4 Table 1 workloads**: +31 to +47 % eff. throughput (burst_long only +2.9 %), +41 % mixed rates, TTFT −26 to −66 %; more total rebuffering | §16.1, counters show it turns wasted preemptions into admissions |
 | Hysteresis | effective only on light bursty traffic (BurstGPT window A +8–10 %); no effect elsewhere | §9, §14, §16.4 |
 | Write-back instead of write-through | fast where it runs (+52 % burst_short) but crashes on burst_long in official cache code | §16.2 |

@@ -48,7 +48,8 @@ fig2)
   done
   ;;
 burst20)
-  export RAW_DIR=$REPRO_ROOT/results/r3_burst20; mkdir -p "$RAW_DIR/_servers"
+  # B20_DIR: separate result directory for a new matched set (round-3 fix runs: r3_burst20fix)
+  export RAW_DIR=$REPRO_ROOT/results/${B20_DIR:-r3_burst20}; mkdir -p "$RAW_DIR/_servers"
   F=$BURST_FIXTURES/winB_20m.jsonl
   if [[ ! -f $F ]]; then
     ( cd "$BURST_FIXTURES" && HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$ENV_PREFIX/bin/python" -I \
@@ -90,10 +91,12 @@ burstfix)
   : "${TFFIX_SRC:?set TFFIX_SRC}"; ls "$TFFIX_SRC/sglang/srt/tokenflow_fix.py" || exit 6
   export RAW_DIR=$REPRO_ROOT/results/${BF_DIR:-r3_burstfix} RUN_PREFIX=""; mkdir -p "$RAW_DIR/_servers"
   [[ -n "${BF_REPS:-}" ]] && BF_REPS=${BF_REPS//,/ }   # comma-separated in the submission
+  BF_WINDOWS=${BF_WINDOWS:-winA_p180,winB_p180}
   for s in ${BF_SYSTEMS//,/ }; do
-    bash "$R/scripts/burstgpt_block.sh" "$s" "winA_p180 winB_p180" "${BF_REPS:-0 1 2}" 1 ""
+    bash "$R/scripts/burstgpt_block.sh" "$s" "${BF_WINDOWS//,/ }" "${BF_REPS:-0 1 2}" 1 ""
   done
-  for s in ${BF_SYSTEMS//,/ }; do
+  # BF_WINDOWS: comma-separated fixture names; BF_MIXED=0 skips the Fig. 19 mixed-rate burst
+  [[ ${BF_MIXED:-1} == 0 ]] || for s in ${BF_SYSTEMS//,/ }; do
     ( export CLIENT=trace MIXED_SPEEDS="15:0.4,20:0.6"; run_block "$s" "mixed15x20" "burst_short" "${BF_REPS:-0 1 2}" )
   done
   ;;
