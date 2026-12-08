@@ -42,6 +42,9 @@ def _tf_env_on(name: str, default: bool) -> bool:
 #      evictable_host_leaves and evict_host() fails with "parent does not have child key".
 #  (b) evict(), write-back branch: if the host has no room even after evict_host(), drop the node (as write-through
 #      does for a node without backup) instead of queueing it for a write-back that never happened.
+#  (c) evict_host(): a host leaf that is no longer attached to its parent (stale entry of evictable_host_leaves; (a)
+#      removes one source of these, job 1944409 showed there is another) is skipped without freeing its host slots
+#      again, instead of failing the "parent does not have child key" assertion. Counted and logged.
 _TF_FIX_WB_SAFE = _tf_env_on("SGLANG_TF_FIX_WB_SAFE", _tf_env_on("SGLANG_TF_FIX", False))
 from sglang.srt.mem_cache.memory_pool import (
     MHATokenToKVPool,
@@ -1000,12 +1003,24 @@ class HiRadixCache(RadixCache):
             if x.host_ref_counter > 0:
                 continue
 
+            key = self.get_child_key_fn(x.key)
+            if _TF_FIX_WB_SAFE and x.parent.children.get(key) is not x:
+                # I13 (c): stale entry of evictable_host_leaves -- the node is no longer in the tree (already removed
+                # or replaced). Freeing its host slots again could double-free them; drop the entry instead (at worst
+                # a few host slots stay allocated). Counted so the frequency is visible in the server log.
+                self.evictable_host_leaves.discard(x)
+                self.tf_stale_host_leaves = getattr(self, "tf_stale_host_leaves", 0) + 1
+                logger.warning(
+                    "[TF_FIX] evict_host: skip detached host leaf node %d (key %s, total %d)",
+                    x.id, key, self.tf_stale_host_leaves,
+                )
+                continue
+
             # Block deleted entirely (GPU already evicted, now CPU freed) --
             # emit BlockRemoved so the router removes this block from its index.
             self._record_remove_event(x)
             num_evicted += self.cache_controller.evict_host(x.host_value)
 
-            key = self.get_child_key_fn(x.key)
             v = x.parent.children.pop(key, None)
             assert v == x, f"parent does not have child key, {key}"
             if x in self.evictable_host_leaves:

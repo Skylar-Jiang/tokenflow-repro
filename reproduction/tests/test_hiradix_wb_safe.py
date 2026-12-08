@@ -184,3 +184,30 @@ def test_wb_safe_does_not_change_write_through():
         c.evictable_leaves.add(D)
         assert c.evict(SimpleNamespace(num_tokens=2)) == 2
         assert D.evicted and c.root_node.children[5] is L and ctrl.host_freed == []
+
+
+def stale_leaf(wb_safe):
+    """A node that left the tree but is still listed in evictable_host_leaves (the state behind both crashes)."""
+    ctrl = Controller()
+    c = make_cache(wb_safe, ctrl)
+    c.logger_msgs = []
+    X = Node([7, 8], parent=c.root_node, host_value=[40, 41])
+    del c.root_node.children[7]                            # detached by some other path, host slots already freed
+    Y = Node([9], parent=c.root_node, host_value=[50])    # a proper host leaf
+    c.evictable_host_leaves.update({X, Y})
+    return c, ctrl, X, Y
+
+
+def test_official_evict_host_asserts_on_stale_leaf():
+    c, ctrl, X, Y = stale_leaf(False)
+    with pytest.raises(AssertionError, match="parent does not have child key"):
+        c.evict_host(10)
+
+
+def test_wb_safe_evict_host_skips_stale_leaf_without_freeing_it():
+    c, ctrl, X, Y = stale_leaf(True)
+    c.evict_host(10)
+    freed = [v.tolist() for v in ctrl.host_freed]
+    assert [40, 41] not in freed                          # no double free of the stale node's host slots
+    assert [50] in freed and 9 not in c.root_node.children  # the proper leaf is still evicted
+    assert X not in c.evictable_host_leaves and c.tf_stale_host_leaves == 1
