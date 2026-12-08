@@ -632,3 +632,27 @@ was built for. The §5 statement is corrected accordingly: the switch was untest
 - Write-back with I13 completes the memtight run without the `evict_host` assertion. It shows four times more
   load–evict overlap than write-through, because its write-backs happen at eviction time, which is also when
   preempted requests are loaded back.
+
+## 20. BurstGPT window B, same node — job 1944400 (`r3_winb_same`, node wqd10nba07g7, tree `tffix_70176e29d`, 3 reps, 37.2 min)
+
+Identical fixture (`winB_p180`, original timing, 448 requests), configuration and node for all three systems.
+`results/r3_winb_same/winb_summary.md`; QoS: `results/r3_qos/winb_same`.
+
+| system | eff tok/s (sd) | vs chunked | TTFT mean / P99 | total rebuffer | requests with a stall > 100 ms | QoS (λ = μ = r) |
+|---|---|---|---|---|---|---|
+| SGLang-chunked | 297.7 (1.4) | – | 3.35 / 14.8 s | 173 s | 202 | 136 |
+| Fixed TokenFlow | 404.3 (5.7) | **+35.8 %** | 1.87 / 7.2 s | 193 s | 253 | 304 |
+| Fixed TokenFlow + sync-evict | 459.9 (4.9) | **+54.5 %** | 1.25 / 5.8 s | 225 s | 302 | 384 |
+
+- Window B needs no cross-node caveat any more. On one node, the fix gains +35.8 % and sync-evict +54.5 %, TTFT falls
+  by 44 % and 63 %, and sync-evict has the best QoS at 85 % of the 48 weight-grid points.
+- **Cross-node variance is specific to the fix.** SGLang-chunked gives 295.7–297.7 tok/s on every node used
+  (wqd10naf05g3, wqd10naf05g7, wqd10nba07g7). Fixed TokenFlow on window B gave 365 (wqd10naf05g3, pre-I12),
+  450 (wqd10nba08g6) and 404 (here), with sd ≤ 6 within each node.
+  - The fix's preemption decisions depend on timing (buffer estimates, I/O completion), so small speed differences
+    between cards change the schedule.
+  - Only same-node comparisons are used for claims. This is why every round-3 table names its node.
+- Rebuffering is again the price: +12 % (fix) and +30 % (sync) total stall time, and more stalled requests.
+- Reliability: 1 of 1,344 sync-evict requests failed with a client-side `ServerDisconnectedError` (rep 0). The server
+  log has no error, the server stayed up, and reps 1–2 were clean. It is recorded as a transient client failure, not
+  removed.
