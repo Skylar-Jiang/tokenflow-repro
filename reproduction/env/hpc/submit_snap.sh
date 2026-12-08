@@ -11,6 +11,9 @@ STAMP=$(date -u +%Y%m%dT%H%M%SZ); SNAP=snaps/${DESC}_$STAMP
 commit=${SNAP_COMMIT:?set SNAP_COMMIT}
 tmp=$(mktemp -d); mkdir -p "$tmp/$SNAP"
 tar -C "$LOCAL" --exclude='reproduction/results' --exclude='__pycache__' -cf - reproduction | tar -C "$tmp/$SNAP" -xf -
+# shell scripts and configs with CRLF line endings fail under bash on the cluster: refuse to submit
+crlf=$(grep -rlI $'\r' "$tmp/$SNAP/reproduction" --include='*.sh' --include='*.env' --include='*.sbatch' || true)
+[[ -z $crlf ]] || { echo "CRLF line endings in: $crlf" >&2; rm -rf "$tmp"; exit 4; }
 echo "$commit" > "$tmp/$SNAP/REPRO_SRC_COMMIT"
 tar -C "$tmp" -czf "$tmp/snap.tgz" "$SNAP"
 papp_cloud scp "$tmp/snap.tgz" scxn595@bscc-n56r5:$P/snap_upload.tgz >/dev/null

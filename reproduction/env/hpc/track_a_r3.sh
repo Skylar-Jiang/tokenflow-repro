@@ -142,7 +142,14 @@ prof)
           --output "$D/stats" "$D/prof.sqlite" >/dev/null 2>&1
       rm -f "$D/prof.sqlite"; gzip -f "$D/server/server.log"; ls -la "$D"; touch "$D/DONE" )
   }
-  if [[ ${PROF_SET:-all} == fix ]]; then
+  if [[ ${PROF_SET:-all} == overlap ]]; then
+    # round-3 load-evict overlap check (tree with SGLANG_TF_FIX_SERIAL_KV_IO): memtight has both H2D resume loads and
+    # D2H write-backs; the serialised variant must show zero load/write kernel overlap
+    : "${TFFIX_SRC:?set TFFIX_SRC}"
+    prof_run tffix3_tight        tf_fix          fig6tight
+    prof_run tffix3_serial_tight tf_fix_serialio fig6tight
+    prof_run tffix3_wb_tight     tf_fix_wb       fig6tight
+  elif [[ ${PROF_SET:-all} == fix ]]; then
     # round-3 re-profile with the corrected fix tree: preemption on the memory path -> host->GPU loads on resume
     : "${TFFIX_SRC:?set TFFIX_SRC}"
     prof_run tffix2_tight      tf_fix      fig6tight

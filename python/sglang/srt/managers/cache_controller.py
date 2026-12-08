@@ -45,6 +45,14 @@ from sglang.srt.utils import get_device_module
 
 logger = logging.getLogger(__name__)
 
+# Fixed TokenFlow Table 2 ablation "w/o load-evict overlap" (round 3; notes/r3_results.md section 17). Off by default,
+# independent switch SGLANG_TF_FIX_SERIAL_KV_IO. When on, a host->device load (load_stream) waits on the GPU for the
+# last device->host write (write_stream) and vice versa, so the two copy directions never run at the same time.
+# Overlap of copies with compute kernels is unchanged. Same semantics as Track B's SGLANG_REPRO_SERIAL_KV_IO.
+import os as _os
+
+_TF_SERIAL_KV_IO = _os.environ.get("SGLANG_TF_FIX_SERIAL_KV_IO", "0").strip().lower() in ("1", "true", "yes", "on")
+
 device_module = get_device_module()
 
 
@@ -318,6 +326,8 @@ class HiCacheController:
 
         self.write_stream = device_module.Stream()
         self.load_stream = device_module.Stream()
+        self._tf_last_write_done = None  # SGLANG_TF_FIX_SERIAL_KV_IO fences
+        self._tf_last_load_done = None
 
         # Workload snapshot states (Stage 05): keep lightweight metadata for
         # queue depth/backlog and short-window throughput estimation.
@@ -704,10 +714,14 @@ class HiCacheController:
         start_event.record()
         with device_module.stream(self.write_stream):
             start_event.wait(self.write_stream)
+            if _TF_SERIAL_KV_IO and self._tf_last_load_done is not None:
+                self._tf_last_load_done.wait(self.write_stream)
             self.mem_pool_host.backup_from_device_all_layer(
                 self.mem_pool_device, host_indices, device_indices, self.io_backend
             )
             finish_event.record()
+            if _TF_SERIAL_KV_IO:
+                self._tf_last_write_done = finish_event
             # NOTE: We must save the host indices and device indices here,
             # this is because we need to guarantee that these tensors are
             # still alive when the write stream is executing.
@@ -772,6 +786,8 @@ class HiCacheController:
 
         with device_module.stream(self.load_stream):
             producer_event.start_event.wait(self.load_stream)
+            if _TF_SERIAL_KV_IO and self._tf_last_write_done is not None:
+                self._tf_last_write_done.wait(self.load_stream)
             for i in range(self.layer_num):
                 self.mem_pool_host.load_to_device_per_layer(
                     self.mem_pool_device,
@@ -781,6 +797,9 @@ class HiCacheController:
                     self.io_backend,
                 )
                 producer_event.complete(i)
+            if _TF_SERIAL_KV_IO:
+                self._tf_last_load_done = device_module.Event()
+                self._tf_last_load_done.record(self.load_stream)
             # NOTE: We must save the host indices and device indices here,
             # this is because we need to guarantee that these tensors are
             # still alive when the load stream is executing.

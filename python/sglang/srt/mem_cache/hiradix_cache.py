@@ -27,6 +27,22 @@ from sglang.srt.mem_cache.base_prefix_cache import (
     MatchResult,
 )
 from sglang.srt import repro_trace as _repro_trace
+
+
+def _tf_env_on(name: str, default: bool) -> bool:
+    v = os.environ.get(name)
+    return default if v is None else v.strip().lower() in ("1", "true", "yes", "on")
+
+
+# Fixed TokenFlow I13 (round 3, write-back safety; notes/tf_fix_design.md section 7). Off in the official system,
+# on by default when SGLANG_TF_FIX=1, independent switch SGLANG_TF_FIX_WB_SAFE.
+#  (a) load_back: the host nodes about to be loaded are protected (host_ref_counter) while load_back evicts device
+#      memory. With write_policy=write_back, evict() writes victims to host and may call evict_host(), which could
+#      otherwise free exactly those host nodes; the freed node keeps its parent pointer, is later re-added to
+#      evictable_host_leaves and evict_host() fails with "parent does not have child key".
+#  (b) evict(), write-back branch: if the host has no room even after evict_host(), drop the node (as write-through
+#      does for a node without backup) instead of queueing it for a write-back that never happened.
+_TF_FIX_WB_SAFE = _tf_env_on("SGLANG_TF_FIX_WB_SAFE", _tf_env_on("SGLANG_TF_FIX", False))
 from sglang.srt.mem_cache.memory_pool import (
     MHATokenToKVPool,
     MLATokenToKVPool,
@@ -906,8 +922,12 @@ class HiRadixCache(RadixCache):
             if not x.backuped:
                 if self.cache_controller.write_policy == "write_back":
                     # write to host if the node is not backuped
-                    num_evicted += self.write_backup(x, write_back=True)
-                    write_back_nodes.append(x)
+                    written = self.write_backup(x, write_back=True)
+                    if _TF_FIX_WB_SAFE and written == 0:
+                        num_evicted += self._evict_regular(x)  # host full: drop, as write-through would
+                    else:
+                        num_evicted += written
+                        write_back_nodes.append(x)
                 else:
                     num_evicted += self._evict_regular(x)
             else:
@@ -1029,7 +1049,15 @@ class HiRadixCache(RadixCache):
             host_indices=host_indices, node_id=last_hit_node.id
         )
         if device_indices is None:
-            self.evict(EvictParams(num_tokens=len(host_indices)))
+            if _TF_FIX_WB_SAFE:
+                for n in nodes_to_load:
+                    n.protect_host()
+            try:
+                self.evict(EvictParams(num_tokens=len(host_indices)))
+            finally:
+                if _TF_FIX_WB_SAFE:
+                    for n in nodes_to_load:
+                        n.release_host()
             device_indices = self.cache_controller.load(
                 host_indices=host_indices, node_id=last_hit_node.id
             )
