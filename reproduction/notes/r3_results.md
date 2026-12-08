@@ -617,3 +617,18 @@ was built for. The §5 statement is corrected accordingly: the switch was untest
   waits for it; and the load fence is recorded after all layers.
 - GPU validation: job 1944396 (`PROF_SET=overlap`, tree `tffix_70176e29d`) profiles tf_fix, tf_fix_serialio and
   tf_fix_wb on memtight. The serialised run must show zero stream-29/33 overlap. Result in §17.4.
+
+### 17.4 GPU validation of the switch — job 1944396 (node wqd10nba06g2, tree `tffix_70176e29d`, memtight harness, 13.6 min)
+
+| profile | window | D2H copy kernels (stream 29) | H2D load kernels (stream 33) | **H2D ∩ D2H** | copy ∩ compute (D2H / H2D) | requests ok | crash |
+|---|---|---|---|---|---|---|---|
+| tffix3_tight (tf_fix) | 30.3 s | 96, 718 ms | 608 (19 loads), 205 ms | **10.5 ms** | 99.9 % / 92.9 % | 16/16 | no |
+| tffix3_serial_tight (tf_fix_serialio) | 30.4 s | 97, 721 ms | 608 (19 loads), 190 ms | **0.0 ms** | 99.7 % / 92.4 % | 16/16 | no |
+| tffix3_wb_tight (tf_fix_wb, I13) | 30.7 s | 57, 694 ms | 768 (24 loads), 302 ms | 41.0 ms | 66.8 % / 81.1 % | 16/16 | no |
+
+- `SGLANG_TF_FIX_SERIAL_KV_IO=1` removes the load–evict overlap completely (10.5 → 0.0 ms of GPU time) and keeps
+  copy–compute overlap unchanged. The switch has the intended semantics, so the Table 2 "w/o overlap" row (job 1944409)
+  measures what it claims.
+- Write-back with I13 completes the memtight run without the `evict_host` assertion. It shows four times more
+  load–evict overlap than write-through, because its write-backs happen at eviction time, which is also when
+  preempted requests are loaded back.
