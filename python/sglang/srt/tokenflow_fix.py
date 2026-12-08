@@ -504,6 +504,11 @@ def create(scheduler) -> Optional[FixPolicy]:
 def preempt(policy: FixPolicy, adder, req, server_args, memory_path: bool) -> bool:
     """Buffer-aware replacement of PrefillAdder.preempt_to_schedule (count path) and the new NO_TOKEN path."""
     from sglang.srt.managers.schedule_policy import CLIP_MAX_NEW_TOKENS
+    if any(r is req for r in adder.can_run_list):
+        # I12: already admitted in this pass (add_one_req returns NO_TOKEN after admitting when the budget runs out);
+        # preempting for it again would admit it twice (duplicate in the batch, double release, lock leak)
+        policy.counters["preempt_skip_admitted"] += 1
+        return False
     need = (req.extend_input_len + min(max(req.sampling_params.max_new_tokens - len(req.output_ids), 0),
                                        CLIP_MAX_NEW_TOKENS) - adder.rem_total_tokens + 1)
     running = [r for r in adder.running_batch.reqs if r not in adder.preempt_list and not r.finished()]

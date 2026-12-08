@@ -2752,6 +2752,7 @@ class Scheduler(
                 )
 
             req.init_next_round_input(self.tree_cache)
+            n_admitted_before = len(adder.can_run_list)
             res = adder.add_one_req(
                 req,
                 has_chunked_req=(self.chunked_req is not None),
@@ -2759,6 +2760,9 @@ class Scheduler(
             )
             if (
                 res == AddReqResult.NO_TOKEN
+                # [Track A round 3, I12] add_one_req admits the request and then reports NO_TOKEN when the budget is
+                # exhausted (budget_state); only a request that was NOT admitted may trigger memory-path preemption
+                and len(adder.can_run_list) == n_admitted_before
                 and self._tf is not None
                 and self._tf.cfg.mem_preempt
                 and _tf_fix.preempt(self._tf, adder, req, self.server_args, memory_path=True)

@@ -358,7 +358,7 @@ def test_preempt_locks_waiting_prefix_while_victims_are_released(m, monkeypatch)
             self.reqs = [self.reqs[i] for i in keep_indices]
 
     adder = SimpleNamespace(rem_total_tokens=0, rem_total_token_offset=0, new_token_ratio=0.5, preempt_list=[],
-                            running_batch=Batch(reqs), tree_cache=TC(),
+                            running_batch=Batch(reqs), tree_cache=TC(), can_run_list=[],
                             _get_running_request_total_token_offset=lambda r: 100)
     assert m.preempt(p, adder, inc, None, memory_path=True)
     assert TC.log and all(lk == 1 for _, lk in TC.log)        # locked during every release
@@ -376,3 +376,19 @@ def test_preempt_locks_waiting_prefix_while_victims_are_released(m, monkeypatch)
         assert m.lock_prefix(TC(), inc) is None
     finally:
         m.CFG.lock_prefix = True
+
+
+def test_preempt_refuses_a_request_already_admitted_in_this_pass(m, monkeypatch):
+    """I12: add_one_req can admit a request and still return NO_TOKEN (budget exhausted); no preemption for it."""
+    monkeypatch.setitem(sys.modules, "sglang.srt.managers.schedule_policy", SimpleNamespace(CLIP_MAX_NEW_TOKENS=4096))
+    clk = Clock()
+    p, reqs, inc = setup_running(m, clk, [10, 400, 200, 30])
+    inc.extend_input_len = 512
+    released = []
+    batch = SimpleNamespace(reqs=list(reqs), release_req=lambda *a, **k: released.append(a[0]),
+                            filter_batch=lambda keep_indices: None)
+    adder = SimpleNamespace(rem_total_tokens=0, rem_total_token_offset=0, new_token_ratio=0.5, preempt_list=[],
+                            running_batch=batch, tree_cache=SimpleNamespace(), can_run_list=[inc])
+    assert m.preempt(p, adder, inc, None, memory_path=True) is False
+    assert released == [] and adder.preempt_list == []
+    assert p.counters["preempt_skip_admitted"] == 1

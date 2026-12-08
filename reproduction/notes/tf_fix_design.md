@@ -102,3 +102,22 @@ reported; parameters are chosen once from calibration runs and then frozen for f
   `test_preempt_locks_waiting_prefix_while_victims_are_released`). The count path is unaffected (the scheduler
   re-matches the prefix after it). All Fixed TokenFlow results from earlier trees are kept but labelled "pre-I11";
   the formal Fixed TokenFlow results are rerun on the corrected tree.
+
+- **I12 — duplicate admission on the memory path (the real cause of the aborts; I11 was a wrong diagnosis).**
+  Jobs 1937671, 1937691, 1937695, 1937714 on `tffix_75c994771` still aborted: `memory leak detected` at idle and
+  `AssertionError: Only MambaRadixCache allow freeing before alloc` in `release_req` of a victim. Evidence: the
+  server log of the no-offload abort shows `#new-seq: 2, #new-token: 2, #cached-token: 2492` = the same request
+  (prefix 1,246) admitted twice in one prefill batch, and the KV of such a request grew at ~2× the decode rate
+  until its next preemption released it twice. Cause: `PrefillAdder.add_one_req` appends the request and then
+  returns `budget_state()`, which is `NO_TOKEN` when the token budget is used up after this admission. The
+  memory-path hook treated that `NO_TOKEN` as "not admitted", preempted victims and called `add_one_req` again,
+  which admitted the request a second time. Fix: preempt on the memory path only if the request was not appended
+  (`len(can_run_list)` unchanged, scheduler) and refuse in `tokenflow_fix.preempt` if it is already in
+  `can_run_list` (counter `preempt_skip_admitted`, test `test_preempt_refuses_a_request_already_admitted_in_this_pass`).
+  The I11 prefix lock is kept (harmless, avoids evicting the prefix that the retry is about to reuse) but it did
+  not cause the aborts.
+  Impact check on earlier data: a duplicated request always aborted the server within ~1 s (KV-growth check over
+  all fix traces: rates ≈ 2× the median occur only right before an abort). Servers without an abort (tf_fix,
+  h05, μ/Δt sweep, rates, memtight tf_fix) have `mem_retry_OTHER` = 0. At most ~10 % of their victims were
+  re-queued in a pass that admitted something, which is the upper bound for needless preemptions. These results
+  are kept, labelled pre-I12, and checked against a same-node tf_fix reference rerun on the I12 tree.
