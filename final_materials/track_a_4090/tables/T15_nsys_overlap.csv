@@ -1,0 +1,12 @@
+profile,window_s,compute_busy_s,d2h_kernel_n,d2h_kernel_busy_s,d2h_overlap_compute,h2d_kernel_n,h2d_kernel_busy_s,h2d_overlap_compute,load_evict_overlap_ms
+tffix2_sync_tight,29.89,29.51,108,0.1347,0.9409,736,0.2387,0.896,11.81
+tffix2_tight,37.29,36.97,92,0.2968,0.9956,512,0.1637,0.8874,8.864
+tffix3_serial_tight,30.35,30,97,0.7215,0.9972,608,0.1905,0.924,0
+tffix3_tight,30.28,29.94,96,0.718,0.999,608,0.2052,0.9293,10.47
+tffix3_wb_tight,30.69,30.07,57,0.6937,0.6683,768,0.3019,0.8113,40.98
+t2_full,90.03,22.69,86,0.1966,0.9892,,,,
+t2_serialio,90.04,26.03,88,0.2023,0.9894,,,,
+t2_writeback,90.02,28.64,13,0.02946,0.6957,,,,
+tf_sync_wb,90,27.78,100,0.2478,0.9881,,,,
+tf_sync_wt,90.02,28.07,100,0.2485,0.9898,,,,
+tffix_tight,13.06,13.02,32,0.06098,0.9967,,,,

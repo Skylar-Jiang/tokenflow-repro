@@ -1,0 +1,7 @@
+system,output_speed,requests,ttft_mean,ttft_p99,rebuffer_s_mean,gen_rate_tps_mean
+sglang_chunked,15,66,14.13,30,0.3081,40.79
+sglang_chunked,20,114,15.52,48.38,0.5547,39.59
+tokenflow,15,66,12.9,30.31,0.4023,38.84
+tokenflow,20,114,13.16,30.54,0.7807,36.62
+tokenflow_trackb,15,66,11.9,30.11,0.3515,38.49
+tokenflow_trackb,20,114,13.33,30.6,0.6564,37.53

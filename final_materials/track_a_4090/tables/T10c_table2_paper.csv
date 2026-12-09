@@ -1,0 +1,5 @@
+variant,paper_completion_s,paper_completion_vs_full_%
+full,66,0
+w/o offload,127.3,92.85
+w/o write-through,82.76,25.39
+w/o load-evict overlap,74.43,12.77

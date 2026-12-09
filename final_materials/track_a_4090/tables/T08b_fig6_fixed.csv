@@ -1,0 +1,20 @@
+source,cap,system,reps,early_ttft_mean,late_ttft_mean,late_ttft_max,early_stall_s,late_stall_s,makespan_s,preempt,retract,d2h_tokens,h2d_tokens,n_victims,victims_resumed_in_time
+"r3_fig6_v2 (job 1937411, tree tffix_ac892eaf5, pre-I11)",count,sglang,3,0.2912,10.59,10.7,0.6842,0.7179,29.79,0,0,0,0,0,0
+"r3_fig6_v2 (job 1937411, tree tffix_ac892eaf5, pre-I11)",count,priority,3,0.2923,10.59,10.7,0.6807,0.717,29.79,0,0,0,0,0,0
+"r3_fig6_v2 (job 1937411, tree tffix_ac892eaf5, pre-I11)",count,tf,3,0.4357,10.81,10.92,0.7587,0.8105,30.02,0,0,2.099e+04,0,0,0
+"r3_fig6_v2 (job 1937411, tree tffix_ac892eaf5, pre-I11)",count,tf_diag,3,0.3005,0.8328,0.9445,0.7712,0.7954,30.04,8,0,2.099e+04,0,8,8
+"r3_fig6_v2 (job 1937411, tree tffix_ac892eaf5, pre-I11)",count,tf_fix,3,0.303,0.7649,1.269,0.7836,0,30.44,8.667,0,2.099e+04,0,8.667,8.667
+"r3_fig6_v2 (job 1937411, tree tffix_ac892eaf5, pre-I11)",count,tf_fix_nomem,3,0.3048,0.9993,1.58,0.7789,0,30.76,9.333,0,2.099e+04,0,9.333,9.333
+"r3_fig6_v2 (job 1937411, tree tffix_ac892eaf5, pre-I11)",count,tf_fix_noinsert,3,0.3028,1.002,1.583,0.787,0,30.86,9.333,0,2.099e+04,0,9.333,9.333
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",mem,sglang,3,0.2915,0.311,0.4084,0.6524,0.6393,25.75,0,5,0,0,5,5
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",mem,tf_fix,3,0.2993,0.3164,0.4193,0.7463,0.7264,27.19,1.333,2.333,2.099e+04,4439,4,4
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",mem,tf_fix_noinsert,3,0.2998,0.3232,0.4204,0.7462,0.6857,27.19,0.6667,2.333,2.099e+04,3246,3.333,3.333
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",mem,tf_fix_nooff,3,0.2914,0.3287,0.4153,0.6619,0.5718,27.24,2,2.333,0,0,4.667,4.667
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",mem,tf_fix_sync,3,0.2976,0.3262,0.4239,0.7437,0.6417,27.18,0.6667,2.333,2.099e+04,3449,3.333,3.333
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",mem,tf_fix_wb,3,0.2932,0.3291,0.4157,0.6571,0.5698,26.94,2,2.333,9434,3960,4.667,4.667
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",memtight,sglang,3,3,10.31,10.56,0.7964,1.809,43.14,0,1,0,0,1,1
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",memtight,tf_fix,3,0.3112,1.408,3.198,1.023,0.05712,32.72,11.67,1.667,2.099e+04,1.804e+04,14,13.33
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",memtight,tf_fix_noinsert,3,0.3315,0.4227,0.9072,0.7637,0.4501,31.35,18.33,0.6667,2.099e+04,2.444e+04,22.33,22
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",memtight,tf_fix_nooff,3,0.3066,8.845,10.66,0.9206,1.574,30.59,1,2,0,0,3,2.333
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",memtight,tf_fix_sync,3,0.3338,0.4333,0.9276,0.755,0.4527,31.04,15.33,1,2.099e+04,2.252e+04,19,18.67
+"r3_fig6_v4 (job 1939795, tree tffix_a6891546a, I12)",memtight,tf_fix_wb,3,0.3456,0.5022,1.177,0.4218,0.2212,29.38,22,0,2.014e+04,3.741e+04,27,27

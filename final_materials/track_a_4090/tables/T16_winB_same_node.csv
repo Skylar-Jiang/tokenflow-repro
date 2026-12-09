@@ -1,0 +1,4 @@
+workload,system,reps,eff_tput,raw_tput,mean_ttft_s,p99_ttft_s,total_rebuffer_s,req_with_stall_100ms,duration_s,eff_tput_sd,raw_tput_sd,mean_ttft_s_sd,p99_ttft_s_sd,total_rebuffer_s_sd,req_with_stall_100ms_sd,duration_s_sd,eff_vs_chunked_%,ttft_vs_chunked_%,p99_vs_chunked_%,rebuffer_vs_chunked_%
+burst_winB_p180,sglang_chunked,3,297.7,825.9,3.352,14.76,172.6,202.3,207.2,1.409,1.837,0.04588,0.006439,7.339,7.572,0.4613,0,0,0,0
+burst_winB_p180,tf_fix,3,404.3,830.2,1.869,7.169,193.2,252.7,206.1,5.701,1.045,0.01686,0.2269,5.968,5.508,0.2596,35.79,-44.23,-51.44,11.9
+burst_winB_p180,tf_fix_sync,3,459.8,829.7,1.245,5.808,224.9,302.3,206,4.934,2.77,0.02959,1.306,13.08,15.95,0.544,54.45,-62.84,-60.66,30.25

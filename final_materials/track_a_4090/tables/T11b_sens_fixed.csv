@@ -1,0 +1,13 @@
+workload,system,reps,eff_tput,raw_tput,mean_ttft_s,p99_ttft_s,total_rebuffer_s,duration_s,eff_tput_sd,raw_tput_sd,mean_ttft_s_sd,p99_ttft_s_sd,total_rebuffer_s_sd,duration_s_sd,eff_vs_default_%,ttft_vs_default_%,note
+burst_long,tf_fix,2,617.2,662.3,15.37,40.49,9280,252.8,3.668,1.542,0.1042,1.496,39.31,0.5885,0,0,"default: mu=2 (official server default), dt=1 s"
+burst_long,tf_fix:cons05,2,618.7,659.8,15.89,39.58,9337,253.8,7.236,0.6842,0.8003,2.114,87.72,0.2632,0.2436,3.429,mu=0.5
+burst_long,tf_fix:cons2,2,625.2,655,16.11,40.7,9485,255.6,3.912,0.5039,0.4006,1.424,140.1,0.1967,1.296,4.824,explicit mu=2 = same config as default (duplicate -> noise estimate)
+burst_long,tf_fix:cons4,2,594.9,663.1,19.55,49.68,8813,252.5,3.776,1.252,0.231,0.7447,12.78,0.4768,-3.607,27.22,mu=4
+burst_long,tf_fix:dt025,2,597.1,597.1,6.717,14.05,1.193e+04,280.4,0.4745,0.4745,0.03387,0.01684,13.73,0.2229,-3.249,-56.29,dt=0.25 s
+burst_long,tf_fix:dt4,2,355.6,680.1,55.88,131.8,5329,246.2,0.02861,0.08893,0.0005299,0.01885,1.946,0.0322,-42.37,263.6,dt=4 s
+burst_short,tf_fix,2,613.4,1109,4.487,13.36,243.7,56.13,1.199,8.372,0.002475,0.02047,1.001,0.4237,0,0,"default: mu=2 (official server default), dt=1 s"
+burst_short,tf_fix:cons05,2,598.8,1102,4.726,14.79,233.9,56.5,19.26,2.119,0.2114,1.679,23.54,0.1087,-2.383,5.338,mu=0.5
+burst_short,tf_fix:cons2,2,627.9,1098,4.556,13.13,254.8,56.68,27.44,12.26,0.06572,1.025,19.74,0.6328,2.356,1.539,explicit mu=2 = same config as default (duplicate -> noise estimate)
+burst_short,tf_fix:cons4,2,580.6,1121,5.322,16.52,191,55.52,3.714,0.46,0.005352,0.006875,29.1,0.02278,-5.354,18.62,mu=4
+burst_short,tf_fix:dt025,2,979,1050,2.469,5.711,175.4,59.28,7.7,0.5817,0.01188,0.009288,5.289,0.03283,59.6,-44.98,dt=0.25 s
+burst_short,tf_fix:dt4,2,366.9,1097,11.49,28.42,35.25,56.77,1.032,3.706,0.05027,0.1193,0.1414,0.1919,-40.18,156.1,dt=4 s

@@ -1,0 +1,7 @@
+variant,workload,job,host,reps,full_eff,full_eff_sd,var_eff,var_eff_sd,eff_vs_full_pct,full_completion_s,var_completion_s,completion_vs_full_pct,full_mean_ttft,var_mean_ttft,ttft_vs_full_pct
+w/o offload,burst_short,t2fix3,wqd10nae09g4,3,609.1,8.014,336.2,0.3666,-44.8,56.75,57.22,0.8331,4.511,12.85,184.8
+w/o offload,burst_long,t2fix3,wqd10nae09g4,3,613,5.605,320.5,1.346,-47.71,256.5,279.6,9.007,16.29,73.95,354
+w/o load-evict overlap,burst_short,t2fix4,wqd10nba06g2,3,602.1,22.54,590.2,32.5,-1.98,58.53,55.6,-5.005,4.97,4.625,-6.942
+w/o load-evict overlap,burst_long,t2fix4,wqd10nba06g2,3,600.6,3.772,618.3,4.222,2.942,261,252,-3.433,19.81,15.38,-22.33
+write-back (w/o write-through),burst_short,t2fix4,wqd10nba06g2,3,602.1,22.54,900.8,31.49,49.62,58.53,60.12,2.731,4.97,3.302,-33.56
+write-back (w/o write-through),burst_long,t2wb5,wqd10nba06g2,3,615.5,1.791,640.1,0.6755,3.988,253.6,260.9,2.886,15.15,9.572,-36.83

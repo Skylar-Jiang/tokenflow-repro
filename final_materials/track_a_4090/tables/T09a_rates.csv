@@ -1,0 +1,13 @@
+set,rate,system,eff,eff_sd,mean_ttft,reps,gain_%
+official (lab),20,sglang,256.7,0.04725,,,0
+official (lab),20,tokenflow,338.7,0.03652,,,31.95
+official (lab),25,sglang,378.8,48.49,,,0
+official (lab),25,tokenflow,438.3,3.04,,,15.7
+official (lab),30,sglang,479.9,61.41,,,0
+official (lab),30,tokenflow,589.3,0.2741,,,22.8
+"fix (HPC, job r3_p1b2, node wqd10naf05g7)",20,sglang_chunked,267.2,0.0671,14.88,3,0
+"fix (HPC, job r3_p1b2, node wqd10naf05g7)",20,tf_fix,637.5,4.076,4.495,3,138.6
+"fix (HPC, job r3_rates2, node wqd10nba08g4)",25,sglang_chunked,344.5,1.348,14.9,3,0
+"fix (HPC, job r3_rates2, node wqd10nba08g4)",25,tf_fix,765.6,3.08,6.215,3,122.3
+"fix (HPC, job r3_rates2, node wqd10nba08g4)",30,sglang_chunked,490.2,1.866,14.92,3,0
+"fix (HPC, job r3_rates2, node wqd10nba08g4)",30,tf_fix,1042,6.491,5.757,3,112.5

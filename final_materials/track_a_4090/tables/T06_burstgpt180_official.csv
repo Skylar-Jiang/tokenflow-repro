@@ -1,0 +1,17 @@
+set,workload,system,reps,eff,eff_sd,raw,ttft_mean,ttft_p50,ttft_p99,rebuf_mean,stalled,decode_retr,prio_preempt,waiting_max,kv_max,eff_vs_chunked_%
+"formal (2 nodes, 3 reps)",burst_winA_p180,andes2,3,173.8,1.057,544.7,3.698,0.6598,32.86,1.462,42,15.33,0,10,0.9233,13.63
+"formal (2 nodes, 3 reps)",burst_winA_p180,sglang,3,144,1.109,539.6,10.06,1.007,36.15,0.0527,4,3,0,9,0.8867,-5.844
+"formal (2 nodes, 3 reps)",burst_winA_p180,sglang_chunked,3,152.9,1.236,546,8.141,0.6722,33.69,0.2072,26.67,6.333,0,9,0.8833,0
+"formal (2 nodes, 3 reps)",burst_winA_p180,sglang_priority,3,171.5,1.227,548.2,4.34,0.635,27.77,1.102,38.33,15.33,0,9.333,0.9233,12.14
+"formal (2 nodes, 3 reps)",burst_winA_p180,tokenflow,3,172.4,1.403,541.8,3.913,0.7209,27.72,1.652,39.67,17.33,0,10,0.9267,12.74
+"formal (2 nodes, 3 reps)",burst_winB_p180,andes2,3,321.5,4.551,839.4,3.911,1.161,29.97,0.5382,232,8.667,1.667,45.67,0.9767,8.993
+"formal (2 nodes, 3 reps)",burst_winB_p180,sglang,3,296.3,0.6635,828.2,3.556,1.674,14.75,0.1673,68.33,5.333,0,37,0.9733,0.4553
+"formal (2 nodes, 3 reps)",burst_winB_p180,sglang_chunked,3,295,1.684,826.2,3.361,1.481,14.78,0.3854,204.7,6.333,0,35,0.98,0
+"formal (2 nodes, 3 reps)",burst_winB_p180,sglang_priority,3,297.5,2.562,827.2,3.396,1.518,14.7,0.4096,217,8.333,0,34.33,0.97,0.876
+"formal (2 nodes, 3 reps)",burst_winB_p180,tokenflow,3,313.4,1.624,818.1,4.065,1.918,16.07,0.533,228.3,9.667,0,42,0.9767,6.257
+same-node control (1 rep),burst_winA_p180,sglang_chunked,1,154.5,,549.1,8.338,0.7617,34.34,0.1803,27,7,0,9,0.93,0
+same-node control (1 rep),burst_winA_p180,sglang_priority,1,171.5,,544,4.306,0.7063,27.35,1.312,41,17,0,9,0.92,11
+same-node control (1 rep),burst_winA_p180,tokenflow,1,168.9,,536,4.408,0.7922,29.45,1.457,42,15,0,9,0.93,9.32
+same-node control (1 rep),burst_winB_p180,sglang_chunked,1,316.3,,824.8,3.765,1.528,16.33,0.4246,219,5,0,43,0.98,0
+same-node control (1 rep),burst_winB_p180,sglang_priority,1,317,,820.8,4.007,1.701,16.46,0.45,217,9,0,45,0.97,0.249
+same-node control (1 rep),burst_winB_p180,tokenflow,1,367.6,,797.7,5.515,3.958,18.7,0.5114,271,6,0,47,0.98,16.24

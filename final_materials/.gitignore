@@ -1,0 +1,7 @@
+# Re-include deliverables hidden by the upstream .gitignore
+!*.csv
+!*.png
+!*.svg
+!*.pdf
+!*.json
+!*.log

@@ -1,0 +1,4 @@
+system,busy_iterations,get_next_batch_busy_mean_us,prefill_admission_mean_us,policy_components,policy_total_s,policy_per_busy_iteration_us,run_batch_mean_ms,wrapped_calls,wrapper_cost_s_est,policy_over_model_step_%
+sglang_chunked,10120,271.1,1428,manager.calc_priority,0.0006978,0.06895,18.92,19232628,6.731,0.0003645
+tf_fix,9365,1187,3364,"fix.refresh,fix.preempt,manager.calc_priority",4.268,455.8,20.46,24086531,8.43,2.227
+tokenflow,9143,599.4,2707,"scheduler.paper_v1_policy,tracker.on_tokens,tracker.decay,manager.calc_priority",13.63,1491,22.2,20779573,7.273,6.717

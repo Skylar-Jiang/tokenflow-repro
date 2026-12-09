@@ -1,0 +1,9 @@
+workload,platform,eff_vs_sglang,eff_vs_chunked,mean_ttft_vs_sglang,p99_ttft_vs_sglang,raw_vs_sglang
+burst_short,HPC,13.37,29.25,-14.93,9.933,4.95
+burst_short,lab,31.95,30.28,-17.49,-37.57,20.15
+burst_long,HPC,12.23,8.722,-19.91,-20.26,2.475
+burst_long,lab,10.28,6.868,-18.75,-20.71,2.29
+poisson2,HPC,1.6,5.887,5.039,8.53,0.969
+poisson2,lab,-0.2194,-0.2202,6.562,16.25,-0.3024
+poisson4,HPC,-0.7973,2.592,9.617,6.379,0.819
+poisson4,lab,2.306,1.379,2.046,6.44,1.185
