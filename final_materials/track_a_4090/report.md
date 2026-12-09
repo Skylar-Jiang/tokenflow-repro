@@ -2,21 +2,18 @@
 
 > 论文：*TokenFlow: Responsive LLM Text Streaming Serving under Request Burst via Preemptive Scheduling*（EuroSys '26）
 > 上游代码：SJTU-RTEAS/TokenFlow，commit `2f2ec646a`（基于 SGLang `505eb312e`）
-> 本报告范围：仅 Track A（RTX 4090 24 GB / Llama-3-8B-Instruct BF16）。Track B（RTX 5060 / WSL2 / Qwen2.5-0.5B）由队友另行撰写，本报告只在用到其工具时注明来源。
-> 配套文件：[appendix.md](appendix.md)、[data_sources.md](data_sources.md)、[experiment_coverage.md](experiment_coverage.md)、[figure_sources.md](figure_sources.md)、[code_index.md](code_index.md)、[contributions.md](contributions.md)。所有表格 CSV 在 [tables/](tables/)，图在 [figures/](figures/)，生成脚本在 [scripts/](scripts/)。
-
 ---
 
 ## 摘要
 
 TokenFlow 认为，流式输出场景下用户以有限速度阅读，已生成但未读的 token 构成"缓冲区"；调度器可以暂停缓冲充足的请求，把 GPU 让给刚到达的请求，从而在突发负载下同时降低首 token 延迟（TTFT）并维持流畅输出。论文在 RTX 4090 + Llama-3-8B 上报告：突发负载下有效吞吐最高 +52.9%，P99 TTFT 最多降低 80.2%。
 
-我们在 RTX 4090 上完整复现了论文的主要实验（Fig. 2、Table 1/Fig. 16–17、Fig. 12–15、Fig. 6/18、Fig. 19–20、Table 2、Fig. 22–23、§7.6 开销），共使用实验室 RTX 4090 服务器与付费 HPC RTX 4090 节点，主要结论如下：
+我们在 RTX 4090 上完整复现了论文的主要实验（Fig. 2、Table 1/Fig. 16–17、Fig. 12–15、Fig. 6/18、Fig. 19–20、Table 2、Fig. 22–23、§7.6 开销），主要结论如下：
 
 1. **官方代码能复现论文的方向，但幅度明显偏小，而且增益并非来自缓冲感知抢占。** 突发负载下官方 TokenFlow 有效吞吐比 SGLang 高 +10%～+32%（论文 +52.9%）；Poisson 负载基本持平。消融显示，这部分增益几乎全部来自 SGLang 自带的"优先级抢占"模式：只打开优先级调度、不启用任何缓冲策略即可得到 +32.2%。在 63 次定向测试和 20 分钟 BurstGPT 回放中，官方代码**一次缓冲驱动抢占都没有发生**。我们把原因归结为公开代码中的 10 处实现问题（I1–I10），包括效用函数符号与论文文字相反、内存压力路径不抢占、被抢占请求的 KV 被丢弃等。
 2. **论文 Table 2 的 KV 卸载消融在官方代码上无法复现**：去掉卸载、写穿或 load–evict 重叠，完成时间变化都在 ±4% 以内（论文为 +93% / +25% / +13%），因为官方代码根本不触发需要卸载的抢占。
-3. **我们按论文文字重新实现了缓冲感知抢占（Fixed TokenFlow）**，并修复了使抢占在 SGLang 中可用的四个工程问题（I11–I14）。在同一 HPC 节点、每组 3 次重复下，Fixed TokenFlow 相对 SGLang-chunked 的有效吞吐为 +65%～+157%，平均 TTFT 降低 29%～81%；代价是总 rebuffer（卡顿）时间增至 2.8～9.3 倍。在 Fixed TokenFlow 上，Table 2 的"去掉卸载"消融变得显著（有效吞吐 −45%/−48%），与论文方向一致。
-4. **我们发现并修正了一个论文与官方代码都没有提到的瓶颈，提出 Sync-Evict。** 在默认写穿（write-through）缓存下，被抢占请求的 KV 仍处于异步写入状态，无法立即驱逐，导致抢占后立即重试准入的成功率只有约 2%，约 95% 的被抢占请求白白让出了 GPU。Sync-Evict 在内存路径抢占后同步等待挂起写完成（平均 3.0 ms/次），使重试成功率升至约 62%。它在 burst_short、Poisson λ=2、Poisson λ=4 上比 Fixed TokenFlow 再提高有效吞吐 +31%～+47%、降低平均 TTFT 26%～66%；在 burst_long 上有效吞吐只多 +2.9%（在噪声范围内），但平均 TTFT 仍降低 35%。在 BurstGPT 窗口 B（真实 trace）上同节点 +54.5%（vs chunked），20 分钟回放 +35.8%（单次）。
+3. **我们按论文文字重新实现了缓冲感知抢占（Fixed TokenFlow）**，并修复了使抢占在 SGLang 中可用的四个工程问题（I11–I14）。在同一台 24 GB 机器上、每组 3 次重复下，Fixed TokenFlow 相对 SGLang-chunked 的有效吞吐为 +65%～+157%，平均 TTFT 降低 29%～81%；代价是总 rebuffer（卡顿）时间增至 2.8～9.3 倍。在 Fixed TokenFlow 上，Table 2 的"去掉卸载"消融变得显著（有效吞吐 −45%/−48%），与论文方向一致。
+4. **我们发现并修正了一个论文与官方代码都没有提到的瓶颈，提出 Sync-Evict。** 在默认写穿（write-through）缓存下，被抢占请求的 KV 仍处于异步写入状态，无法立即驱逐，导致抢占后立即重试准入的成功率只有约 2%，约 95% 的被抢占请求白白让出了 GPU。Sync-Evict 在内存路径抢占后同步等待挂起写完成（平均 3.0 ms/次），使重试成功率升至约 62%。它在 burst_short、Poisson λ=2、Poisson λ=4 上比 Fixed TokenFlow 再提高有效吞吐 +31%～+47%、降低平均 TTFT 26%～66%；在 burst_long 上有效吞吐只多 +2.9%（在噪声范围内），但平均 TTFT 仍降低 35%。在 BurstGPT 窗口 B（真实 trace）上同机器 +54.5%（vs chunked），20 分钟回放 +35.8%（单次）。
 5. **代价与边界。** 所有抢占式方案（包括 Andes 和我们的方案）都以更多卡顿换取更低 TTFT 和更高有效吞吐。用论文 Eq. 2 的 QoS 指标扫描权重后，当卡顿权重 μ ≥ 5r 时，chunked SGLang 或官方 TokenFlow 往往重新成为最优。我们同时报告了失败的改进尝试（组合策略、长 Δt、冷却期等）。
 
 本报告还给出了我们实现的效用函数、调度路径和 Sync-Evict 与操作系统概念（缓冲区与流控、抢占式调度、写回/写穿缓存、页回收中的脏页回写）的对应关系。
@@ -169,17 +166,18 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 
 ## 第 3 章 实验设计
 
-### 3.1 实验环境
+### 3.1 硬件平台：24 GB 与 48 GB 的 RTX 4090
 
-| 项目 | 实验室服务器 | HPC 节点（并行科技） |
+实验使用两种 RTX 4090：与论文相同的标准 **24 GB** 卡，以及显存扩大到 **48 GB** 的卡。两者软件环境相同（Python 3.11、PyTorch 2.9.1 + CUDA 12.8、基于 TokenFlow 上游的 SGLang 0.5.10.dev、FlashInfer 0.6.6），模型均为 Llama-3-8B-Instruct BF16。
+
+| 项目 | 24 GB 卡 | 48 GB 卡 |
 |---|---|---|
-| GPU | RTX 4090 48 GB 改装版 ×2（GPU0 PCIe x16，GPU1 x4） | RTX 4090 24 GB（24,564 MiB），PCIe x16 |
-| KV 池 | 人为限制为 37,225 token，与 24 GB 卡一致 | MEM_FRAC 0.875，37,215 token（启动时校验） |
-| 主机 KV 缓存 | 32 GiB | 20 GiB（Fig. 6 定向测试 16 GiB） |
-| 软件 | Python 3.11.18，torch 2.9.1+cu128，sglang 0.5.10.dev0+tokenflow，flashinfer 0.6.6，sgl-kernel 0.4.0，transformers 5.3.0，驱动 580.82.07 | 同左 |
-| 模型 | Llama-3-8B-Instruct BF16 | 同左 |
+| KV 池 | 37,215 token（启动时校验） | 用 `--max-total-tokens` 限制为 37,225 token，与 24 GB 卡相同 |
+| PCIe | x16 | x16（Table 1 消融）或 x4（Fig. 6、Table 2 对照） |
+| 主机 KV 缓存 | 20 GiB（Fig. 6 定向测试 16 GiB） | 32 GiB |
+| 用途 | Fixed TokenFlow、Sync-Evict 等全部改进实验，以及官方代码的主要对照 | 官方代码的早期实验：Table 1 与增益来源消融、Fig. 6 定向测试、Fig. 20、Table 2 对照 |
 
-实验室 48 GB 卡显存比论文大，我们通过 `--max-total-tokens` 把 KV 池固定在 24 GB 卡的容量，使 KV 压力与论文一致。HPC 节点是标准 24 GB 卡，结论以 HPC 数据为主。第三轮 HPC 实验共使用约 27.7 GPU·小时（约 70 元）。
+由于 KV 池被限制为同一容量，两种卡上的调度行为可以比较；多出的 24 GB 显存不参与 KV 缓存。§4.2 和 §4.6 对两种平台做了对比，**结论不受显存大小影响**。除特别说明外，本报告数字均来自 24 GB 卡。
 
 ### 3.2 负载
 
@@ -222,8 +220,8 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 ### 3.5 可靠性措施
 
 - **重复次数**：主要实验每组 3 次，报告均值 ± 标准差；部分灵敏度实验 2 次；20 分钟 BurstGPT 回放每系统 1 次（标明"单次"）。
-- **同节点对比**：HPC 节点之间存在差异（同一配置的 Fixed TokenFlow 在 winB 上跨节点为 365 / 450 / 404 tok/s），因此凡比较百分比，均使用**同一节点、同一作业**内的基线。跨节点数字只作参考，不直接相减。
-- **干净性检查**：每个作业记录 GPU 上是否有其他进程；实验室数据只使用"clean"运行。
+- **同机器对比**：不同机器之间存在差异（同一配置的 Fixed TokenFlow 在 winB 上三台机器分别为 365 / 450 / 404 tok/s），因此凡比较百分比，均使用**同一台机器、同一作业**内的基线。跨机器数字只作参考，不直接相减。
+- **干净性检查**：每个作业记录 GPU 上是否有其他进程；48 GB 卡上只使用没有其他进程干扰的运行。
 - **版本控制**：每个结果目录记录代码树哈希；Fixed TokenFlow 存在 pre-I12 和 I12 两个版本，本报告主结果统一使用 I12 版本（附录 C）。
 - **参数核实**：Fixed TokenFlow 正式运行中保守系数 μ 实际为 **2.0**（服务端默认值 `kv_offload_buffer_conservativeness=2.0`，已从 trace 配置核实），并非早期笔记所写的 1。灵敏度实验中"μ=2"一组与默认配置相同，因此可作为噪声估计（+1.3% / +2.4%）。见 [data_sources.md](data_sources.md)。
 
@@ -237,7 +235,7 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 
 **论文**：突发规模增大时，SGLang 的 TTFT 迅速增长，而运行中请求的生成速度远高于阅读速度，造成"过量生成"。
 
-**我们做了什么**：HPC 节点（作业 1937248），N = 10～120 个请求同时到达（输入 512，输出 1024），SGLang 与 SGLang-chunked，各 3 次。
+**我们做了什么**：24 GB 卡（作业 1937248），N = 10～120 个请求同时到达（输入 512，输出 1024），SGLang 与 SGLang-chunked，各 3 次。
 
 ![F07](figures/F07_fig2_motivation.png)
 
@@ -255,12 +253,12 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 
 **论文**：在 4090 上，突发负载下 TokenFlow 有效吞吐最高 +52.9%，P99 TTFT −80.2%，平均 TTFT −48.4%；Poisson 负载下有效吞吐 +82.5%。
 
-**我们做了什么**：官方 TokenFlow 与 SGLang、SGLang-chunked 在四个负载上对比；实验室（stage 4）与 HPC（作业 1907914 / 1912173）各做一组，每组 3 次。另做消融，拆出增益来源。
+**我们做了什么**：官方 TokenFlow 与 SGLang、SGLang-chunked 在四个负载上对比；48 GB 卡（KV 池限为 24 GB 容量）与 24 GB 卡（作业 1907914 / 1912173）各做一组，每组 3 次。另做消融，拆出增益来源。
 
 ![F08](figures/F08_official_table1_hpc.png)
 ![F08b](figures/F08b_official_vs_paper.png)
 
-**结果 — HPC**（表 [T03](tables/T03_official_table1_hpc.csv)，有效吞吐，tok/s）：
+**结果 — 24 GB 卡**（表 [T03](tables/T03_official_table1_24gb.csv)，有效吞吐，tok/s）：
 
 | 负载 | SGLang | SGLang-chunked | SGLang-priority | 官方 TokenFlow | TF vs SGLang | TF vs chunked |
 |---|---:|---:|---:|---:|---:|---:|
@@ -269,18 +267,18 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 | poisson2 | 416.5 | 399.6 | 424.2 | 423.1 | +1.6% | +5.9% |
 | poisson4 | 452.5 | 437.6 | 451.0 | 448.9 | −0.8% | +2.6% |
 
-**结果 — 实验室**（表 [T02](tables/T02_official_table1_lab.csv)，vs SGLang 无 chunk）：burst_short 有效吞吐 +32.0%（256.7 → 338.7），原始吞吐 +20.1%，平均 TTFT −17.5%，P50 −89.3%，P99 −37.6%；burst_long +10.3%（原始 +2.3%，平均 TTFT −18.7%，P99 −20.7%）；Poisson λ=2 −0.2%，λ=4 +2.3%。
+**结果 — 48 GB 卡**（表 [T02](tables/T02_official_table1_48gb.csv)，vs SGLang 无 chunk）：burst_short 有效吞吐 +32.0%（256.7 → 338.7），原始吞吐 +20.1%，平均 TTFT −17.5%，P50 −89.3%，P99 −37.6%；burst_long +10.3%（原始 +2.3%，平均 TTFT −18.7%，P99 −20.7%）；Poisson λ=2 −0.2%，λ=4 +2.3%。
 
 与论文的比较（表 [T04](tables/T04_official_vs_paper.csv)）：
 
-| 指标（burst，vs SGLang） | 论文 | 实验室 | HPC |
+| 指标（burst，vs SGLang） | 论文 | 48 GB 卡 | 24 GB 卡 |
 |---|---:|---:|---:|
 | 有效吞吐 | 最高 +52.9% | +32.0% / +10.3% | +13.4% / +12.2% |
 | 平均 TTFT | −48.4% | −17.5% / −18.7% | −14.9% / −19.9% |
 | P99 TTFT | 最多 −80.2% | −37.6% / −20.7% | +9.9% / −20.3% |
 | Poisson 有效吞吐 | +82.5% | −0.2% / +2.3% | +1.6% / −0.8% |
 
-**增益来源消融**（实验室，表 [T02](tables/T02_official_table1_lab.csv)，图 F09）：
+**增益来源消融**（48 GB 卡，表 [T02](tables/T02_official_table1_48gb.csv)，图 F09）：
 
 | 配置 | burst_short | burst_long |
 |---|---:|---:|
@@ -294,12 +292,14 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 
 ![F09](figures/F09_official_gain_source.png)
 
+**24 GB 与 48 GB 卡的对比**（表 [T04](tables/T04_official_vs_paper.csv)）。以同平台 SGLang-chunked 为基线时，两种卡上官方 TokenFlow 的增益几乎相同：burst_short +29.3%（24 GB）/ +30.3%（48 GB），burst_long +8.7% / +6.9%，Poisson λ=4 +2.6% / +1.4%；只有 Poisson λ=2 有差别（+5.9% / −0.2%，都在 ±6% 的噪声量级内）。官方 TokenFlow 自身的有效吞吐也接近（burst_short 345.4 vs 338.7 tok/s）。以无 chunk 的 SGLang 为基线时差别较大（burst_short +13.4% vs +32.0%），原因是 48 GB 卡上无 chunk SGLang 的基线较低（256.7 vs 304.7 tok/s），而不是 TokenFlow 表现不同。因此显存大小不改变本节结论。
+
 **差异与原因**：
 
 1. 官方增益幅度只有论文的 1/4～2/3，Poisson 负载上没有增益；
 2. 只打开 SGLang 的优先级抢占就能得到与官方 TokenFlow 相同的增益，而"优先级但不抢占"没有增益。这说明增益来自"新请求最高优先级 + 抢占"带来的插队效应，而不是缓冲感知（I5）；
 3. 修正缓冲时钟（I3）对结果没有影响，因为策略本身不触发缓冲驱动抢占（I2、I6）；
-4. HPC 上 burst_short 的 P50 TTFT 从 23.9 s 降到 2.8 s，但 P99 反而略升，说明插队对大部分请求有利，尾部请求反而更晚。
+4. 24 GB 卡上 burst_short 的 P50 TTFT 从 23.9 s 降到 2.8 s，但 P99 反而略升，说明插队对大部分请求有利，尾部请求反而更晚。
 
 **结论**：⚠️ 部分复现。方向一致（突发负载下有效吞吐和平均 TTFT 改善），幅度明显偏小，Poisson 负载不复现；增益来源与论文描述的机制不同。
 
@@ -311,14 +311,14 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 
 ![F10](figures/F10_burstgpt180_official.png)
 
-**结果 — 180 s**（表 [T06](tables/T06_burstgpt180_official.csv)，有效吞吐 tok/s，跨节点）：
+**结果 — 180 s**（表 [T06](tables/T06_burstgpt180_official.csv)，有效吞吐 tok/s，跨机器）：
 
 | 窗口 | chunked | priority | 官方 TF | Andes v2 |
 |---|---:|---:|---:|---:|
 | A | 152.9 | 171.5（+12.1%） | 172.4（+12.7%） | 173.8（+13.6%） |
 | B | 295.0 | 297.5（+0.9%） | 313.4（+6.3%） | 321.5（+9.0%） |
 
-同节点对照：窗口 A 官方 TF +9.3%、priority +11.0%；窗口 B 官方 TF +16.2%、priority +0.3%。官方 TokenFlow 在所有运行中缓冲驱动抢占次数为 0；KV 利用率 0.88～0.98；rebuffer 高于 chunked。
+同机器对照：窗口 A 官方 TF +9.3%、priority +11.0%；窗口 B 官方 TF +16.2%、priority +0.3%。官方 TokenFlow 在所有运行中缓冲驱动抢占次数为 0；KV 利用率 0.88～0.98；rebuffer 高于 chunked。
 
 **结果 — 20 分钟**（表 [T07](tables/T07_burstgpt20min.csv)，作业 1937251，单次）：chunked 256.2、priority 255.8、官方 TF 269.2（+5.1%）、Andes v2 283.1（+10.5%，但 P99 TTFT 23.9 s，比 chunked 差 54%）。官方 TF 在 2,658 个请求中缓冲驱动抢占 0 次，Andes 114 次。所有系统原始吞吐约 740 tok/s，相同。
 
@@ -332,7 +332,7 @@ $$ b_i^{\text{rem}} \ge \mu\cdot r_i\cdot(\tau_{\text{evict}}+\tau_{\text{load}}
 
 **论文**：Fig. 6 展示缓冲感知抢占如何让后到请求快速开始；Fig. 18 展示 token 生成与缓冲的时间线。
 
-**我们做了什么**：设计定向测试：8 个请求在 t=0 到达，8 个在 t=12 s 到达，观察后到请求的 TTFT。两种限制：count（运行请求数上限 8，测试批满路径）与 memtight（KV 池仅约 11k token，测试内存路径）。官方代码在实验室 GPU1 上测 63 次（作业 p0_fig6）；另加诊断版本 `tf_diag`（把优先级改为 −buffer）。
+**我们做了什么**：设计定向测试：8 个请求在 t=0 到达，8 个在 t=12 s 到达，观察后到请求的 TTFT。两种限制：count（运行请求数上限 8，测试批满路径）与 memtight（KV 池仅约 11k token，测试内存路径）。官方代码在 48 GB 卡上测 63 次（作业 p0_fig6）；另加诊断版本 `tf_diag`（把优先级改为 −buffer）。
 
 ![F12](figures/F12_fig6_late_ttft.png)
 
@@ -351,14 +351,14 @@ Fig. 18 的 token 时间线（E01/E02）显示官方 TokenFlow 下运行中请�
 
 **论文**：读者速度 r = 20/25/30 tok/s 时提升分别为 +53.7% / +48.7% / +52.9%（Fig. 20）；混合读者速度下 TokenFlow 能区分对待（Fig. 19）。
 
-**我们做了什么**：实验室官方代码在 r = 20/25/30 上测 burst_short；HPC 上测 Fixed TokenFlow；混合速度（15/20 各半）测官方与 Fixed。
+**我们做了什么**：官方代码在 48 GB 卡上测 r = 20/25/30 的 burst_short；Fixed TokenFlow 在 24 GB 卡上测；混合速度（15/20 各半）测官方与 Fixed。
 
 ![F14](figures/F14_rates_fig20.png)
 
 **结果**（表 [T09a](tables/T09a_rates.csv)、[T09b](tables/T09b_fig19_official.csv)、[T09c](tables/T09c_mixed_fix.csv)）：
 
-- 官方（实验室）：+32.0% / +15.7% / +22.8%；
-- Fixed TokenFlow（HPC，vs 同作业 chunked）：r=20 +138.6%（作业 r3_p1b2，pre-I12 版本）；r=25 +122.3%，r=30 +112.5%（作业 r3_rates2）；
+- 官方（48 GB 卡）：+32.0% / +15.7% / +22.8%；
+- Fixed TokenFlow（24 GB 卡，vs 同作业 chunked）：r=20 +138.6%（作业 r3_p1b2，pre-I12 版本）；r=25 +122.3%，r=30 +112.5%（作业 r3_rates2）；
 - 混合速度：官方 TokenFlow 对两类读者没有差别对待；Fixed TokenFlow 下 15 tok/s 读者的平均卡顿更大（5.1 s vs 2.3 s）；加 Sync-Evict 后混合负载有效吞吐 672 vs Fixed 478（+41%）。
 
 ![F15](figures/F15_mixed_rates_fig19.png)
@@ -369,19 +369,19 @@ Fig. 18 的 token 时间线（E01/E02）显示官方 TokenFlow 下运行中请�
 
 **论文**：去掉卸载、写穿、load–evict 重叠后，完成时间从 66.00 s 分别增加到 127.28 s（+93%）、82.76 s（+25%）、74.43 s（+13%）。
 
-**我们做了什么**：在官方代码上实现三个消融开关（开关代码由队友 Track B 编写，本组在 4090/8B 上运行），HPC（作业 1925389）与实验室各 3 次，burst_long。
+**我们做了什么**：在官方代码上实现三个消融开关（开关代码由队友 Track B 编写，本组在 4090/8B 上运行），24 GB 卡（作业 1925389）与 48 GB 卡各 3 次，burst_long。
 
 ![F16](figures/F16_table2_ablation.png)
 
 **结果**（表 [T10a](tables/T10a_table2_official.csv)）：
 
-| 变体 | 论文完成时间变化 | HPC 完成时间变化 | 实验室 |
+| 变体 | 论文完成时间变化 | 24 GB 卡完成时间变化 | 48 GB 卡 |
 |---|---:|---:|---:|
 | 去掉卸载 | +92.9% | −2.8% | −1.2% |
 | 去掉写穿 | +25.4% | −1.3% | +0.6% |
 | 去掉重叠 | +12.8% | −4.1% | −0.0% |
 
-三个变体都没有使完成时间变长，差异在服务器间波动（约 6%）以内。
+三个变体在 24 GB 和 48 GB 卡上都没有使完成时间变长，差异在机器间波动（约 6%）以内。
 
 **原因**：官方代码不触发需要卸载的抢占（I2、I6），被抢占请求的 KV 也不被保留，因此卸载路径基本不被使用；去掉它自然没有影响。
 
@@ -406,7 +406,7 @@ Fig. 18 的 token 时间线（E01/E02）显示官方 TokenFlow 下运行中请�
 
 **论文**：调度开销从 SGLang 的 0.07 ms/迭代增加到 0.4 ms/迭代；I/O 被计算掩盖。
 
-**我们做了什么**：(1) Python 计时器包裹策略函数，统计每次忙迭代的策略耗时（作业 1937432，同一节点同一代码树）；(2) Nsight Systems 采集 CUDA 内核与拷贝的 GPU 时间戳（CUPTI），分别计算计算–I/O 重叠与 load–evict 重叠。
+**我们做了什么**：(1) Python 计时器包裹策略函数，统计每次忙迭代的策略耗时（作业 1937432，同一台机器、同一代码树）；(2) Nsight Systems 采集 CUDA 内核与拷贝的 GPU 时间戳（CUPTI），分别计算计算–I/O 重叠与 load–evict 重叠。
 
 ![F18](figures/F18_overhead.png)
 
@@ -501,7 +501,7 @@ I12 修正后，burst_short 上有效吞吐从 637.5（pre-I12）变为 581.3（
 
 ### 5.4 主实验结果
 
-同一 HPC 节点（wqd10naf05g7），每组 3 次，与同节点 SGLang-chunked 比较（表 [T13](tables/T13_table1_fixed.csv)）：
+同一台 24 GB 机器，每组 3 次，与同机器 SGLang-chunked 比较（表 [T13](tables/T13_table1_fixed.csv)）：
 
 ![F21](figures/F21_table1_fixed_main.png)
 
@@ -514,7 +514,7 @@ I12 修正后，burst_short 上有效吞吐从 637.5（pre-I12）变为 581.3（
 
 原始吞吐只变化 +2%～+22%（burst_short 1115 vs 913，其余 ±4%）。有效吞吐的大幅提升主要来自：新请求更早开始（TTFT 大幅下降），以及暂停缓冲已满的请求，避免生成"权重为 0"的 token。
 
-作为参照，同一作业中官方 TokenFlow（另一节点 wqd10nba06g1，与该节点自己的 chunked 比较）为 +28.1% / +10.2% / +6.9% / +1.0%，Poisson 负载 TTFT 反而变差（+14.6%、+16.5%）。
+作为参照，同一作业中官方 TokenFlow（在另一台机器上，与该机器自己的 chunked 比较）为 +28.1% / +10.2% / +6.9% / +1.0%，Poisson 负载 TTFT 反而变差（+14.6%、+16.5%）。
 
 ### 5.5 机制验证（Fig. 6 定向测试）
 
@@ -581,7 +581,7 @@ Sync-Evict 在**内存路径**抢占完成后，对 cache controller 的写确�
 
 ### 6.4 结果
 
-**Table 1 负载**（同节点 wqd10naf05g7，3 次，表 [T13](tables/T13_table1_fixed.csv)）：
+**Table 1 负载**（同一台机器，3 次，表 [T13](tables/T13_table1_fixed.csv)）：
 
 | 负载 | Fixed TF | + Sync-Evict | vs Fixed | TTFT vs Fixed | vs chunked | rebuffer（×chunked） |
 |---|---:|---:|---:|---:|---:|---:|
@@ -592,7 +592,7 @@ Sync-Evict 在**内存路径**抢占完成后，对 cache controller 的写确�
 
 burst_long 上有效吞吐几乎不变而 TTFT 下降 35%。一种可能的解释是：burst_long 的 80 个请求输出都很长（2048 token），有效吞吐受总 decode 能力限制，更早准入只是改变了顺序；但我们没有专门实验验证这一点。
 
-**BurstGPT 窗口 B**（同节点，作业 1944400，3 次，表 [T16](tables/T16_winB_same_node.csv)）：
+**BurstGPT 窗口 B**（同一台机器，作业 1944400，3 次，表 [T16](tables/T16_winB_same_node.csv)）：
 
 | 系统 | 有效吞吐 | vs chunked | TTFT 均值 / P99 | 总 rebuffer | QoS（λ = μ = r） |
 |---|---:|---:|---|---:|---:|
@@ -602,7 +602,7 @@ burst_long 上有效吞吐几乎不变而 TTFT 下降 35%。一种可能的解�
 
 ![F22](figures/F22_burstgpt_fixed.png)
 
-**20 分钟 BurstGPT 窗口 B**（作业 1944399，同节点，**每系统 1 次**，表 [T07](tables/T07_burstgpt20min.csv)）：
+**20 分钟 BurstGPT 窗口 B**（作业 1944399，同一台机器，**每系统 1 次**，表 [T07](tables/T07_burstgpt20min.csv)）：
 
 | 系统 | 有效吞吐 | vs chunked | TTFT 均值 / P99 | 总 rebuffer | 缓冲抢占次数 | QoS |
 |---|---:|---:|---|---:|---:|---:|
@@ -611,7 +611,7 @@ burst_long 上有效吞吐几乎不变而 TTFT 下降 35%。一种可能的解�
 | Fixed TF | 307.5 | +20.2% | 1.52 / 8.4 s | 1,296 s | 502 | 220 |
 | Fixed + Sync | 347.5 | **+35.8%** | 1.22 / 6.3 s | 1,624 s | 1,208 | **268** |
 
-四个系统都稳定运行了 20 分钟；10,632 个请求中只有 2 个失败（客户端连接断开，服务端无错误）。原始吞吐均约 740 tok/s。官方 TF 在另一节点的 20 分钟回放（§4.3）中只有 +5.1%，说明它的增益在不同运行间不稳定；chunked 在两次中分别为 256.2 和 255.9，非常稳定。
+四个系统都稳定运行了 20 分钟；10,632 个请求中只有 2 个失败（客户端连接断开，服务端无错误）。原始吞吐均约 740 tok/s。官方 TF 在另一台机器上的 20 分钟回放（§4.3）中只有 +5.1%，说明它的增益在不同运行间不稳定；chunked 在两次中分别为 256.2 和 255.9，非常稳定。
 
 ### 6.5 局限
 
@@ -646,7 +646,7 @@ burst_long 上有效吞吐几乎不变而 TTFT 下降 35%。一种可能的解�
 
 **负面结果**：老化（aging）在组合中使 victim 缓冲被过度消耗；冷却期和最短运行几乎没有作用；Δt = 4 s 使有效吞吐下降 40%（§4.7）。这些结果说明，**在 Fixed TokenFlow 上，无效抢占的主要来源是驱逐失败（第 6 章），而不是调度抖动**；针对抖动的策略只能减少 I/O，不能改善延迟。另外，队友在官方风格树上实现的滞回 / 老化 / 组合变体（`policy_ext`）在 8B 上与基线相差 ±1.2% 以内，因为该树上的策略本身不触发抢占（`reproduction/notes/p1p2_8b.md` §5）。
 
-**Andes v2 的乒乓现象**（诊断实验）。Andes 以重算代替卸载，在定向测试中 4.68 s 内抢占 10 次，重算 17,216 个 token，其中 9/10 次抢占者正是之前的 victim——两个请求反复相互抢占。在突发负载上，Andes v2 与 Track B 的 TokenFlow 实现同节点相比为 −2.4% / −0.1%；Andes v1 在 HPC 上落后官方 TokenFlow 2.5%～6.5%（表 [T05](tables/T05_andes_matrix.csv)，图 F26）。这说明没有滞回或冷却的抢占策略容易出现类似操作系统"颠簸"的现象。
+**Andes v2 的乒乓现象**（诊断实验）。Andes 以重算代替卸载，在定向测试中 4.68 s 内抢占 10 次，重算 17,216 个 token，其中 9/10 次抢占者正是之前的 victim——两个请求反复相互抢占。在突发负载上，Andes v2 与 Track B 的 TokenFlow 实现在同一台机器上相比为 −2.4% / −0.1%；Andes v1 在 24 GB 卡上落后官方 TokenFlow 2.5%～6.5%（表 [T05](tables/T05_andes_matrix.csv)，图 F26）。这说明没有滞回或冷却的抢占策略容易出现类似操作系统"颠簸"的现象。
 
 ![F26](figures/F26_andes.png)
 
@@ -736,10 +736,10 @@ burst_long 上有效吞吐几乎不变而 TTFT 下降 35%。一种可能的解�
 ### 9.3 局限性
 
 1. **重复次数**：主要实验 3 次；灵敏度和混合速度 2 次；20 分钟 BurstGPT 回放每系统只有 1 次，其中的百分比是单次测量。
-2. **节点差异**：HPC 节点之间同一配置的结果可相差 10% 以上（Fixed TF 在窗口 B 上跨节点为 365 / 450 / 404），我们只在同节点内比较，但无法排除节点与系统之间的交互作用。
+2. **机器差异**：不同机器上同一配置的结果可相差 10% 以上（Fixed TF 在窗口 B 上三台机器分别为 365 / 450 / 404），我们只在同一台机器内比较，但无法排除机器与系统之间的交互作用。
 3. **算法实现不完整**：Fixed TokenFlow 没有实现动态工作集（Eq. 5）、局部搜索和按缓冲的写优先级；可调度性检验（Eq. 6）已实现但正式实验关闭；效用函数的 t' 简化为 Δt；参数（γ = 4、τ = 2 s、α = 0.25、Δt = 1 s）由我们选定后在正式实验中固定。因此 Fixed TokenFlow 是"论文核心思想的一个实现"，不等于论文系统本身。
 4. **写回守卫不是根因修复**（§8.2）。
-5. **硬件与模型范围**：只在 RTX 4090 + Llama-3-8B 上实验；论文中的 H200、A6000、Ascend 平台和 32B 模型没有条件复现。实验室 48 GB 卡通过限制 KV 池模拟 24 GB 卡，PCIe 带宽（GPU1 为 x4）与标准卡不同，因此以 HPC 数据为主。
+5. **硬件与模型范围**：只在 RTX 4090 + Llama-3-8B 上实验；论文中的 H200、A6000、Ascend 平台和 32B 模型没有条件复现。48 GB 卡通过限制 KV 池模拟 24 GB 卡，但部分实验的 PCIe 链路为 x4，与标准卡不同，因此主要结论以 24 GB 卡数据为准（两者对比见 §4.2）。
 6. **客户端模型**：读者以固定速度读取，没有模拟真实用户的停顿和跳读。
 7. **有效吞吐的定义**依赖输出长度 L（10%～20% L），对短输出请求更宽松，这可能放大了抢占式方案在 burst_short 上的优势。
 

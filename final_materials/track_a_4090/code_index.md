@@ -26,7 +26,7 @@
 |---|---|
 | `3a543df98` | 环境变量控制的抢占 / KV 迁移事件追踪 |
 | `11e30ff4d` | Fixed TokenFlow 初版：两条路径的缓冲感知 victim 选择、墙钟缓冲、KV 插入、按缓冲撤回、I10、创新开关、开销计时；17 项测试 |
-| `72f7d1800` | tf_fix 系统与创新 / 消融变体；HPC 上的 Fig. 6 测试框架 |
+| `72f7d1800` | tf_fix 系统与创新 / 消融变体；24 GB 卡上的 Fig. 6 测试框架 |
 | `1fbdfa727` | 开销计时器拆分忙 / 闲 |
 | `329860d78` | QoS Eq. 1–2 与敏感性网格 |
 | `ac892eaf5` | 修复 victim 恢复时的 trace 崩溃；`trace_safe` |
@@ -47,7 +47,7 @@
 | `scripts/overhead_analyze.py`、`nsys_overlap.py` | §7.6 开销与 nsys 重叠分析 |
 | `scripts/qos_eq12.py` | QoS（Eq. 1–2）权重网格 |
 | `scripts/r3_audit.py`、`compact_raw.py` | 数据审计与紧凑副本 |
-| `env/hpc/track_a_r3.sh`、`job.sbatch`、`submit.sh`、`submit_snap.sh` | HPC 作业 |
+| `env/hpc/track_a_r3.sh`、`job.sbatch`、`submit.sh`、`submit_snap.sh` | 集群作业提交 |
 | `final_materials/track_a_4090/scripts/build_tables.py`、`make_figures.py`、`make_diagrams.py` | 本报告的表与图 |
 
 ## 5. 设计与结果笔记（`reproduction/notes/`）

@@ -6,8 +6,8 @@
 
 | 类别 | 内容 |
 |---|---|
-| 环境 | 实验室 RTX 4090 与 Paratera HPC RTX 4090 环境搭建（离线安装、24 GB KV 校准、GPU 干净性守卫） |
-| 复现实验 | Fig. 2、Table 1 / Fig. 16–17（实验室 + HPC）、BurstGPT 180 s 与 20 分钟、Fig. 6 / 18 机制测试、Fig. 19–20、Table 2（官方树 + Fixed）、Fig. 22–23、§7.6 开销、§5 nsys 剖析 |
+| 环境 | 24 GB 与 48 GB 两种 RTX 4090 的环境搭建（离线安装、24 GB KV 容量校准、GPU 干净性守卫） |
+| 复现实验 | Fig. 2、Table 1 / Fig. 16–17（48 GB + 24 GB 卡）、BurstGPT 180 s 与 20 分钟、Fig. 6 / 18 机制测试、Fig. 19–20、Table 2（官方树 + Fixed）、Fig. 22–23、§7.6 开销、§5 nsys 剖析 |
 | 代码审计 | 官方代码问题 I1–I9 及本轮新发现的 I10 |
 | 增益来源分析 | priority-only / HiCache-only / 墙钟缓冲等消融，证明官方增益来自 SGLang 优先级抢占 |
 | Fixed TokenFlow | `tokenflow_fix.py`（580 行）与调度钩子；工程修正 I11–I14；33 项 CPU 单元测试 |
@@ -38,4 +38,4 @@
 - 论文与上游代码：SJTU-RTEAS/TokenFlow（commit `2f2ec646a`），SGLang（`505eb312e`）。
 - BurstGPT 公开 trace。
 - Llama-3-8B-Instruct 模型权重。
-- 计算资源：实验室 RTX 4090 服务器；Paratera HPC RTX 4090（第三轮约 27.7 GPU·小时）。
+- 计算资源：一台 48 GB RTX 4090 服务器；多台 24 GB RTX 4090（第三轮约 27.7 GPU·小时）。

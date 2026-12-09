@@ -1,13 +1,13 @@
 platform,system,reps,clean,eff,eff_sd,completion_s,completion_sd,ttft_mean,completion_vs_full_%,eff_vs_full_%
-HPC x16 (job 1925389),tokenflow_trackb,3,3,251.6,5.655,265.9,3.78,70.44,0,0
-HPC x16 (job 1925389),t2_nooffload,3,3,253.5,2.662,258.3,2.714,67.09,-2.847,0.728
-HPC x16 (job 1925389),t2_nowritethrough,3,3,256.3,3.293,262.4,3.587,69.46,-1.312,1.864
-HPC x16 (job 1925389),t2_nooverlap,3,3,254.5,2.505,254.8,1.836,68.18,-4.149,1.154
-HPC x16 (job 1925389),tokenflow,3,3,261.9,4.754,257.9,3.089,67.36,-2.999,4.097
-HPC x16 (job 1925389),sglang_chunked,3,3,241.2,0.01884,261.8,0.02728,79.51,-1.546,-4.132
-lab GPU1 x4 (clean runs),tokenflow_trackb,1,1,255,,253.3,,67.87,0,0
-lab GPU1 x4 (clean runs),t2_nooffload,3,3,256.5,0.6235,250.2,0.7049,66.34,-1.221,0.5749
-lab GPU1 x4 (clean runs),t2_nowritethrough,3,3,254.7,2.598,254.7,3.033,67.01,0.5772,-0.1132
-lab GPU1 x4 (clean runs),t2_nooverlap,3,3,255.6,0.6658,253.2,0.1918,67.71,-0.03835,0.2511
-lab GPU1 x4 (clean runs),tokenflow,3,3,258.9,2.305,256.8,2.605,66.42,1.372,1.527
-lab GPU1 x4 (clean runs),sglang_chunked,3,3,242.5,0.000748,257.1,0.004661,78.08,1.499,-4.92
+24GB x16 (job 1925389),tokenflow_trackb,3,3,251.6,5.655,265.9,3.78,70.44,0,0
+24GB x16 (job 1925389),t2_nooffload,3,3,253.5,2.662,258.3,2.714,67.09,-2.847,0.728
+24GB x16 (job 1925389),t2_nowritethrough,3,3,256.3,3.293,262.4,3.587,69.46,-1.312,1.864
+24GB x16 (job 1925389),t2_nooverlap,3,3,254.5,2.505,254.8,1.836,68.18,-4.149,1.154
+24GB x16 (job 1925389),tokenflow,3,3,261.9,4.754,257.9,3.089,67.36,-2.999,4.097
+24GB x16 (job 1925389),sglang_chunked,3,3,241.2,0.01884,261.8,0.02728,79.51,-1.546,-4.132
+48GB x4 (clean runs),tokenflow_trackb,1,1,255,,253.3,,67.87,0,0
+48GB x4 (clean runs),t2_nooffload,3,3,256.5,0.6235,250.2,0.7049,66.34,-1.221,0.5749
+48GB x4 (clean runs),t2_nowritethrough,3,3,254.7,2.598,254.7,3.033,67.01,0.5772,-0.1132
+48GB x4 (clean runs),t2_nooverlap,3,3,255.6,0.6658,253.2,0.1918,67.71,-0.03835,0.2511
+48GB x4 (clean runs),tokenflow,3,3,258.9,2.305,256.8,2.605,66.42,1.372,1.527
+48GB x4 (clean runs),sglang_chunked,3,3,242.5,0.000748,257.1,0.004661,78.08,1.499,-4.92

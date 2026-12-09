@@ -57,10 +57,10 @@ f2 = pd.read_csv(RES / "r3_fig2" / "fig2_summary.csv")
 f2 = f2[["system", "burst", "reps", "ttft_mean", "ttft_p99", "ttft_over_target", "speed_mean", "speed_p10",
          "unread_at_finish", "raw_tput", "eff_tput"]]
 save(f2, "T01_fig2_motivation", "SGLang / SGLang-chunked under bursts of N requests (512/1024 tok, 20 tok/s reader)",
-     "reproduction/results/r3_fig2/fig2_summary.csv (job 1937248, node wqd10nba08g4, official tree, 3 reps)")
+     "reproduction/results/r3_fig2/fig2_summary.csv (job 1937248, official tree, 3 reps)")
 
 # ------------------------------------------------------------------------------------------------------------------
-# T02/T03  Official TokenFlow on the controlled workloads (Fig. 16/17, Table 1): lab and dedicated HPC 4090
+# T02/T03  Official TokenFlow on the controlled workloads (Fig. 16/17, Table 1): 48 GB and 24 GB RTX 4090
 # ------------------------------------------------------------------------------------------------------------------
 COLS = ["eff_tput_mean", "eff_tput_std", "raw_tput_mean", "mean_ttft_s_mean", "p50_ttft_s_mean", "p99_ttft_s_mean",
         "total_rebuffer_s_mean"]
@@ -86,11 +86,11 @@ def official_matrix(path, label):
     return pd.DataFrame(rows)
 
 
-lab = official_matrix(RES / "stage4" / "processed" / "summary_stage4_all.csv", "lab 48GB 4090, KV capped to 24GB (37225 tok)")
-save(lab, "T02_official_table1_lab", "Official TokenFlow + ablation controls, lab RTX 4090 (24 GB-equivalent KV), 3 reps",
-     "reproduction/results/stage4/processed/summary_stage4_all.csv (2026-12-01, GPU0 PCIe x16, code 2f2ec646a)")
-hpc = official_matrix(RES / "hpc4090" / "processed" / "summary_hpc4090.csv", "dedicated 24GB 4090 (Paratera), KV 37215")
-save(hpc, "T03_official_table1_hpc", "Official TokenFlow vs SGLang / chunked / priority-only, dedicated 24 GB RTX 4090, 3 reps",
+lab = official_matrix(RES / "stage4" / "processed" / "summary_stage4_all.csv", "48GB RTX 4090, KV pool capped to the 24GB capacity (37225 tok)")
+save(lab, "T02_official_table1_48gb", "Official TokenFlow + ablation controls, 48 GB RTX 4090 (KV pool capped to 24 GB capacity), 3 reps",
+     "reproduction/results/stage4/processed/summary_stage4_all.csv (2026-12-01, PCIe x16, code 2f2ec646a)")
+hpc = official_matrix(RES / "hpc4090" / "processed" / "summary_hpc4090.csv", "24GB RTX 4090, KV 37215")
+save(hpc, "T03_official_table1_24gb", "Official TokenFlow vs SGLang / chunked / priority-only, 24 GB RTX 4090, 3 reps",
      "reproduction/results/hpc4090/processed/summary_hpc4090.csv (jobs 1907914 + 1912173)")
 
 # paper vs ours
@@ -101,7 +101,7 @@ h = hpc.set_index(["workload", "system"])
 l = lab.set_index(["workload", "system"])
 cmp_rows = []
 for wl in ["burst_short", "burst_long", "poisson2", "poisson4"]:
-    for plat, t in (("HPC", h), ("lab", l)):
+    for plat, t in (("24GB", h), ("48GB", l)):
         r = t.loc[(wl, "tokenflow")]
         cmp_rows.append(dict(workload=wl, platform=plat, eff_vs_sglang=r["eff_vs_sglang_%"],
                              eff_vs_chunked=r["eff_vs_chunked_%"], mean_ttft_vs_sglang=r["mean_ttft_vs_sglang_%"],
@@ -130,9 +130,9 @@ save(bgall, "T06_burstgpt180_official", "BurstGPT 180 s windows A/B at original 
      "reproduction/results/hpc_burst/analysis{,_samenode}/summary.csv (jobs 1926xxx, 1926602)")
 
 b20 = pd.read_csv(RES / "r3_burst20" / "summary.csv")
-b20["set"] = "official set, job 1937251, node wqd10naf05g8"
+b20["set"] = "official set, job 1937251"
 b20f = pd.read_csv(RES / "r3_burst20fix" / "summary.csv")
-b20f["set"] = "fix set, job 1944399, node wqd10nba07g5"
+b20f["set"] = "fix set, job 1944399"
 b20all = pd.concat([b20, b20f])
 rows = []
 for st, g in b20all.groupby("set"):
@@ -152,7 +152,7 @@ save(pd.DataFrame(rows), "T07_burstgpt20min", "BurstGPT window B, 20 min, origin
 p0 = pd.read_csv(RES / "p0_fig6" / "fig6_summary.csv")
 p0 = p0[["cap", "system", "reps", "early_ttft_mean", "late_ttft_mean", "late_ttft_max", "early_stall_s", "late_stall_s",
          "preempt", "retract", "admit_no_token", "victims_resumed_in_time", "n_victims", "server_minus_client_median"]]
-save(p0, "T08a_fig6_official", "Fig. 6 directed test, official tree and diagnostic variants (lab GPU1, 3 reps)",
+save(p0, "T08a_fig6_official", "Fig. 6 directed test, official tree and diagnostic variants (48 GB card in a PCIe x4 slot, 3 reps)",
      "reproduction/results/p0_fig6/fig6_summary.csv")
 v4 = pd.read_csv(RES / "r3_fig6_v4" / "fig6_summary.csv")
 v2 = pd.read_csv(RES / "r3_fig6_v2" / "fig6_summary.csv")
@@ -178,17 +178,17 @@ for rate, tag in ((20, None), (25, "spd25"), (30, "spd30")):
             r = st4[(st4.workload == "burst_short") & (st4.system == sysname)].iloc[0]
         else:
             r = ext[(ext.extra_tag == tag) & (ext.system == sysname)].iloc[0]
-        rows.append(dict(set="official (lab)", rate=rate, system=sysname, eff=r.eff_tput_mean, eff_sd=r.eff_tput_std))
+        rows.append(dict(set="official (48GB)", rate=rate, system=sysname, eff=r.eff_tput_mean, eff_sd=r.eff_tput_std))
 r2 = pd.read_csv(RES / "r3_rates" / "rates2_runs.csv")
 p1b2 = pd.read_csv(RES / "r3_table1" / "p1b2_runs.csv")
 for rate in (20, 25, 30):
     for sysname in ("sglang_chunked", "tf_fix"):
         if rate == 20:
             g = p1b2[(p1b2.workload == "burst_short") & (p1b2.system == sysname)]
-            setname = "fix (HPC, job r3_p1b2, node wqd10naf05g7)"
+            setname = "fix (24GB, job r3_p1b2)"
         else:
             g = r2[(r2.workload == "burst_short") & (r2.system == f"{sysname}:r{rate}")]
-            setname = "fix (HPC, job r3_rates2, node wqd10nba08g4)"
+            setname = "fix (24GB, job r3_rates2)"
         if len(g):
             rows.append(dict(set=setname, rate=rate, system=sysname, eff=g.eff_tput.mean(), eff_sd=g.eff_tput.std(ddof=1),
                              mean_ttft=g.mean_ttft_s.mean(), reps=len(g)))
@@ -200,22 +200,22 @@ for (st, rate), g in rates.groupby(["set", "rate"]):
         b = base.eff.iloc[0]
         rates.loc[g.index, "gain_%"] = [pct(x, b) for x in g.eff]
 save(rates, "T09a_rates", "Burst-short at 20/25/30 tok/s (paper Fig. 20)",
-     "stage4+stage6 summaries (official, lab); r3_table1/p1b2_runs.csv + r3_rates/rates2_runs.csv (fix)")
+     "stage4+stage6 summaries (official, 48GB); r3_table1/p1b2_runs.csv + r3_rates/rates2_runs.csv (fix)")
 
 f19 = pd.read_csv(RES / "hpc_p2" / "tables" / "fig19_per_rate.csv")
 save(f19, "T09b_fig19_official", "Mixed rates (40 % at 15, 60 % at 20 tok/s), official systems, per-rate class",
      "reproduction/results/hpc_p2/tables/fig19_per_rate.csv (job 1925390)")
 mix = pd.read_csv(RES / "r3_innov_burst" / "innov2_mixed_summary.csv")
 save(mix, "T09c_mixed_fix", "Mixed rates (50 % at 15, 50 % at 20 tok/s) and BurstGPT 180 s, fix variants, 2 reps",
-     "reproduction/results/r3_innov_burst/innov2_mixed_summary.csv (job 1939791, node wqd10nba08g6, tree tffix_a6891546a)")
+     "reproduction/results/r3_innov_burst/innov2_mixed_summary.csv (job 1939791, tree tffix_a6891546a)")
 
 # ------------------------------------------------------------------------------------------------------------------
 # T10 Table 2: paper, official/Track-B tree (HPC + lab), Fixed TokenFlow
 # ------------------------------------------------------------------------------------------------------------------
 t2h = pd.read_csv(RES / "hpc_t2" / "tables" / "table2.csv")
 t2l = pd.read_csv(RES / "table2_clean" / "tables" / "table2.csv")
-t2h["platform"] = "HPC x16 (job 1925389)"
-t2l["platform"] = "lab GPU1 x4 (clean runs)"
+t2h["platform"] = "24GB x16 (job 1925389)"
+t2l["platform"] = "48GB x4 (clean runs)"
 t2o = pd.concat([t2h, t2l])[["platform", "system", "reps", "clean", "eff", "eff_sd", "completion_s", "completion_sd",
                              "ttft_mean", "completion_vs_full_%", "eff_vs_full_%"]]
 save(t2o, "T10a_table2_official", "Table 2 ablation on Track B paper-adapted TokenFlow (burst_long, 3 reps)",
@@ -275,7 +275,7 @@ s2m["note"] = s2m.system.map({"tf_fix": "default: mu=2 (official server default)
                               "tf_fix:cons2": "explicit mu=2 = same config as default (duplicate -> noise estimate)",
                               "tf_fix:cons05": "mu=0.5", "tf_fix:cons4": "mu=4", "tf_fix:dt025": "dt=0.25 s",
                               "tf_fix:dt4": "dt=4 s"})
-save(s2m, "T11b_sens_fixed", "Fixed TokenFlow sensitivity (2 reps, node wqd10nba08g4, pre-I12 tree tffix_75c994771). "
+save(s2m, "T11b_sens_fixed", "Fixed TokenFlow sensitivity (2 reps, pre-I12 tree tffix_75c994771). "
      "NOTE: effective mu of the default is 2.0 (from server-arg default), verified in the trace config",
      "reproduction/results/r3_sens/sens2_runs.csv; raw configs data_raw_track_a/unpacked/r3_sens2/_servers/*/tf_fix_trace.jsonl")
 
@@ -288,7 +288,7 @@ save(oh, "T12_overhead", "Scheduler overhead per busy iteration (job 1937432, ti
      "reproduction/results/r3_overhead/overhead_summary.csv")
 
 # ------------------------------------------------------------------------------------------------------------------
-# T13 Table 1 with Fixed TokenFlow and Sync-Evict (one node: wqd10naf05g7) + official from its own node
+# T13 Table 1 with Fixed TokenFlow and Sync-Evict (one machine) + official from its own node
 # ------------------------------------------------------------------------------------------------------------------
 p1c = pd.read_csv(RES / "r3_table1" / "p1c_runs.csv")
 p1o = pd.read_csv(RES / "r3_table1" / "p1_official_runs.csv")
@@ -314,7 +314,7 @@ for wl, g in t13.groupby("workload"):
         t13.loc[i, "ttft_vs_fixI12_%"] = pct(r.mean_ttft_s, fx.mean_ttft_s)
 save(t13, "T13_table1_fixed", "Controlled workloads: SGLang-chunked, official TokenFlow, Fixed TokenFlow (pre-I12 and I12), "
      "+hysteresis, +Sync-Evict, +both; 3 reps. Official TokenFlow is compared with the chunked run of its own node",
-     "reproduction/results/r3_table1/{p1b2,p1c,p1_official}_runs.csv; nodes wqd10naf05g7 (chunked, fix) / wqd10nba06g1 (official)")
+     "reproduction/results/r3_table1/{p1b2,p1c,p1_official}_runs.csv; two machines (chunked+fix / official)")
 
 # ------------------------------------------------------------------------------------------------------------------
 # T14 Sync-Evict scheduler counters (raw fix traces) + T15 nsys GPU timelines
@@ -391,7 +391,7 @@ wbm["ttft_vs_chunked_%"] = [pct(x, ref.mean_ttft_s) for x in wbm.mean_ttft_s]
 wbm["p99_vs_chunked_%"] = [pct(x, ref.p99_ttft_s) for x in wbm.p99_ttft_s]
 wbm["rebuffer_vs_chunked_%"] = [pct(x, ref.total_rebuffer_s) for x in wbm.total_rebuffer_s]
 save(wbm, "T16_winB_same_node", "BurstGPT window B 180 s, chunked vs Fixed TokenFlow vs +Sync-Evict, same node, 3 reps",
-     "reproduction/results/r3_winb_same/winb_runs.csv (job 1944400, node wqd10nba07g7, tree tffix_70176e29d)")
+     "reproduction/results/r3_winb_same/winb_runs.csv (job 1944400, tree tffix_70176e29d)")
 
 calib = pd.DataFrame([
     ("tf_fix (reference)", 14.0, 16.7, 22.9, 1.40, 3.20, 0.74, 0.06, 31.2, 15.2),
@@ -405,7 +405,7 @@ calib = pd.DataFrame([
     columns=["variant", "preemptions_per_rep", "victims_per_rep", "h2d_ktokens_per_rep", "late_ttft_mean_s",
              "late_ttft_max_s", "early_stall_s", "late_stall_s", "makespan_s", "min_victim_buffer_at_resume_s"])
 save(calib, "T17_innovation_calibration", "Innovation variants on the memtight Fig. 6 harness (calibration, 3 reps, "
-     "job 1937429, node wqd10naf13g7, tree tffix_7112d0480, pre-I11)",
+     "job 1937429, tree tffix_7112d0480, pre-I11)",
      "reproduction/notes/r3_results.md §6 (summary of raw r3_fig6_calib; values transcribed)")
 
 # ------------------------------------------------------------------------------------------------------------------

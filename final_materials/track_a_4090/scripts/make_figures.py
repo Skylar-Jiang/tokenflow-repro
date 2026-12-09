@@ -28,7 +28,7 @@ FIG.mkdir(exist_ok=True)
 
 plt.rcParams.update({
     "font.family": ["Microsoft YaHei", "SimHei", "DejaVu Sans"], "axes.unicode_minus": False, "font.size": 10,
-    "axes.titlesize": 11, "axes.labelsize": 10, "legend.fontsize": 8.5, "axes.spines.top": False,
+    "axes.titlesize": 11, "axes.labelsize": 10, "legend.fontsize": 8.5, "xtick.labelsize": 8.5, "axes.spines.top": False,
     "axes.spines.right": False, "axes.grid": True, "grid.alpha": 0.25, "svg.fonttype": "path", "figure.dpi": 100})
 
 C = {  # one colour per system across all figures
@@ -40,14 +40,33 @@ N = {  # display names
     "hicache_only": "HiCache-only", "tokenflow": "官方 TokenFlow", "andes": "Andes v1*", "andes2": "Andes v2*",
     "tf_fix": "Fixed TokenFlow", "tf_fix_sync": "Fixed + Sync-Evict", "tf_fix_hs": "Fixed + Sync + Hyst",
     "tf_fix_hyst": "Fixed + Hysteresis"}
-WL = {"burst_short": "Burst Short\n(60×512/1024)", "burst_long": "Burst Long\n(80×1024/2048)",
-      "poisson2": "Poisson λ=2\n(200 req)", "poisson4": "Poisson λ=4\n(200 req)"}
+WL = {"burst_short": "Burst Short\n60 req\n512/1024", "burst_long": "Burst Long\n80 req\n1024/2048",
+      "poisson2": "Poisson λ=2\n200 req", "poisson4": "Poisson λ=4\n200 req"}
 WLS = ["burst_short", "burst_long", "poisson2", "poisson4"]
-FOOT = "RTX 4090 24GB · Llama-3-8B-Instruct BF16 · KV 37,215 tok · 20 tok/s 读者"
+FOOT = "RTX 4090 · Llama-3-8B-Instruct BF16 · KV 池 ≈37k tok · 20 tok/s 读者"
 MADE = []
 
 
-def save(fig, name, foot=FOOT):
+def legends_below(fig):
+    """Re-anchor every axes legend under its own axes (below tick labels), so it never covers data or labels."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    for a in fig.axes:
+        leg = a.get_legend()
+        if leg is None:
+            continue
+        handles, labels = leg.legend_handles, [x.get_text() for x in leg.get_texts()]
+        fs = leg.get_texts()[0].get_fontsize() if leg.get_texts() else 8
+        leg.set_visible(False)
+        bb = a.get_tightbbox(r).transformed(a.transAxes.inverted())
+        leg.remove()
+        a.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, bb.y0 - 0.02), ncol=min(len(labels), 4),
+                 fontsize=fs, frameon=False, columnspacing=1.2, handlelength=1.6)
+
+
+def save(fig, name, foot=FOOT, below=True):
+    if below:
+        legends_below(fig)
     if foot:   # place the provenance line below everything already drawn (rotated tick labels included)
         fig.canvas.draw()
         r = fig.canvas.get_renderer()
@@ -65,10 +84,19 @@ def t(name):
 
 
 def bar_labels(ax, bars, fmt="{:.0f}", fs=7, rot=0):
-    for b in bars:
+    tops = None
+    eb = getattr(bars, "errorbar", None)
+    if eb is not None and eb.lines[2]:
+        tops = [max(seg[0][1], seg[1][1]) for seg in eb.lines[2][0].get_segments()]
+    for i, b in enumerate(bars):
         h = b.get_height()
-        if np.isfinite(h):
-            ax.text(b.get_x() + b.get_width() / 2, h, fmt.format(h), ha="center", va="bottom", fontsize=fs, rotation=rot)
+        if not np.isfinite(h):
+            continue
+        y = h
+        if tops is not None and i < len(tops) and np.isfinite(tops[i]) and h >= 0:
+            y = max(h, tops[i])
+        ax.text(b.get_x() + b.get_width() / 2, y, fmt.format(h), ha="center", va="bottom" if h >= 0 else "top",
+                fontsize=fs, rotation=rot)
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -99,12 +127,12 @@ ax[2].bar(g.burst.astype(str), 100 * g.unread_at_finish, color=C["sglang"])
 ax[2].set(xlabel="突发请求数 N", ylabel="生成结束时尚未被阅读的比例 (%)", ylim=(0, 80),
           title="(c) 过量生成：生成完成时仍积压在缓冲区")
 bar_labels(ax[2], ax[2].patches, "{:.0f}%")
-save(fig, "F07_fig2_motivation", FOOT + " · 3 次重复 · 数据 r3_fig2 (job 1937248)")
+save(fig, "F07_fig2_motivation", below=False, foot=FOOT + " · 3 次重复 · 数据 r3_fig2 (job 1937248)")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F08  Official TokenFlow on the controlled workloads (dedicated 4090) + paper claims
 # ------------------------------------------------------------------------------------------------------------------
-h = t("T03_official_table1_hpc")
+h = t("T03_official_table1_24gb")
 systems = ["sglang", "sglang_chunked", "sglang_priority", "tokenflow"]
 fig, ax = plt.subplots(1, 3, figsize=(13.5, 3.6))
 w = 0.2
@@ -120,7 +148,7 @@ for k, (col, title, yl) in enumerate([("eff_tput_mean", "(a) 有效吞吐 (§7.1
     ax[k].set_xticks(x, [WL[w_] for w_ in WLS], fontsize=8)
     ax[k].set(title=title, ylabel=yl)
 ax[0].legend(ncol=2, fontsize=7.5, loc="upper right")
-save(fig, "F08_official_table1_hpc", FOOT + " · 独占 HPC 4090 · 3 次重复 · 数据 hpc4090 (jobs 1907914/1912173) · "
+save(fig, "F08_official_table1_hpc", FOOT + " · 3 次重复 · 数据 hpc4090 (jobs 1907914/1912173) · "
      "官方 TokenFlow = README 配置")
 
 # relative gains vs paper
@@ -128,10 +156,10 @@ c4 = t("T04_official_vs_paper")
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.4))
 for k, (col, title, pv) in enumerate([("eff_vs_sglang", "(a) 有效吞吐相对 SGLang 的变化", {"burst": 52.9, "poisson": 82.5}),
                                        ("p99_ttft_vs_sglang", "(b) P99 TTFT 相对 SGLang 的变化", {"burst": -80.2})]):
-    for i, plat in enumerate(["lab", "HPC"]):
+    for i, plat in enumerate(["48GB", "24GB"]):
         g = c4[c4.platform == plat].set_index("workload").loc[WLS]
         b = ax[k].bar(x + (i - 0.5) * 0.35, g[col], 0.35, color=["#7fb3e0", "#1f77b4"][i],
-                      label={"lab": "实验室 48GB 卡(KV 限为 24GB)", "HPC": "独占 24GB 卡"}[plat])
+                      label={"48GB": "48 GB 卡（KV 池限为 24 GB 容量）", "24GB": "24 GB 卡"}[plat])
         bar_labels(ax[k], b, "{:+.1f}%", 7)
     for wl_i, wl in enumerate(WLS):
         key = "burst" if "burst" in wl else "poisson"
@@ -147,7 +175,7 @@ save(fig, "F08b_official_vs_paper", FOOT + " · 3 次重复 · 论文数值为 �
 # ------------------------------------------------------------------------------------------------------------------
 # F09  Where does the official gain come from? (lab ablation)
 # ------------------------------------------------------------------------------------------------------------------
-lab = t("T02_official_table1_lab")
+lab = t("T02_official_table1_48gb")
 abl = [("sglang_chunked", "SGLang-chunked"), ("hicache_only", "HiCache-only"),
        ("sglang_priority_nopreempt", "Priority 排序\n(无抢占模式)"), ("sglang_priority", "Priority-only\n(抢占模式)"),
        ("hicache_priority", "HiCache\n+Priority"), ("tokenflow", "官方 TokenFlow"), ("tokenflow_iv50", "官方 TF\nΔ=50 ticks")]
@@ -164,13 +192,13 @@ ax.axhline(0, color="k", lw=.6)
 ax.set_xticks(x, [WL[w_] for w_ in WLS], fontsize=8)
 ax.set(ylabel="有效吞吐相对 SGLang (%)", title="官方 TokenFlow 的收益来源：只有 SGLang 优先级抢占模式能复现全部突发收益")
 ax.legend(ncol=4, fontsize=7.5, loc="upper right")
-save(fig, "F09_official_gain_source", FOOT + " · 实验室 GPU0 x16 · 3 次重复 · 数据 stage4 summary_stage4_all")
+save(fig, "F09_official_gain_source", FOOT + " · 48 GB 卡（KV 池限为 24 GB 容量）· 3 次重复 · 数据 stage4 summary_stage4_all")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F10  BurstGPT 180 s official systems + queue timelines
 # ------------------------------------------------------------------------------------------------------------------
 bg = t("T06_burstgpt180_official")
-fig, ax = plt.subplots(1, 3, figsize=(13.5, 3.6), gridspec_kw={"width_ratios": [1.1, 1, 1]})
+fig, ax = plt.subplots(1, 3, figsize=(14.5, 3.8), gridspec_kw={"width_ratios": [1.1, 1, 1], "wspace": 0.42})
 sysb = ["sglang", "sglang_chunked", "sglang_priority", "tokenflow", "andes2"]
 for i, s in enumerate(sysb):
     vals, err = [], []
@@ -193,7 +221,7 @@ for k, (sysn, lab_) in enumerate([("sglang_chunked", "SGLang-chunked"), ("tokenf
     a2.set_ylim(0, 1.05); a2.set_ylabel("KV 占用率", color="#888")
     a.set(xlabel="时间 (s)", ylabel="请求数", title=f"({'bc'[k]}) 窗口 B 队列：{lab_}")
     a.legend(fontsize=7, loc="upper left")
-save(fig, "F10_burstgpt180_official", FOOT + " · 独占 HPC 4090 · 3 次重复（时间线为 rep0）· 数据 hpc_burst · Andes v2 为队友移植版")
+save(fig, "F10_burstgpt180_official", FOOT + " · 3 次重复（时间线为 rep0）· 数据 hpc_burst · Andes v2 为队友移植版")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F11  20-minute BurstGPT, waiting / running (paper Fig. 14/15 analogue), fix set (one node)
@@ -207,8 +235,8 @@ for s in sys20:
     ax[1].plot(d.t, d.running, color=C[s], lw=1, label=N[s])
 ax[0].set(ylabel="排队请求数（10 s 平滑）", title="BurstGPT 窗口 B 20 分钟回放：(a) 排队请求（对应论文 Fig.14）")
 ax[1].set(ylabel="运行中请求数（10 s 平滑）", xlabel="时间 (s)", title="(b) 运行中请求（对应论文 Fig.15）")
-ax[0].legend(ncol=4, fontsize=8)
-save(fig, "F11_burstgpt20min_timeline", FOOT + " · 同一节点 wqd10nba07g5 · 每系统 1 次 20 分钟回放 · 数据 r3_burst20fix (job 1944399)")
+ax[1].legend(ncol=4, fontsize=8)
+save(fig, "F11_burstgpt20min_timeline", FOOT + " · 同一台机器 · 每系统 1 次 20 分钟回放 · 数据 r3_burst20fix (job 1944399)")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F12  Fig. 6 directed test: late-request TTFT, official vs fixed
@@ -241,15 +269,15 @@ bar_labels(ax[1], b, "{:.2f}", 7)
 ax[1].set_xticks(range(len(items)), [k for k, _ in items], rotation=30, fontsize=7.5, ha="right")
 ax[1].set(ylabel="后到请求平均 TTFT (s)", title="(b) Fixed TokenFlow，memtight（KV 11k tok）")
 save(fig, "F12_fig6_late_ttft", "RTX 4090 · Llama-3-8B · 定向测试：8 个请求 t=0 + 8 个请求 t=12 s · 3 次重复 · "
-     "(a) 实验室 GPU1 (p0_fig6)，(b) 独占 HPC (r3_fig6_v4, I12 树)")
+     "(a) 48 GB 卡 (p0_fig6)，(b) 24 GB 卡 (r3_fig6_v4, I12 树)")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F14  consumption rates (Fig. 20) and F15 mixed rates (Fig. 19)
 # ------------------------------------------------------------------------------------------------------------------
 r = t("T09a_rates")
 fig, ax = plt.subplots(1, 2, figsize=(11.5, 3.4))
-for k, (setname, base, tf, title) in enumerate([("official (lab)", "sglang", "tokenflow", "(a) 官方 TokenFlow vs SGLang（实验室）"),
-                                                 ("fix", "sglang_chunked", "tf_fix", "(b) Fixed TokenFlow vs SGLang-chunked（HPC）")]):
+for k, (setname, base, tf, title) in enumerate([("official (48GB)", "sglang", "tokenflow", "(a) 官方 TokenFlow vs SGLang（48 GB 卡）"),
+                                                 ("fix", "sglang_chunked", "tf_fix", "(b) Fixed TokenFlow vs SGLang-chunked（24 GB 卡）")]):
     g = r[r.set.str.startswith(setname)]
     for i, s in enumerate([base, tf]):
         gg = g[g.system == s].sort_values("rate")
@@ -260,8 +288,10 @@ for k, (setname, base, tf, title) in enumerate([("official (lab)", "sglang", "to
     ax[k].set_xticks(range(3), ["20 tok/s", "25 tok/s", "30 tok/s"])
     ax[k].set(ylabel="有效吞吐 (tok/s)", title=title)
     ax[k].legend(fontsize=8)
-ax[0].text(0.02, 0.92, "论文：+53.7% / +48.7% / +52.9%", transform=ax[0].transAxes, fontsize=8)
-save(fig, "F14_rates_fig20", FOOT.replace(" · 20 tok/s 读者", "") + " · Burst Short · 3 次重复 · (b) 20 tok/s 点来自 r3_p1b2，25/30 来自 r3_rates2（不同节点）")
+ax[0].text(0.5, 0.97, "论文报告：+53.7% / +48.7% / +52.9%", transform=ax[0].transAxes, fontsize=8, ha="center", va="top")
+for a_ in ax:
+    a_.set_ylim(top=a_.get_ylim()[1] * 1.12)
+save(fig, "F14_rates_fig20", FOOT.replace(" · 20 tok/s 读者", "") + " · Burst Short · 3 次重复 · (b) 20 tok/s 点来自 r3_p1b2，25/30 来自 r3_rates2（不同机器）")
 
 mx = t("T09c_mixed_fix")
 f19 = t("T09b_fig19_official")
@@ -273,7 +303,7 @@ for i, s in enumerate(["sglang_chunked", "tokenflow", "tokenflow_trackb"]):
     for j, (_, rr) in enumerate(g.iterrows()):
         ax[0].text(j + (i - 1) * .27, rr.ttft_mean + .3, f"rebuf\n{rr.rebuffer_s_mean:.2f}s", ha="center", fontsize=6)
 ax[0].set_xticks([0, 1], ["15 tok/s 类 (40%)", "20 tok/s 类 (60%)"])
-ax[0].set(ylabel="平均 TTFT (s)", title="(a) 官方系统：两类读者无速率区分（HPC, 3 次）", ylim=(0, 20))
+ax[0].set(ylabel="平均 TTFT (s)", title="(a) 官方系统：两类读者无速率区分（3 次）", ylim=(0, 20))
 ax[0].legend(fontsize=7.5, loc="upper left")
 for i, s in enumerate(["tf_fix", "tf_fix_sync", "tf_fix_hs"]):
     vals = [mx[mx.system == f"{s}:mixed15x20@15"].eff_tput.iloc[0], mx[mx.system == f"{s}:mixed15x20@20"].eff_tput.iloc[0],
@@ -300,11 +330,11 @@ bar_labels(ax[0], b, "{:+.0f}%", 8)
 ax[0].set_xticks(range(3), vl, fontsize=8)
 ax[0].set(ylabel="完成时间相对 Full 的变化 (%)", title="(a) 论文 Table 2（完成时间, 4090(b)）", ylim=(-10, 105))
 om = {"w/o offload": "t2_nooffload", "w/o write-through": "t2_nowritethrough", "w/o load-evict overlap": "t2_nooverlap"}
-for i, plat in enumerate(["HPC", "lab"]):
+for i, plat in enumerate(["24GB", "48GB"]):
     g = o2[o2.platform.str.startswith(plat)]
     vals = [g[g.system == om[v]]["completion_vs_full_%"].iloc[0] for v in vars_]
     b = ax[1].bar(np.arange(3) + (i - .5) * .35, vals, .35, color=["#1f77b4", "#9cc3e5"][i],
-                  label={"HPC": "独占 HPC x16", "lab": "实验室 GPU1 x4"}[plat])
+                  label={"24GB": "24 GB 卡", "48GB": "48 GB 卡"}[plat])
     bar_labels(ax[1], b, "{:+.1f}%", 7)
 ax[1].axhline(0, color="k", lw=.6)
 ax[1].set_xticks(range(3), vl, fontsize=8)
@@ -323,7 +353,7 @@ for i, wl in enumerate(["burst_short", "burst_long"]):
                   label="完成时间 (◆)" if i == 0 else None)
 ax[2].axhline(0, color="k", lw=.6)
 ax[2].set_xticks(range(3), vl, fontsize=8)
-ax[2].set(ylabel="相对 Fixed TokenFlow Full (%)", title="(c) Fixed TokenFlow（同节点 Full 参照）")
+ax[2].set(ylabel="相对 Fixed TokenFlow Full (%)", title="(c) Fixed TokenFlow（同机器 Full 参照）")
 ax[2].legend(fontsize=7)
 save(fig, "F16_table2_ablation", FOOT + " · 3 次重复 · (a) 论文完成时间 (b) hpc_t2 / table2_clean (c) r3_t2fix3/4, r3_t2wb5；"
      "注意 (c) 柱为有效吞吐、◆ 为完成时间，二者口径不同")
@@ -333,7 +363,7 @@ save(fig, "F16_table2_ablation", FOOT + " · 3 次重复 · (a) 论文完成时�
 # ------------------------------------------------------------------------------------------------------------------
 s2 = t("T11b_sens_fixed")
 tb = t("T11a_sens_trackb_tf")
-fig, ax = plt.subplots(1, 3, figsize=(14, 3.5))
+fig, ax = plt.subplots(1, 3, figsize=(15, 3.8), gridspec_kw={"wspace": 0.42})
 for i, wl in enumerate(["burst_short", "burst_long"]):
     g = s2[s2.workload == wl].set_index("system")
     dts = [("tf_fix:dt025", .25), ("tf_fix", 1), ("tf_fix:dt4", 4)]
@@ -348,7 +378,8 @@ for i, wl in enumerate(["burst_short", "burst_long"]):
 ax[0].set_xscale("log"); ax[0].set_xticks([.25, 1, 4], ["0.25", "1", "4"])
 ax[0].set(xlabel="调度间隔 Δt (s)", ylabel="有效吞吐 (tok/s)", title="(a) Fixed TokenFlow：Δt（2 次）")
 ax0b.set_ylabel("平均 TTFT (s)")
-ax[0].legend(fontsize=7, loc="upper center"); ax0b.legend(fontsize=7, loc="center right")
+h0, l0 = ax[0].get_legend_handles_labels(); h1, l1 = ax0b.get_legend_handles_labels()
+ax[0].legend(h0 + h1, l0 + l1, fontsize=7)
 ax[1].set(xlabel="缓冲保守度 μ（μ=2 为默认，重复两次配置）", ylabel="有效吞吐 (tok/s)",
           title="(b) Fixed TokenFlow：μ", ylim=(0, 700))
 ax[1].legend(fontsize=7.5)
@@ -360,7 +391,7 @@ for i, wl in enumerate(["burst_short", "burst_long"]):
 ax[2].set_xticks([.5, 1, 1.5, 2.2, 2.6], ["Δt 0.5", "1", "1.5", "cons 2", "cons 20"], fontsize=8)
 ax[2].set(ylabel="有效吞吐 (tok/s)", title="(c) 论文式 TokenFlow（队友改编树，3 次）", ylim=(0, 400))
 ax[2].legend(fontsize=7.5)
-save(fig, "F17_sensitivity", FOOT + " · (a)(b) r3_sens2，node wqd10nba08g4，pre-I12 树 · (c) hpc_p2")
+save(fig, "F17_sensitivity", FOOT + " · (a)(b) r3_sens2，pre-I12 树 · (c) hpc_p2")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F18 overhead
@@ -397,7 +428,7 @@ if have:
         a.set_title(lbl, fontsize=9.5, loc="left")
     ax[0].legend(ncol=4, fontsize=7.5, loc="upper right")
     ax[-1].set_xlabel("时间 (s)")
-    save(fig, "F19_nsys_gpu_timeline", "RTX 4090 · Nsight Systems 2025.5 · CUPTI GPU 时间戳（物理执行区间，非 CPU 提交）· memtight 定向测试 · "
+    save(fig, "F19_nsys_gpu_timeline", below=False, foot="RTX 4090 · Nsight Systems 2025.5 · CUPTI GPU 时间戳（物理执行区间，非 CPU 提交）· memtight 定向测试 · "
          "job 1944396 · 100 ms 分桶；桶内重叠仅为示意，精确重叠见 T15")
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -439,10 +470,10 @@ for a in ax:
     a.set_xticks(x, [WL[w_] for w_ in WLS], fontsize=7.5)
 ax[0].set(ylabel="tok/s", title="(a) 有效吞吐")
 ax[1].set(ylabel="s", title="(b) 平均 TTFT")
-ax[2].set(ylabel="× SGLang-chunked", title="(c) 总重缓冲时间（相对同节点 chunked）")
+ax[2].set(ylabel="× SGLang-chunked", title="(c) 总重缓冲时间（相对同机器 chunked）")
 ax[2].axhline(1, color="k", lw=.6)
 ax[0].legend(fontsize=7.5, loc="upper left")
-save(fig, "F21_table1_fixed_main", FOOT + " · 3 次重复 · chunked/Fixed/Sync 同节点 wqd10naf05g7（I12 树），官方 TF 在 wqd10nba06g1 并以其同节点 chunked 为参照 · 数据 r3_table1")
+save(fig, "F21_table1_fixed_main", FOOT + " · 3 次重复 · chunked/Fixed/Sync 同一台机器（I12 树），官方 TF 在另一台机器上并以该机器的 chunked 为参照 · 数据 r3_table1")
 
 wb = t("T16_winB_same_node").set_index("system")
 b20 = t("T07_burstgpt20min")
@@ -459,12 +490,12 @@ for k, (col_wb, col_20, title, yl) in enumerate([("eff_tput", "eff", "(a) 有效
     v2 = [b20.loc[s, col_20] if col_20 else b20.loc[s, "rebuf_mean"] for s in s4]
     b = ax[k].bar(1 + np.arange(4) * .2 - .3, v2, .2, color=[C[s] for s in s4])
     bar_labels(ax[k], b, "{:.2f}" if k == 2 else "{:.0f}" if k == 0 else "{:.1f}", 6)
-    ax[k].set_xticks([-0.1, 1.0], ["窗口 B 180 s\n(同节点, 3 次)", "窗口 B 20 min\n(同节点, 1 次)"], fontsize=8)
+    ax[k].set_xticks([-0.1, 1.0], ["窗口 B 180 s\n(同机器, 3 次)", "窗口 B 20 min\n(同机器, 1 次)"], fontsize=8)
     ax[k].set(title=title, ylabel=yl)
 for s in s4:
     ax[0].bar(0, 0, color=C[s], label=N[s])
 ax[0].legend(fontsize=7, loc="upper left")
-save(fig, "F22_burstgpt_fixed", FOOT + " · 180 s：job 1944400 node wqd10nba07g7；20 min：job 1944399 node wqd10nba07g5 · 数据 r3_winb_same, r3_burst20fix")
+save(fig, "F22_burstgpt_fixed", FOOT + " · 180 s：job 1944400；20 min：job 1944399 · 数据 r3_winb_same, r3_burst20fix")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F23 QoS weight sensitivity heat maps (winner per λ×μ cell at default τ) + Sync−chunked difference
@@ -522,8 +553,8 @@ for k, (col, title) in enumerate([("preemptions_per_rep", "(a) 每次实验抢�
     bar_labels(ax[k], b, "{:.1f}", 7)
     ax[k].set_xticks(range(len(cal)), lbls, rotation=35, fontsize=7.5, ha="right")
     ax[k].set_title(title)
-ax[2].text(5.7, 1.5, "组合策略的最小 victim\n恢复缓冲仅 3.9 s", fontsize=7.5, color="#555")
-save(fig, "F25_innovation_calibration", "RTX 4090 · Llama-3-8B · memtight 定向测试（KV 11k）· 3 次重复 · job 1937429 · pre-I11 树 · 校准实验，非正式评估")
+ax[2].set_ylim(0, 1.75)
+save(fig, "F25_innovation_calibration", "RTX 4090 · Llama-3-8B · memtight 定向测试（KV 11k）· 3 次重复 · job 1937429 · pre-I11 树 · 校准实验，非正式评估 · 组合策略：victim 恢复时最小缓冲仅 3.9 s")
 
 # ------------------------------------------------------------------------------------------------------------------
 # F26 Andes vs TokenFlow (official) and the Andes v2 ping-pong

@@ -15,9 +15,9 @@
 | F05 | Fixed TokenFlow 调度路径 | 示意 | — | 5.2 |
 | F06 | Sync-Evict 机制 | 示意（比例来自 T14） | — | 6.2 |
 | F07 | Fig. 2 动机 | T01（作业 1937248） | Fig. 2 | 4.1 |
-| F08 | 官方 TokenFlow Table 1（HPC） | T03 | Table 1 / Fig. 16–17 | 4.2 |
+| F08 | 官方 TokenFlow Table 1（24 GB 卡） | T03 | Table 1 / Fig. 16–17 | 4.2 |
 | F08b | 官方结果 vs 论文 | T04 | 同上 | 4.2 |
-| F09 | 官方增益来源消融 | T02（实验室） | — | 4.2 |
+| F09 | 官方增益来源消融 | T02（48 GB 卡） | — | 4.2 |
 | F10 | BurstGPT 180 s 官方 + 队列时间线 | T06 | Fig. 12–13 | 4.3 |
 | F11 | BurstGPT 20 分钟等待 / 运行时间线 | `r3_burst20fix`（作业 1944399） | Fig. 14–15 | 4.3 |
 | F12 | Fig. 6 后到 TTFT：官方 vs Fixed | T08a、T08b | Fig. 6 | 4.4、5.5 |

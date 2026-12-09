@@ -94,7 +94,7 @@ I13 只改 `hiradix_cache.py`，不涉及调度器；写穿行为不变，主结
 | 表 | 内容 |
 |---|---|
 | T01 | Fig. 2 动机（突发扫描） |
-| T02 / T03 | 官方 TokenFlow Table 1：实验室 / HPC |
+| T02 / T03 | 官方 TokenFlow Table 1：48 GB 卡 / 24 GB 卡 |
 | T04 | 官方结果 vs 论文 |
 | T05 | Andes v1 矩阵 |
 | T06 | BurstGPT 180 s 官方 |
@@ -107,7 +107,7 @@ I13 只改 `hiradix_cache.py`，不涉及调度器；写穿行为不变，主结
 | T13 | Table 1 Fixed（主结果，I12） |
 | T14 | Fixed 计数器（43 个服务器） |
 | T15 | Nsight 重叠 |
-| T16 | BurstGPT 窗口 B 同节点 |
+| T16 | BurstGPT 窗口 B 同机器 |
 | T17 | 创新策略校准 |
 | T18 | QoS 网格与最优比例 |
 
@@ -131,9 +131,9 @@ python -m pytest reproduction/tests -q
 
 ## F. 复现命令
 
-- 环境：`reproduction/env/install_env.sh`（实验室）；HPC 离线安装 `reproduction/env/hpc/offline_install.sh`。依赖清单 `reproduction/env/pip_freeze.txt`。
+- 环境：`reproduction/env/install_env.sh`（48 GB 卡机器）；集群离线安装 `reproduction/env/hpc/offline_install.sh`。依赖清单 `reproduction/env/pip_freeze.txt`。
 - 单次实验：`reproduction/scripts/run_experiment.sh`（服务端由 `server_ctl.sh` 启动，客户端 `trace_client.py` / `bench_paper.py`），系统与负载定义见 `reproduction/configs/systems.env`、`workloads.env`。
-- HPC 第三轮：`reproduction/env/hpc/track_a_r3.sh <模式>`，经 `submit.sh` / `submit_snap.sh` 提交（`job.sbatch`）。
+- 第三轮集群实验：`reproduction/env/hpc/track_a_r3.sh <模式>`，经 `submit.sh` / `submit_snap.sh` 提交（`job.sbatch`）。
 - 分析：`analyze_runs.py`（Table 1 类）、`fig2_analyze.py`、`fig6_analyze.py`、`burstgpt_analyze.py`、`overhead_analyze.py`、`nsys_overlap.py`、`qos_eq12.py`、`r3_table.py`、`r3_audit.py`（均在 `reproduction/scripts/`）。
 - 本报告的表与图：
 
@@ -157,8 +157,8 @@ python final_materials/track_a_4090/scripts/make_diagrams.py
 
 | 数据 | 状态 | 原因 |
 |---|---|---|
-| `results/stage4/runs_contaminated_gpu_shared_20261201/` | 排除 | 实验室 GPU 被其他进程共享 |
-| 实验室 Table 2 / 保守系数中标记 *shared* 的运行 | 排除 | 同上 |
+| `results/stage4/runs_contaminated_gpu_shared_20261201/` | 排除 | 48 GB 卡被其他进程共享 |
+| 48 GB 卡上 Table 2 / 保守系数中标记 *shared* 的运行 | 排除 | 同上 |
 | `hpc_calib_INVALID_job1926086` | 排除 | 端口上残留的旧服务端响应了请求 |
 | 作业 1937312 的 tf_fix 运行 | 无效 | trace 代码崩溃（预先事件） |
 | 作业 1937714 的 tf_fix_sync / tf_fix_hs | 无效 | I12 崩溃 |
